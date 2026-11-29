@@ -1,0 +1,129 @@
+"""Anticipatory shopping agent: incremental slot parsing + hazard-gated delayed commit."""
+import os
+
+from agent_core import parse
+
+DELAY = int(os.environ.get("DELAY", "1"))
+MIN_SLOTS = int(os.environ.get("MIN_SLOTS", "4"))
+MAX_WASTED_SEARCHES = int(os.environ.get("MAX_WASTED_SEARCHES", "4"))
+USE_SEMANTIC_FALLBACK = os.environ.get("AGENT_SEMANTIC_FALLBACK", "0").lower() in ("1", "true", "yes")
+
+
+class Agent:
+    """Streaming word-by-word shopping assistant minimizing wrong commits under -1.0 penalty."""
+
+    def __init__(
+        self,
+        tools,
+        delay: int = DELAY,
+        min_slots: int = MIN_SLOTS,
+        max_wasted_searches: int = MAX_WASTED_SEARCHES,
+        use_semantic_fallback: bool = USE_SEMANTIC_FALLBACK,
+    ):
+        self.tools = tools
+        self.delay = delay
+        self.min_slots = min_slots
+        self.max_wasted_searches = max_wasted_searches
+        self.use_semantic_fallback = use_semantic_fallback
+
+    def start(self, request_id):
+        self.request_id = request_id
+        self.words = []
+        self.committed = None
+        self.committed_key = None
+        self.uniq_at = None
+        self.uniq_product = None
+        self.prev_slots_key = None
+        self.cache = {}
+        self.searches_used = 0
+        self.would_be_contradictions = 0
+        self.last_trace = None
+
+    def _lookup(self, slots):
+        """Run a counted search only when the slot configuration is unseen and within budget."""
+        key = tuple(sorted(slots.items()))
+        if key in self.cache:
+            return self.cache[key], False
+        if self.searches_used >= self.max_wasted_searches:
+            return None, True
+        self.searches_used += 1
+        self.cache[key] = self.tools.search("", slots, k=2)
+        return self.cache[key], False
+
+    def observe(self, word):
+        self.words.append(word)
+        slots, meta = parse(self.words, use_semantic_fallback=self.use_semantic_fallback)
+        hard_hazard = meta["pending"] or meta["open_corr"] or meta["low_confidence"]
+        soft_hazard = meta["tail_hazard"]
+        slots_key = tuple(sorted(slots.items()))
+        slots_changed = slots_key != self.prev_slots_key
+        self.prev_slots_key = slots_key
+
+        out = {
+            "filters": dict(slots),
+            "confidence": meta["confidence"],
+        }
+        self.last_trace = (slots, meta)
+
+        if hard_hazard:
+            self.uniq_at = None
+            self.uniq_product = None
+            return out
+
+        if self.committed:
+            # Track if a post-commit constraint contradicts the committed product
+            if slots_changed and self.committed_key is not None:
+                c_hits, _ = self._lookup(slots)
+                if c_hits is not None and not any(h["product_id"] == self.committed for h in c_hits):
+                    self.would_be_contradictions += 1
+            return out
+
+        if len(slots) < self.min_slots:
+            return out
+
+        hits, budget_exhausted = self._lookup(slots)
+        if budget_exhausted or hits is None or len(hits) != 1:
+            if not budget_exhausted:
+                self.uniq_at = None
+                self.uniq_product = None
+            return out
+
+        pid = hits[0]["product_id"]
+        if self.uniq_product != pid or self.uniq_at is None or slots_changed:
+            self.uniq_at = len(self.words)
+            self.uniq_product = pid
+
+        if soft_hazard:
+            return out
+
+        if len(self.words) - self.uniq_at >= self.delay:
+            self.committed = pid
+            self.committed_key = slots_key
+            out["commit"] = pid
+        return out
+
+    def finish(self):
+        if not self.words:
+            return None
+        slots, meta = parse(self.words, use_semantic_fallback=self.use_semantic_fallback)
+        f = dict(slots)
+        query = " ".join(self.words)
+
+        # Confidence-aware backoff order: if low_confidence, drop noisier/narrower constraints safely
+        drop_order = (None, "min_price", "max_price", "size", "brand", "colour", "category")
+        for drop in drop_order:
+            if drop is not None and drop not in f:
+                continue
+            f.pop(drop, None)
+            key = tuple(sorted(f.items()))
+            if drop is None and key in self.cache:
+                cached = self.cache[key]
+                if len(cached) == 1:
+                    return cached[0]["product_id"]
+                if len(cached) == 0:
+                    continue
+            self.searches_used += 1
+            hits = self.tools.search(query, f, k=1)
+            if hits:
+                return hits[0]["product_id"]
+        return self.committed

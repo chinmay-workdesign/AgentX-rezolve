@@ -1,0 +1,127 @@
+"""Catalogue-grounded vocabularies and generalisable English/Hindi synonym tables.
+
+Note: catalogue.csv is read ONLY at import time to enumerate static attribute
+vocabularies (categories, brands, colours, size tokens, non-sized categories).
+No product rows, IDs, or prices are stored or consulted at run time.
+"""
+from search import load_catalogue
+
+_CAT = load_catalogue()
+CATEGORIES = sorted({p["category"] for p in _CAT})
+BRANDS = sorted({p["brand"] for p in _CAT})
+COLOURS = sorted({p["colour"] for p in _CAT})
+SIZES = sorted({p["size"] for p in _CAT if p["size"]})
+NUMERIC_SIZES = {s for s in SIZES if s.isdigit()}
+ALPHA_SIZES = {s for s in SIZES if not s.isdigit()}
+NON_SIZED_CATEGORIES = sorted({p["category"] for p in _CAT if not p["size"]})
+del _CAT
+
+COLOUR_SYN = {}
+for _c in COLOURS:
+    COLOUR_SYN[_c] = _c
+
+def _add_col(target, *phrases):
+    for p in phrases:
+        COLOUR_SYN[p] = target
+
+_add_col("grey", "gray", "charcoal", "charcoal grey", "charcoal gray", "ash", "ash grey", "ash gray", "slate", "slate grey", "slate gray", "dark grey", "dark gray", "light grey", "light gray", "smoke")
+_add_col("white", "off white", "off-white", "chalk white", "snow white", "pure white", "crisp white", "safed", "safaid")
+_add_col("beige", "cream", "ivory", "sand", "sand beige", "ecru", "oatmeal", "champagne", "badami")
+_add_col("gold", "golden", "sunehri", "sunehra")
+_add_col("red", "crimson", "scarlet", "cherry", "ruby", "bright red", "blood red", "laal", "lal")
+_add_col("maroon", "wine", "wine red", "burgundy", "oxblood", "dark red")
+_add_col("green", "emerald", "forest green", "forest", "leaf green", "mint", "mint green", "dark green", "lime", "hara", "hari")
+_add_col("olive", "olive green", "moss green", "moss", "army green", "sage")
+_add_col("blue", "sky blue", "cobalt", "cobalt blue", "royal blue", "light blue", "denim blue", "neela", "neeli", "nila", "nili")
+_add_col("navy", "navy blue", "dark blue", "midnight blue", "deep blue", "midnight")
+_add_col("black", "jet black", "pitch black", "matte black", "blk", "kaala", "kala", "kaale", "kaali", "kali")
+_add_col("brown", "chocolate", "coffee", "coffee brown", "dark brown", "chestnut", "espresso", "bhura", "bhoora", "bhuri")
+_add_col("tan", "camel", "khaki", "khakhi", "fawn", "caramel")
+_add_col("pink", "rose", "rose pink", "blush", "blush pink", "pastel pink", "magenta", "gulabi")
+_add_col("silver", "metallic", "chrome", "chrome silver", "steel", "chandi", "chaandi")
+_add_col("yellow", "mustard", "mustard yellow", "lemon", "lemon yellow", "amber", "peela", "pila", "peeli", "pili")
+
+CAT_SYN = {}
+
+def addc(cat, *ws):
+    for w in ws:
+        CAT_SYN[w] = cat
+
+addc("sneakers", "sneakers", "sneaker", "casual shoes", "casual shoe", "casual sneakers", "casual sneaker", "casual kicks", "street shoes", "street shoe", "everyday shoes", "trainers", "trainer", "kicks", "canvas shoes", "skate shoes", "tennis shoes", "court shoes", "plimsolls")
+addc("running shoes", "running shoes", "running shoe", "runners", "runner", "running sneakers", "running sneaker", "running kicks", "jogging shoes", "jogging shoe", "jogging kicks", "marathon shoes", "marathon shoe", "athletic shoes", "sports shoes", "sport shoes", "track shoes")
+addc("sandals", "sandals", "sandal", "strap sandals", "slides", "slide", "sliders", "slider", "floaters", "floater", "chappals", "chappal", "flip flops", "flip flop", "flip-flops", "flip-flop", "slippers", "slipper", "open-toe footwear")
+addc("hoodies", "hoodies", "hoodie", "hooded sweatshirt", "hooded sweatshirts", "hooded pullover", "sweatshirt with hood", "pullover hoodie", "pullover", "pullovers", "sweatshirt", "sweatshirts", "fleece hoodie")
+addc("track pants", "track pants", "track pant", "trackpants", "trackpant", "track bottoms", "track bottom", "sweatpants", "sweatpant", "sweat pants", "joggers", "jogger", "athleisure joggers", "lower", "lowers", "training pants")
+addc("t-shirts", "t-shirts", "t-shirt", "tshirt", "tshirts", "t shirt", "t shirts", "tee", "tees", "tee shirt", "tee shirts", "tee-shirt", "tee-shirts", "polo tee", "round neck tee", "round-neck tee", "graphic tee")
+addc("kurtas", "kurtas", "kurta", "kurti", "kurtis", "kurta set", "ethnic kurta", "festive kurta")
+addc("jackets", "jackets", "jacket", "outerwear", "windbreaker", "windbreakers", "bomber jacket", "bomber", "denim jacket", "puffer jacket", "coat")
+addc("shirts", "shirts", "shirt", "casual shirt", "casual shirts", "button down shirt", "button-down shirt", "button down", "button-down", "button-downs", "formal shirt", "collar shirt")
+addc("dresses", "dresses", "dress", "frock", "frocks", "maxi dress", "midi dress", "sundress", "one piece", "one-piece", "party dress")
+addc("jeans", "jeans", "jean", "denims", "denim", "denim pants", "denim jeans")
+addc("backpacks", "backpacks", "backpack", "bag pack", "bagpack", "bag", "bags", "anti-theft bag", "rucksack", "rucksacks", "daypack", "daypacks", "college bag", "school bag", "laptop bag")
+addc("caps", "caps", "cap", "baseball cap", "baseball caps", "hat", "hats", "snapback")
+addc("headphones", "headphones", "headphone", "headset", "headsets", "wireless headset", "earphones", "earphone", "earbuds", "earbud", "buds", "tws")
+addc("watches", "watches", "watch", "wristwatch", "wristwatches", "wrist watch", "wrist watches", "timepiece", "timepieces", "analog watch")
+addc("wallets", "wallets", "wallet", "billfold", "billfolds", "pocket wallet", "card wallet", "cardholder", "purse")
+
+BRAND_SYN = {b.lower(): b for b in BRANDS}
+
+SIZE_WORDS = {
+    "2xl": "XXL", "xxxl": "XXXL", "3xl": "XXXL",
+    "xs": "XS", "s": "S", "m": "M", "l": "L", "xl": "XL", "xxl": "XXL",
+    "small": "S", "medium": "M", "med": "M", "large": "L",
+}
+
+SIZE_PHRASES = {
+    "extra small": "XS",
+    "extra-small": "XS",
+    "x-small": "XS",
+    "extra large": "XL",
+    "extra-large": "XL",
+    "x-large": "XL",
+    "double xl": "XXL",
+    "double extra large": "XXL",
+    "xx-large": "XXL",
+    "2x-large": "XXL",
+    "triple xl": "XXXL",
+    "2 xl": "XXL",
+    "3 xl": "XXXL",
+    "small size": "S",
+    "medium size": "M",
+    "large size": "L",
+}
+
+DEVANAGARI_MAP = {
+    "काला": "kaala", "काले": "kaale", "काली": "kaali",
+    "सफेद": "safed", "सफ़ेद": "safed",
+    "लाल": "laal",
+    "नीला": "neela", "नीले": "neele",
+    "हरा": "hara", "हरी": "hari",
+    "पीला": "peela", "पीले": "peele",
+    "गुलाबी": "gulabi",
+    "भूरा": "bhura", "भूरी": "bhuri",
+    "हज़ार": "hazaar", "हजार": "hazaar", "सौ": "sau",
+    "के": "ke", "अंदर": "andar", "से": "se", "कम": "kam", "तक": "tak",
+    "चाहिए": "chahiye", "दिखाओ": "dikhao", "नहीं": "nahi",
+}
+
+NUMW = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+    "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
+    "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+    # Hindi / Hinglish numbers
+    "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "panch": 5,
+    "chhe": 6, "cheh": 6, "chhah": 6, "saat": 7, "aath": 8, "ath": 8, "nau": 9,
+    "das": 10, "gyarah": 11, "barah": 12, "baarah": 12, "terah": 13, "chaudah": 14,
+    "pandrah": 15, "solah": 16, "satrah": 17, "sattrah": 17, "atharah": 18,
+    "attharah": 18, "unnees": 19, "unnis": 19, "bees": 20, "ikkees": 21, "baees": 22,
+    "pachees": 25, "pachchees": 25, "pachis": 25, "tees": 30, "paintees": 35,
+    "paintis": 35, "chalees": 40, "chalis": 40, "paitalis": 45, "paintalis": 45,
+    "pachaas": 50, "pachas": 50, "pachpan": 55, "saath": 60, "sath": 60,
+    "sattar": 70, "pachhattar": 75, "assi": 80, "nabbe": 90,
+    "dedh": 1.5, "derh": 1.5, "dhai": 2.5,
+}
+
+SCALE = {"hundred": 100, "thousand": 1000, "hazaar": 1000, "hazar": 1000, "sau": 100}
