@@ -1,0 +1,341 @@
+"""Unit and regression test suite for Anticipatory Commerce agent."""
+import json
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+FILES_DIR = ROOT / "files"
+sys.path.insert(0, str(FILES_DIR))
+
+import agent_core  # noqa: E402
+import evaluate as E  # noqa: E402
+import lex  # noqa: E402
+import my_agent as MA  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# 1. Number & budget parsing
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "text, expected_price",
+    [
+        ("under 1500", 1500),
+        ("less than 2.5k", 2500),
+        ("within Rs. 1,500", 1500),
+        ("up to ₹1500", 1500),
+        ("<2000", 2000),
+        ("<=2500", 2500),
+        ("2,000 rupees max", 2000),
+        ("under 15 hundred", 1500),
+        ("forty five hundred", 4500),
+        ("four thousand five hundred. one more thing", 4500),
+        ("satrah sau ke andar", 1700),
+        ("pandrah sau se kam", 1500),
+        ("bees sau ke andar", 2000),
+        ("ek teen hazaar ke andar", 3000),
+        ("saadhe teen hazaar", 3500),
+        ("dedh hazaar", 1500),
+        ("dhai hazaar", 2500),
+        ("one and a half thousand", 1500),
+        ("under 1,500/-", 1500),
+        ("2000-2500", 2500),
+        ("sawa hazaar ke andar", 1250),
+        ("paune do hazaar ke andar", 1750),
+    ],
+)
+def test_number_parsing(text, expected_price):
+    slots, _ = agent_core.parse(text.split())
+    assert slots.get("max_price") == expected_price
+
+
+# ---------------------------------------------------------------------------
+# 2. Size parsing
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "text, expected_size",
+    [
+        ("size 9", "9"),
+        ("UK 10", "10"),
+        ("10 UK", "10"),
+        ("UK size 8", "8"),
+        ("size: L", "L"),
+        ("size-M", "M"),
+        ("size=XL", "XL"),
+        ("30 waist", "30"),
+        ("waist: 34", "34"),
+        ("W32", "32"),
+        ("numero 9", "9"),
+        ("9 number", "9"),
+        ("das number", "10"),
+        ("extra large", "XL"),
+        ("extra small", "XS"),
+        ("double XL", "XXL"),
+        ("double extra large", "XXL"),
+        ("2XL", "XXL"),
+        ("2 XL", "XXL"),
+        ("size medium", "M"),
+        ("uk m hoodie", "M"),
+    ],
+)
+def test_size_parsing(text, expected_size):
+    slots, _ = agent_core.parse(text.split())
+    assert slots.get("size") == expected_size
+
+
+# ---------------------------------------------------------------------------
+# 3. Corrections & late constraints
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("size M, oops, XS", {"size": "XS"}),
+        ("Zentrail, sorry, from Urbanyx", {"brand": "Urbanyx"}),
+        ("olive size eight actually six slides", {"colour": "olive", "size": "6", "category": "sandals"}),
+        ("make that XXL tee", {"size": "XXL", "category": "t-shirts"}),
+        ("no, change that to extra large", {"size": "XL"}),
+        ("nahi, in olive", {"colour": "olive"}),
+        ("matlab only Loomsy", {"brand": "Loomsy"}),
+        ("size 8, I mean size 7", {"size": "7"}),
+        ("black sorry not black, white", {"colour": "white"}),
+        ("running shoes not black", {"category": "running shoes"}),
+        ("size 9 running shoes, need 8 pairs", {"size": "9", "category": "running shoes"}),
+        ("show me Keser Loom black kurta", {"brand": "Kesar Loom", "colour": "black", "category": "kurtas"}),
+    ],
+)
+def test_correction_handling(text, expected):
+    slots, meta = agent_core.parse(text.split())
+    for k, v in expected.items():
+        assert slots.get(k) == v
+    if "not black" not in text:
+        assert meta["open_corr"] is False
+
+
+def test_edge_state_machines():
+    slots, meta = agent_core.parse("black Pacevo running shoes size 9 under 4000 make sure".split())
+    assert meta["open_corr"] is False
+    assert slots["brand"] == "Pacevo"
+
+    slots_clr, meta_clr = agent_core.parse("Zentrail black slides size 8, actually any brand".split())
+    assert "brand" not in slots_clr
+    assert meta_clr["open_corr"] is False
+
+    slots_neg, _ = agent_core.parse("running shoes not black".split())
+    assert "colour" not in slots_neg
+
+    # Glued sizes, emoji, Devanagari, budget 'cap', min_price, ambiguity, false-positive markers
+    s_uk, _ = agent_core.parse("black sneakers UK10 9uk under 3000".split())
+    assert s_uk["size"] == "9" and s_uk["max_price"] == 3000
+
+    s_em, m_em = agent_core.parse("black👟 sneakers🔥 size 9".split())
+    assert s_em == {"colour": "black", "category": "sneakers", "size": "9"}
+    assert m_em["unknown_tokens"] == []
+
+    s_dev, _ = agent_core.parse("काला sneakers size ९ under १५००".split())
+    assert s_dev == {"colour": "black", "category": "sneakers", "size": "9", "max_price": 1500}
+
+    s_cap, _ = agent_core.parse("pitch black lower size: extra large Rs. 750 cap".split())
+    assert s_cap["category"] == "track pants" and s_cap["max_price"] == 750
+
+    s_min, _ = agent_core.parse("black sneakers between 1000 and 2000".split())
+    assert s_min["min_price"] == 1000 and s_min["max_price"] == 2000
+
+    s_noth, _ = agent_core.parse("trainers nothing over 6500".split())
+    assert s_noth.get("max_price") == 6500 and "min_price" not in s_noth
+
+    s_bag, _ = agent_core.parse("small black Carrafel backpack under 2000".split())
+    assert s_bag["category"] == "backpacks" and "size" not in s_bag
+
+    _, m_cw = agent_core.parse("black Pacevo running shoes size 9 under 4000 can't wait".split())
+    assert m_cw["open_corr"] is False
+
+    s_nb, m_nb = agent_core.parse("black sneakers size 9 under 3000 no brand preference".split())
+    assert "brand" not in s_nb and m_nb["open_corr"] is False
+
+    # Ambiguous 'or' must block commits
+    tools = E.Tools()
+    ag = MA.Agent(tools, delay=1, min_slots=4)
+    ag.start("or-ambig")
+    commits = [ag.observe(w).get("commit") for w in "Loomsy black or navy sneakers size 7 under 4500 for travel".split()]
+    assert not any(commits)
+
+    # State reset + empty request
+    ag.start("empty-req")
+    assert ag.finish() is None
+
+
+# ---------------------------------------------------------------------------
+# 4. Pending, open correction, tail hazard, and unknown-token abstention
+# ---------------------------------------------------------------------------
+def test_pending_and_hazard_flags():
+    assert agent_core.parse(["navy"])[1]["pending"] is True
+    assert agent_core.parse(["kesar"])[1]["pending"] is True
+    assert agent_core.parse(["under"])[1]["pending"] is True
+    assert agent_core.parse(["four", "thousand"])[1]["pending"] is True
+    assert agent_core.parse(["extra"])[1]["pending"] is True
+    assert agent_core.parse(["Rs."])[1]["pending"] is True
+
+    for marker in ("oops,", "sorry,", "wait,", "no,", "matlab"):
+        _, m = agent_core.parse(["black", "slides", marker])
+        assert m["open_corr"] is True
+
+    for filler in ("for", "as", "I"):
+        _, m = agent_core.parse(["black", "slides", "size", "8", filler])
+        assert m["tail_hazard"] is True
+
+
+def test_unknown_token_blocks_early_commit():
+    tools = E.Tools()
+    agent = MA.Agent(tools, delay=1, min_slots=4, max_wasted_searches=4, use_semantic_fallback=False)
+    agent.start("u-1")
+    # 'purple' is not in catalogue colours; must flag low_confidence and block commit
+    words = ["show", "me", "Pacevo", "purple", "sneakers", "size", "9", "under", "4000", "please"]
+    commits = []
+    for w in words:
+        out = agent.observe(w)
+        assert "filters" in out and "confidence" in out
+        assert 0.0 <= out["confidence"] <= 1.0
+        if "commit" in out:
+            commits.append(out["commit"])
+    assert commits == []
+    _, meta = agent_core.parse(words, use_semantic_fallback=False)
+    assert meta["low_confidence"] is True
+    assert "purple" in meta["unknown_tokens"]
+
+
+def test_fuzzy_safety_rejects_false_matches():
+    slots, meta = agent_core.parse(["show", "me", "Pacevo", "blouse"])
+    assert "colour" not in slots
+    assert meta["low_confidence"] is True
+
+
+# ---------------------------------------------------------------------------
+# 5. Search budget, caching, and runtime isolation
+# ---------------------------------------------------------------------------
+def test_search_budget_and_finish_cache_reuse():
+    for budget in (0, 1, 2):
+        tools = E.Tools()
+        agent = MA.Agent(tools, delay=1, min_slots=4, max_wasted_searches=budget)
+        agent.start("budget-1")
+        words = ["show", "me", "black", "Pacevo", "running", "shoes", "size", "9", "under", "4000", "please"]
+        for w in words:
+            agent.observe(w)
+        pid = agent.finish()
+        assert pid == "P0063"
+        assert tools.searches <= budget + 1
+
+
+def test_committed_lookup_reused_in_finish():
+    tools = E.Tools()
+    agent = MA.Agent(tools, delay=1, min_slots=4, max_wasted_searches=4)
+    agent.start("reuse-1")
+    words = [
+        "hi,", "I", "want", "Loomsy", "navy", "blue", "casual", "sneakers",
+        "within", "forty", "five", "hundred,", "size", "7", "if", "you", "have", "it",
+    ]
+    committed = None
+    for w in words:
+        out = agent.observe(w)
+        if "commit" in out:
+            committed = out["commit"]
+    searches_before_finish = tools.searches
+    final_pid = agent.finish()
+    assert committed == "P0086"
+    assert final_pid == "P0086"
+    assert tools.searches == searches_before_finish
+
+
+def test_no_runtime_catalogue_or_dataset_reads():
+    agent_src = (FILES_DIR / "my_agent.py").read_text(encoding="utf-8")
+    core_src = (FILES_DIR / "agent_core.py").read_text(encoding="utf-8")
+    lex_src = (FILES_DIR / "lex.py").read_text(encoding="utf-8")
+    for src in (agent_src, core_src):
+        assert "load_catalogue" not in src
+        assert "catalogue.csv" not in src
+        assert "dev.jsonl" not in src
+        assert "heldout_synth.jsonl" not in src
+    assert "del _CAT" in lex_src
+
+
+# ---------------------------------------------------------------------------
+# 6. Full benchmark regression assertions
+# ---------------------------------------------------------------------------
+def test_regression_dev_jsonl():
+    with open(FILES_DIR / "dev.jsonl", encoding="utf-8") as fh:
+        dev = [json.loads(line) for line in fh if line.strip()]
+    results, _ = E.run(MA.Agent, dev)
+    s = E.summarise(results)
+    assert s["wrong_commits"] == 0
+    assert s["accuracy"] >= 0.99
+    fa = E.filter_accuracy(results)
+    assert fa is not None
+    assert all(v >= 0.99 for v in fa[1].values())
+
+
+def test_regression_heldout_synth():
+    with open(ROOT / "tests" / "heldout_synth.jsonl", encoding="utf-8") as fh:
+        heldout = [json.loads(line) for line in fh if line.strip()]
+    assert len(heldout) >= 300
+    results, _ = E.run(MA.Agent, heldout)
+    s = E.summarise(results)
+    assert s["wrong_commits"] == 0
+    assert s["accuracy"] >= 0.99
+    fa = E.filter_accuracy(results)
+    assert fa is not None
+    assert all(v >= 0.99 for v in fa[1].values())
+
+
+def test_regression_heldout_llm_tune():
+    with open(ROOT / "tests" / "heldout_llm_tune.jsonl", encoding="utf-8") as fh:
+        tune = [json.loads(line) for line in fh if line.strip()]
+    results, _ = E.run(MA.Agent, tune)
+    s = E.summarise(results)
+    assert s["wrong_commits"] == 0
+    assert s["accuracy"] >= 0.98
+
+
+def test_regression_mutation():
+    with open(ROOT / "tests" / "mutation.jsonl", encoding="utf-8") as fh:
+        mut = [json.loads(line) for line in fh if line.strip()]
+    results, _ = E.run(MA.Agent, mut)
+    s = E.summarise(results)
+    assert s["wrong_commits"] == 0
+    assert s["accuracy"] >= 0.99
+
+
+def test_demo_fastapi_endpoints():
+    from fastapi.testclient import TestClient
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from demo.app import app
+
+    client = TestClient(app)
+    r_home = client.get("/")
+    assert r_home.status_code == 200
+    assert "Shelfward" in r_home.text
+    assert "Rezolve" not in r_home.text and "rezolve" not in r_home.text
+
+    r_sim = client.post(
+        "/api/simulate",
+        json={
+            "text": "hi, I want Kudova slides in black, budget eight hundred, size 8, I mean size 7 for my brother",
+            "delay": 1,
+            "min_slots": 4,
+            "max_wasted_searches": 4,
+        },
+    )
+    assert r_sim.status_code == 200
+    data = r_sim.json()
+    assert data["final_pid"] == "P0207"
+    assert data["steps"][-1]["filters"]["size"] == "7"
+
+    r_fun = client.post("/api/funnel", json={"filter_steps": [s["filters"] for s in data["steps"]]})
+    assert r_fun.status_code == 200
+    fdata = r_fun.json()
+    assert fdata["total"] == 1074
+    assert fdata["counts"][-1] == 1
+
+    r_bench = client.get("/api/benchmark")
+    assert r_bench.status_code == 200
