@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2B73D6" />
   <title>Shelfward — It's already walking to the shelf.</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cline x1='2' y1='19' x2='24' y2='19' stroke='%231D1B18' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M5 13L15.5 6.5M15.5 6.5L10.5 5.2M15.5 6.5L13.8 11.4' stroke='%232B73D6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,0..100,400..700;1,9..144,0..100,400..600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Mukta:wght@500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,0..100,400..700;1,9..144,0..100,400..600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Mukta:wght@500;600&display=swap"
+    rel="stylesheet" />
   <style>
     :root {
       --paper: #F7F3EC;
@@ -14,12 +20,16 @@
       --ink: #1D1B18;
       --ink-2: #5E5A52;
       --line: #E4DDD0;
-      --vermilion: #E4472B;
+      --accent: #2B73D6;
+      --accent-ink: #1E56A8;
+      --accent-soft: #E3EEFB;
+      --accent-glow: rgba(156, 195, 242, 0.42);
+      --on-accent: #FFFFFF;
       --pine: #14705B;
       --saffron: #E9A21C;
       --saffron-ink: #6D4700;
       --plum: #7A3E65;
-      --sky: #2F6FA3;
+      --price: #9A6208;
       --shadow-warm: 0 2px 6px rgba(60, 40, 10, 0.05), 0 14px 30px rgba(60, 40, 10, 0.07);
       --shadow-lift: 0 4px 10px rgba(60, 40, 10, 0.09), 0 18px 36px rgba(60, 40, 10, 0.09);
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -30,9 +40,16 @@
       --font-hi: "Mukta", "Hanken Grotesk", sans-serif;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
 
-    html { background: var(--paper); color: var(--ink); }
+    html {
+      background: var(--paper);
+      color: var(--ink);
+    }
 
     body {
       margin: 0;
@@ -59,7 +76,10 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     }
 
-    body > * { position: relative; z-index: 2; }
+    body>* {
+      position: relative;
+      z-index: 2;
+    }
 
     :focus-visible {
       outline: 2px solid var(--ink);
@@ -85,6 +105,7 @@
       position: relative;
       z-index: 30;
     }
+
     .topbar-inner {
       max-width: 1280px;
       margin: 0 auto;
@@ -95,6 +116,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+
     .wordmark {
       display: inline-flex;
       align-items: center;
@@ -102,6 +124,7 @@
       text-decoration: none;
       color: var(--ink);
     }
+
     .wordmark-text {
       font-family: var(--font-display);
       font-size: 1.35rem;
@@ -109,12 +132,14 @@
       letter-spacing: -0.03em;
       font-variation-settings: "opsz" 24, "SOFT" 40;
     }
+
     .topbar-right {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
+
     .mono-stat {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -126,9 +151,15 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .mono-stat strong { color: var(--ink); font-weight: 600; }
+
+    .mono-stat strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
 
     .nav-link {
+      display: inline-flex;
+      align-items: center;
       font-family: var(--font-ui);
       font-size: 0.875rem;
       font-weight: 500;
@@ -141,19 +172,26 @@
       cursor: pointer;
       transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background 180ms var(--ease-out);
     }
+
     .nav-link:hover {
-      background: var(--card);
-      border-color: var(--line);
+      background: var(--accent-soft);
+      border-color: var(--accent-glow);
+      color: var(--accent-ink);
       transform: translateY(-1px);
     }
+
     .nav-link[aria-pressed="true"],
     .nav-link[aria-expanded="true"] {
-      background: var(--card);
-      border-color: var(--ink);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
     }
 
     /* How it works popover */
-    .how-wrap { position: relative; }
+    .how-wrap {
+      position: relative;
+    }
+
     .how-popover {
       position: absolute;
       right: 0;
@@ -167,10 +205,12 @@
       z-index: 40;
       display: none;
     }
+
     .how-popover.open {
       display: block;
       animation: riseIn 220ms var(--ease-out) both;
     }
+
     .how-step {
       display: grid;
       grid-template-columns: 26px 1fr;
@@ -179,7 +219,12 @@
       padding: 8px 0;
       border-bottom: 1px solid var(--line);
     }
-    .how-step:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .how-step:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
     .how-num {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -187,12 +232,23 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 1px solid var(--ink);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
       display: grid;
       place-items: center;
     }
-    .how-title { font-weight: 600; font-size: 0.92rem; }
-    .how-desc { font-size: 0.84rem; color: var(--ink-2); margin-top: 2px; }
+
+    .how-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .how-desc {
+      font-size: 0.84rem;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
 
     /* Main Container */
     .page {
@@ -210,6 +266,7 @@
       border-bottom: 1px solid var(--line);
       animation: riseIn 320ms var(--ease-out) both;
     }
+
     .hero-kicker {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -218,6 +275,7 @@
       color: var(--ink-2);
       margin: 0 0 10px;
     }
+
     .hero h1 {
       font-family: var(--font-display);
       font-size: clamp(2.5rem, 5.2vw, 4.35rem);
@@ -229,12 +287,14 @@
       max-width: 15ch;
       color: var(--ink);
     }
+
     .hero h1 em {
       font-style: italic;
       font-weight: 400;
-      color: var(--vermilion);
+      color: var(--accent);
       font-variation-settings: "opsz" 72, "SOFT" 100;
     }
+
     .hero-sub {
       margin: 12px 0 18px;
       color: var(--ink-2);
@@ -257,9 +317,11 @@
       min-width: 0;
       max-width: 100%;
     }
+
     .composer:focus-within {
       border-color: var(--ink);
     }
+
     .composer input[type="text"] {
       width: 100%;
       border: none;
@@ -270,7 +332,12 @@
       min-height: 44px;
       outline: none;
     }
-    .composer input[type="text"]::placeholder { color: var(--ink-2); opacity: 0.7; }
+
+    .composer input[type="text"]::placeholder {
+      color: var(--ink-2);
+      opacity: 0.7;
+    }
+
     .composer-actions {
       display: flex;
       align-items: center;
@@ -296,50 +363,85 @@
       transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background 160ms var(--ease-out);
       white-space: nowrap;
     }
+
     .btn:hover {
       transform: translateY(-1px);
       box-shadow: var(--shadow-warm);
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--vermilion);
-      border-color: var(--vermilion);
-      color: var(--ink);
+
+    .btn:active {
+      transform: scale(0.98);
     }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
     .btn-primary:hover {
-      background: #eb553a;
+      background: var(--accent-ink);
+      border-color: var(--accent-ink);
       box-shadow: var(--shadow-lift);
     }
+
     .btn-mic {
       padding: 10px 14px;
       border-color: var(--line);
       background: var(--paper);
     }
+
     .btn-mic.listening {
-      border-color: var(--vermilion);
-      background: #fdebe7;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
     }
+
     .waveform {
       display: none;
       align-items: center;
       gap: 2px;
       height: 16px;
     }
-    .btn-mic.listening .waveform { display: inline-flex; }
-    .btn-mic.listening .mic-icon { display: none; }
+
+    .btn-mic.listening .waveform {
+      display: inline-flex;
+    }
+
+    .btn-mic.listening .mic-icon {
+      display: none;
+    }
+
     .waveform span {
       width: 3px;
       height: 6px;
-      background: var(--vermilion);
+      background: var(--accent);
       border-radius: 2px;
       animation: wave 700ms ease-in-out infinite;
     }
-    .waveform span:nth-child(2) { animation-delay: 120ms; }
-    .waveform span:nth-child(3) { animation-delay: 240ms; }
-    .waveform span:nth-child(4) { animation-delay: 360ms; }
+
+    .waveform span:nth-child(2) {
+      animation-delay: 120ms;
+    }
+
+    .waveform span:nth-child(3) {
+      animation-delay: 240ms;
+    }
+
+    .waveform span:nth-child(4) {
+      animation-delay: 360ms;
+    }
+
     @keyframes wave {
-      0%, 100% { height: 5px; }
-      50% { height: 16px; }
+
+      0%,
+      100% {
+        height: 5px;
+      }
+
+      50% {
+        height: 16px;
+      }
     }
 
     .voice-note {
@@ -359,6 +461,7 @@
       flex-wrap: wrap;
       animation: fadeIn 280ms 180ms var(--ease-out) both;
     }
+
     .section-label {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -366,6 +469,7 @@
       letter-spacing: 0.1em;
       color: var(--ink-2);
     }
+
     .segmented {
       display: inline-flex;
       flex-wrap: wrap;
@@ -375,6 +479,7 @@
       padding: 3px;
       gap: 2px;
     }
+
     .seg-btn {
       font-family: var(--font-ui);
       font-size: 0.86rem;
@@ -388,12 +493,22 @@
       cursor: pointer;
       transition: background 160ms var(--ease-out), color 160ms var(--ease-out), transform 160ms var(--ease-out);
     }
-    .seg-btn:hover { color: var(--ink); transform: translateY(-1px); }
+
+    .seg-btn:hover {
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
     .seg-btn[aria-checked="true"] {
       background: var(--ink);
       color: var(--card);
     }
-    .lang-hi { font-family: var(--font-hi); font-weight: 600; margin-left: 4px; }
+
+    .lang-hi {
+      font-family: var(--font-hi);
+      font-weight: 600;
+      margin-left: 4px;
+    }
 
     /* 3. THE STAGE */
     .stage {
@@ -404,6 +519,7 @@
       align-items: start;
       animation: riseIn 360ms 220ms var(--ease-out) both;
     }
+
     .stage-panel {
       background: var(--card);
       border: 1px solid var(--line);
@@ -415,6 +531,7 @@
       display: flex;
       flex-direction: column;
     }
+
     .stage-head {
       display: flex;
       justify-content: space-between;
@@ -424,6 +541,7 @@
       margin-bottom: 18px;
       gap: 8px;
     }
+
     .stage-count {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -439,6 +557,7 @@
       justify-content: space-between;
       gap: 18px;
     }
+
     .empty-shelf {
       margin: auto 0;
       padding: 24px 12px;
@@ -448,6 +567,7 @@
       gap: 14px;
       color: var(--ink-2);
     }
+
     .empty-shelf p {
       margin: 0;
       font-family: var(--font-display);
@@ -465,6 +585,7 @@
       min-height: 150px;
       align-content: flex-start;
     }
+
     .word-tok {
       position: relative;
       display: inline-flex;
@@ -477,21 +598,44 @@
       border-bottom: 2.5px solid transparent;
       animation: tokenEnter 220ms var(--ease-out) both;
     }
+
     .word-tok.tok-num {
       font-family: var(--font-mono);
       font-size: clamp(1.15rem, 1.9vw, 1.45rem);
       font-weight: 500;
     }
+
     @keyframes tokenEnter {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    .word-tok.slot-category { border-bottom-color: var(--vermilion); }
-    .word-tok.slot-brand { border-bottom-color: var(--plum); }
-    .word-tok.slot-size { border-bottom-color: var(--pine); }
-    .word-tok.slot-max_price { border-bottom-color: var(--sky); }
-    .word-tok.slot-colour { border-bottom-color: var(--swatch-color, var(--ink)); }
+    .word-tok.slot-category {
+      border-bottom-color: var(--accent);
+    }
+
+    .word-tok.slot-brand {
+      border-bottom-color: var(--plum);
+    }
+
+    .word-tok.slot-size {
+      border-bottom-color: var(--pine);
+    }
+
+    .word-tok.slot-max_price {
+      border-bottom-color: var(--price);
+    }
+
+    .word-tok.slot-colour {
+      border-bottom-color: var(--swatch-color, var(--ink));
+    }
 
     .word-tok.tok-corrected {
       color: var(--plum);
@@ -502,23 +646,40 @@
       border-bottom-color: transparent;
       animation: strikeSlide 280ms var(--ease-out) both;
     }
+
     @keyframes strikeSlide {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0.65; transform: translateX(-2px); }
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      to {
+        opacity: 0.65;
+        transform: translateX(-2px);
+      }
     }
 
     .word-tok.tok-replaced {
       animation: replaceSlide 260ms var(--ease-out) both;
     }
+
     @keyframes replaceSlide {
-      from { opacity: 0; transform: translateX(10px); }
-      to { opacity: 1; transform: translateX(0); }
+      from {
+        opacity: 0;
+        transform: translateX(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
 
     .word-tok.tok-hazard {
       border-bottom: 2.5px dotted var(--saffron);
       cursor: help;
     }
+
     .tok-tip {
       position: absolute;
       left: 0;
@@ -537,6 +698,7 @@
       transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
       z-index: 15;
     }
+
     .word-tok.tok-hazard:hover .tok-tip,
     .word-tok.tok-hazard:focus .tok-tip {
       opacity: 1;
@@ -551,23 +713,40 @@
       color: var(--pine);
       animation: commitStamp 320ms var(--ease-spring) both;
     }
+
     @keyframes commitStamp {
-      0% { opacity: 0; transform: scale(0.84); }
-      100% { opacity: 1; transform: scale(1); }
+      0% {
+        opacity: 0;
+        transform: scale(0.84);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     .caret {
       display: inline-block;
       width: 2.5px;
       height: 1.55rem;
-      background: var(--vermilion);
+      background: var(--accent);
       align-self: center;
       border-radius: 2px;
       animation: blink 950ms steps(2, start) infinite;
     }
+
     @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0.15; }
+
+      0%,
+      49% {
+        opacity: 1;
+      }
+
+      50%,
+      100% {
+        opacity: 0.15;
+      }
     }
 
     .sentence-status {
@@ -580,6 +759,7 @@
       flex-wrap: wrap;
       min-height: 40px;
     }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -588,6 +768,7 @@
       font-weight: 500;
       color: var(--ink-2);
     }
+
     .status-dot {
       width: 8px;
       height: 8px;
@@ -595,12 +776,31 @@
       background: var(--line);
       flex-shrink: 0;
     }
-    .status-pill.is-hazard { color: var(--saffron-ink); }
-    .status-pill.is-hazard .status-dot { background: var(--saffron); }
-    .status-pill.is-corr { color: var(--plum); }
-    .status-pill.is-corr .status-dot { background: var(--plum); }
-    .status-pill.is-commit { color: var(--pine); font-weight: 600; }
-    .status-pill.is-commit .status-dot { background: var(--pine); }
+
+    .status-pill.is-hazard {
+      color: var(--saffron-ink);
+    }
+
+    .status-pill.is-hazard .status-dot {
+      background: var(--saffron);
+    }
+
+    .status-pill.is-corr {
+      color: var(--plum);
+    }
+
+    .status-pill.is-corr .status-dot {
+      background: var(--plum);
+    }
+
+    .status-pill.is-commit {
+      color: var(--pine);
+      font-weight: 600;
+    }
+
+    .status-pill.is-commit .status-dot {
+      background: var(--pine);
+    }
 
     .slot-legend {
       display: flex;
@@ -610,14 +810,25 @@
       font-size: 11px;
       color: var(--ink-2);
     }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-    .legend-bar { width: 12px; height: 2.5px; display: inline-block; }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-bar {
+      width: 12px;
+      height: 2.5px;
+      display: inline-block;
+    }
 
     /* Right: The Shelf (Garment Label Tags + Funnel + Pulled Price Tag) */
     .tags-list {
       display: grid;
       gap: 8px;
     }
+
     .garment-tag {
       position: relative;
       display: grid;
@@ -628,10 +839,11 @@
       background: var(--paper);
       border: 1px solid var(--line);
       border-left: 3px solid var(--tag-accent, var(--line));
-      clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+      border-radius: 4px 10px 10px 4px;
       min-height: 42px;
       transition: border-color 220ms var(--ease-out), background 220ms var(--ease-out);
     }
+
     .garment-tag::before {
       content: "";
       position: absolute;
@@ -644,11 +856,13 @@
       border: 1px solid var(--line);
       transform: translateY(-50%);
     }
+
     .garment-tag.filled {
       background: var(--card);
       border-color: var(--line);
       border-left-color: var(--tag-accent, var(--ink));
     }
+
     .tag-key {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -656,6 +870,7 @@
       letter-spacing: 0.08em;
       color: var(--ink-2);
     }
+
     .tag-val {
       font-weight: 600;
       font-size: 0.96rem;
@@ -664,6 +879,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .tag-val.is-empty {
       font-weight: 400;
       color: var(--ink-2);
@@ -671,13 +887,23 @@
       width: fit-content;
       font-style: italic;
     }
+
     .tag-val.flip-in {
       animation: tagFlip 240ms var(--ease-out);
     }
+
     @keyframes tagFlip {
-      from { opacity: 0.2; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0.2;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     .swatch {
       width: 13px;
       height: 13px;
@@ -694,12 +920,14 @@
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
+
     .funnel-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       margin-bottom: 8px;
     }
+
     .funnel-count {
       font-family: var(--font-mono);
       font-size: 1.05rem;
@@ -707,12 +935,14 @@
       font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
+
     .funnel-track {
       height: 6px;
       background: var(--line);
       border-radius: 3px;
       overflow: hidden;
     }
+
     .funnel-fill {
       height: 100%;
       width: 100%;
@@ -721,7 +951,10 @@
       transform: scaleX(1);
       transition: transform 420ms var(--ease-out), background 240ms var(--ease-out);
     }
-    .funnel-fill.is-unique { background: var(--pine); }
+
+    .funnel-fill.is-unique {
+      background: var(--pine);
+    }
 
     /* Pulled Price Tag (Committed Product Card) */
     .shelf-product {
@@ -733,14 +966,24 @@
       position: relative;
       display: none;
     }
+
     .shelf-product.visible {
       display: block;
       animation: tagPull 360ms var(--ease-spring) both;
     }
+
     @keyframes tagPull {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     .shelf-product::before {
       content: "";
       position: absolute;
@@ -752,6 +995,7 @@
       background: var(--card);
       border: 1px solid var(--ink);
     }
+
     .stamp-row {
       display: flex;
       justify-content: space-between;
@@ -760,6 +1004,7 @@
       flex-wrap: wrap;
       margin-bottom: 8px;
     }
+
     .pine-stamp {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -773,16 +1018,19 @@
       display: inline-block;
       animation: commitStamp 340ms var(--ease-spring) both;
     }
+
     .pine-stamp.at-end {
       background: var(--ink);
     }
+
     .prod-price {
       font-family: var(--font-mono);
       font-size: 1.2rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
-      color: var(--sky);
+      color: var(--price);
     }
+
     .prod-title {
       font-family: var(--font-display);
       font-size: 1.2rem;
@@ -790,17 +1038,20 @@
       line-height: 1.25;
       margin: 0;
     }
+
     .prod-meta {
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--ink-2);
       margin-top: 4px;
     }
+
     .prod-desc {
       font-size: 0.88rem;
       color: var(--ink-2);
       margin: 8px 0 0;
     }
+
     .verify-row {
       margin-top: 12px;
       padding-top: 10px;
@@ -812,15 +1063,20 @@
       font-weight: 600;
       color: var(--pine);
     }
+
     .verify-check path {
       stroke-dasharray: 24;
       stroke-dashoffset: 24;
     }
+
     .verify-row.verified .verify-check path {
       animation: drawCheck 340ms 80ms var(--ease-out) forwards;
     }
+
     @keyframes drawCheck {
-      to { stroke-dashoffset: 0; }
+      to {
+        stroke-dashoffset: 0;
+      }
     }
 
     /* 4. THE TIMELINE */
@@ -834,6 +1090,7 @@
       min-width: 0;
       max-width: 100%;
     }
+
     .timeline-head {
       display: flex;
       justify-content: space-between;
@@ -842,12 +1099,14 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
     .timeline-scroll {
       overflow-x: auto;
       padding: 18px 8px 10px;
       position: relative;
       max-width: 100%;
     }
+
     .timeline-track {
       position: relative;
       display: inline-flex;
@@ -855,6 +1114,7 @@
       min-width: 100%;
       gap: 0;
     }
+
     .timeline-track::before {
       content: "";
       position: absolute;
@@ -865,6 +1125,7 @@
       background: var(--line);
       z-index: 0;
     }
+
     .tl-node {
       position: relative;
       z-index: 1;
@@ -880,6 +1141,7 @@
       padding: 0;
       cursor: pointer;
     }
+
     .tl-dot {
       width: 12px;
       height: 12px;
@@ -888,23 +1150,63 @@
       border: 2px solid var(--line);
       transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), background 160ms var(--ease-out);
     }
+
     .tl-node:hover .tl-dot,
     .tl-node:focus-visible .tl-dot {
       transform: scale(1.35);
     }
+
     .tl-node.is-active .tl-dot {
-      box-shadow: 0 0 0 4px rgba(228, 71, 43, 0.22);
-      border-color: var(--vermilion);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+      border-color: var(--accent);
     }
-    .tl-node.ev-category .tl-dot { background: var(--vermilion); border-color: var(--vermilion); }
-    .tl-node.ev-colour .tl-dot { background: var(--swatch-color, var(--ink)); border-color: var(--ink); }
-    .tl-node.ev-brand .tl-dot { background: var(--plum); border-color: var(--plum); }
-    .tl-node.ev-size .tl-dot { background: var(--pine); border-color: var(--pine); }
-    .tl-node.ev-max_price .tl-dot { background: var(--sky); border-color: var(--sky); }
-    .tl-node.ev-correction .tl-dot { background: var(--plum); border-color: var(--plum); transform: scale(1.2); }
-    .tl-node.ev-hazard .tl-dot { background: var(--saffron); border-color: var(--saffron-ink); }
-    .tl-node.ev-commit .tl-dot { background: var(--pine); border-color: var(--pine); transform: scale(1.4); }
-    .tl-node.ev-final .tl-dot { background: var(--ink); border-color: var(--ink); }
+
+    .tl-node.ev-category .tl-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tl-node.ev-colour .tl-dot {
+      background: var(--swatch-color, var(--ink));
+      border-color: var(--ink);
+    }
+
+    .tl-node.ev-brand .tl-dot {
+      background: var(--plum);
+      border-color: var(--plum);
+    }
+
+    .tl-node.ev-size .tl-dot {
+      background: var(--pine);
+      border-color: var(--pine);
+    }
+
+    .tl-node.ev-max_price .tl-dot {
+      background: var(--price);
+      border-color: var(--price);
+    }
+
+    .tl-node.ev-correction .tl-dot {
+      background: var(--plum);
+      border-color: var(--plum);
+      transform: scale(1.2);
+    }
+
+    .tl-node.ev-hazard .tl-dot {
+      background: var(--saffron);
+      border-color: var(--saffron-ink);
+    }
+
+    .tl-node.ev-commit .tl-dot {
+      background: var(--pine);
+      border-color: var(--pine);
+      transform: scale(1.4);
+    }
+
+    .tl-node.ev-final .tl-dot {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
 
     .tl-playhead {
       position: absolute;
@@ -912,11 +1214,12 @@
       left: 0;
       width: 2px;
       height: 100%;
-      background: var(--vermilion);
+      background: var(--accent);
       pointer-events: none;
       opacity: 0;
       transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
     }
+
     .tl-playhead::before {
       content: "";
       position: absolute;
@@ -924,8 +1227,9 @@
       left: -4px;
       border-left: 5px solid transparent;
       border-right: 5px solid transparent;
-      border-top: 6px solid var(--vermilion);
+      border-top: 6px solid var(--accent);
     }
+
     .tl-inspect {
       margin-top: 6px;
       font-family: var(--font-mono);
@@ -933,7 +1237,10 @@
       color: var(--ink-2);
       min-height: 20px;
     }
-    .tl-inspect strong { color: var(--ink); }
+
+    .tl-inspect strong {
+      color: var(--ink);
+    }
 
     /* Tuning Drawer */
     .drawer-backdrop {
@@ -945,7 +1252,12 @@
       pointer-events: none;
       transition: opacity 240ms var(--ease-out);
     }
-    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     .drawer {
       position: fixed;
       top: 0;
@@ -961,7 +1273,11 @@
       transition: transform 280ms var(--ease-out);
       overflow-y: auto;
     }
-    .drawer.open { transform: translateX(0); }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
     .drawer-head {
       display: flex;
       justify-content: space-between;
@@ -970,26 +1286,37 @@
       border-bottom: 1px solid var(--line);
       margin-bottom: 20px;
     }
+
     .drawer-head h2 {
       font-family: var(--font-display);
       margin: 0;
       font-size: 1.4rem;
       font-weight: 500;
     }
-    .slider-group { margin-bottom: 22px; }
+
+    .slider-group {
+      margin-bottom: 22px;
+    }
+
     .slider-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       margin-bottom: 6px;
     }
-    .slider-row label { font-weight: 600; font-size: 0.95rem; }
+
+    .slider-row label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
     .slider-val {
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 600;
-      color: var(--vermilion);
+      color: var(--accent-ink);
     }
+
     .slider-help {
       font-size: 0.84rem;
       color: var(--ink-2);
@@ -1006,22 +1333,24 @@
       outline: none;
       margin: 10px 0;
     }
+
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: var(--vermilion);
+      background: var(--accent);
       border: 2px solid var(--card);
       box-shadow: 0 1px 4px rgba(29, 27, 24, 0.35);
       cursor: pointer;
     }
+
     input[type="range"]::-moz-range-thumb {
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: var(--vermilion);
+      background: var(--accent);
       border: 2px solid var(--card);
       cursor: pointer;
     }
@@ -1036,7 +1365,12 @@
       padding: 24px;
       box-shadow: var(--shadow-warm);
     }
-    .bench-panel.open { display: block; animation: riseIn 240ms var(--ease-out) both; }
+
+    .bench-panel.open {
+      display: block;
+      animation: riseIn 240ms var(--ease-out) both;
+    }
+
     .bench-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1046,6 +1380,7 @@
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
+
     .bench-kpi-num {
       font-family: var(--font-mono);
       font-size: 1.55rem;
@@ -1053,12 +1388,18 @@
       font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
-    .bench-kpi-lbl { font-size: 0.82rem; color: var(--ink-2); }
+
+    .bench-kpi-lbl {
+      font-size: 0.82rem;
+      color: var(--ink-2);
+    }
+
     table.bench-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9rem;
     }
+
     table.bench-table th {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -1069,6 +1410,7 @@
       padding: 10px 8px;
       border-bottom: 1px solid var(--line);
     }
+
     table.bench-table td {
       padding: 10px 8px;
       border-bottom: 1px solid var(--line);
@@ -1082,6 +1424,7 @@
       border-top: 1px solid var(--line);
       padding-top: 14px;
     }
+
     .dev-toggle {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -1093,6 +1436,7 @@
       min-height: 44px;
       cursor: pointer;
     }
+
     .dev-box {
       display: none;
       margin-top: 12px;
@@ -1106,7 +1450,10 @@
       overflow-x: auto;
       white-space: pre-wrap;
     }
-    .dev-box.open { display: block; }
+
+    .dev-box.open {
+      display: block;
+    }
 
     /* Footer */
     footer {
@@ -1115,52 +1462,854 @@
       font-size: 0.84rem;
       color: var(--ink-2);
     }
+
     .footer-inner {
       max-width: 1280px;
       margin: 0 auto;
     }
 
     @keyframes riseIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
     }
 
     /* Responsive adjustments */
     @media (max-width: 900px) {
-      .stage { grid-template-columns: 1fr; }
-      .stage-panel { min-height: auto; }
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-panel {
+        min-height: auto;
+      }
     }
+
     @media (max-width: 600px) {
-      .page { padding: 16px 14px 28px; }
-      .topbar-inner { padding: 10px 14px; }
-      .composer { grid-template-columns: 1fr; padding: 10px 12px; }
-      .composer-actions { justify-content: flex-start; }
-      .stage-panel { padding: 16px; }
-      .timeline-card { padding: 14px; }
-      .garment-tag { grid-template-columns: 78px 1fr; }
-      .tok-tip { max-width: 220px; white-space: normal; }
+      .page {
+        padding: 16px 14px 28px;
+      }
+
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .composer {
+        grid-template-columns: 1fr;
+        padding: 10px 12px;
+      }
+
+      .composer-actions {
+        justify-content: flex-start;
+      }
+
+      .stage-panel {
+        padding: 16px;
+      }
+
+      .timeline-card {
+        padding: 14px;
+      }
+
+      .garment-tag {
+        grid-template-columns: 78px 1fr;
+      }
+
+      .tok-tip {
+        max-width: 220px;
+        white-space: normal;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+
+      *,
+      *::before,
+      *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* ================================================================
+       "Under the hood" Inspection Panels (toggle via ?viz=0)
+       ================================================================ */
+    body.viz-off #hoodNavLink,
+    body.viz-off #underTheHood,
+    body.viz-off #downloadTraceBtn,
+    body.viz-off #benchRunnerWrap {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      #hoodNavLink {
+        display: none;
+      }
+    }
+
+    .dev-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hood-section {
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hood-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hood-head h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 2px 0 0;
+    }
+
+    .hood-sub {
+      font-size: 0.9rem;
+      color: var(--ink-2);
+      margin: 2px 0 0;
+    }
+
+    .hood-controls {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hood-transport {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hood-btn {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .hood-btn:hover {
+      border-color: var(--ink-2);
+    }
+
+    .hood-btn.is-primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    .hood-btn.is-primary:hover {
+      background: var(--accent-ink);
+    }
+
+    .hood-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .hood-scrub-wrap {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+    }
+
+    .hood-scrub-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .hood-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .hood-reasoning {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      line-height: 1.48;
+      color: var(--ink);
+      transition: border-left-color 180ms ease;
+    }
+
+    .hood-reasoning.state-commit {
+      border-left-color: var(--pine);
+      background: #F4FBF8;
+    }
+
+    .hood-reasoning.state-corr {
+      border-left-color: var(--plum);
+      background: #FBF6F9;
+    }
+
+    .hood-reasoning.state-hold {
+      border-left-color: var(--saffron);
+      background: #FEF9EE;
+    }
+
+    .hood-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 1px 0 rgba(29, 27, 24, 0.03);
+    }
+
+    .hood-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .hood-grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .hood-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Shelf-rail pipeline */
+    .rail-track-wrap {
+      position: relative;
+      padding: 26px 8px 10px;
+      overflow-x: auto;
+    }
+
+    .rail-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translateX(0);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 4px 8px 8px 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+      box-shadow: 0 2px 6px rgba(43, 115, 214, 0.25);
+    }
+
+    .rail-tag.is-hold {
+      background: var(--saffron);
+      color: var(--ink);
+      animation: railPendulum 1.1s ease-in-out infinite;
+    }
+
+    .rail-tag.is-commit {
+      background: var(--pine);
+      color: #fff;
+    }
+
+    .rail-tag.is-corr {
+      background: var(--plum);
+      color: #fff;
+    }
+
+    @keyframes railPendulum {
+
+      0%,
+      100% {
+        margin-left: -3px;
+      }
+
+      50% {
+        margin-left: 3px;
+      }
+    }
+
+    .rail-stations {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(112px, 1fr));
+      gap: 8px;
+      position: relative;
+    }
+
+    .rail-station {
+      position: relative;
+      text-align: left;
+      padding: 10px 10px 9px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--paper);
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .rail-station:hover,
+    .rail-station.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .rail-station.is-active {
+      border-color: var(--accent);
+    }
+
+    .rail-station.is-hold-loop {
+      border-color: var(--saffron);
+      background: #FEF9EE;
+    }
+
+    .rail-station.is-commit-drop {
+      border-color: var(--pine);
+      background: #EEF8F4;
+    }
+
+    .rail-st-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .rail-st-us {
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .rail-st-title {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .rail-st-note {
+      font-size: 0.74rem;
+      color: var(--ink-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-popover {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--line);
+      background: var(--paper);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Safety Gatekeeper */
+    .gates-layout {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .gates-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .turnstile-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+
+    .turnstile-arm {
+      transform-origin: 26px 52px;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), stroke 180ms ease;
+    }
+
+    .turnstile-caption {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .gates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .gate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-size: 0.81rem;
+    }
+
+    .gate-row.is-pass {
+      border-color: rgba(20, 112, 91, 0.32);
+      background: #F4FBF8;
+    }
+
+    .gate-row.is-fail {
+      border-color: rgba(233, 162, 28, 0.45);
+      background: #FEF9EE;
+    }
+
+    .gate-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .gate-detail {
+      font-size: 0.74rem;
+      color: var(--ink-2);
+      text-align: right;
+    }
+
+    /* Counted search ledger (receipt motif) */
+    .receipt-paper {
+      background: #FAF7F0;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .budget-bar {
+      display: flex;
+      gap: 4px;
+      margin: 8px 0 10px;
+    }
+
+    .budget-seg {
+      flex: 1;
+      height: 7px;
+      border-radius: 3px;
+      background: var(--line);
+      transition: background 180ms ease;
+    }
+
+    .budget-seg.used-free {
+      background: var(--pine);
+    }
+
+    .budget-seg.used-paid {
+      background: var(--accent);
+    }
+
+    .ledger-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 215px;
+      overflow-y: auto;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px dotted var(--line);
+      align-items: baseline;
+    }
+
+    .ledger-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Catalogue Shelf Field (1074 dots) */
+    .shelf-field-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    #shelfFieldCanvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+      border-radius: var(--radius-md);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      cursor: crosshair;
+    }
+
+    @media (max-width: 640px) {
+      #shelfFieldCanvas {
+        height: 360px;
+      }
+    }
+
+    .shelf-dot-tip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--card);
+      font-size: 0.76rem;
+      line-height: 1.35;
+      padding: 7px 10px;
+      border-radius: 7px;
+      max-width: 240px;
+      box-shadow: 0 6px 20px rgba(29, 27, 24, 0.22);
+      display: none;
+    }
+
+    /* Detail Panels: Slot Memory, X-ray, Race, Waterfall, Dev Replay */
+    .word-tok.tok-cursor {
+      background: var(--accent-soft);
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px rgba(43, 115, 214, 0.28);
+    }
+
+    .slot-ledger-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slot-ledger-row {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-size: 0.81rem;
+    }
+
+    .slot-ledger-key {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .slot-ledger-trail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .val-old {
+      color: var(--plum);
+      text-decoration: line-through;
+      opacity: 0.78;
+      font-size: 0.78rem;
+    }
+
+    .val-new {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .corr-arcs-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px dashed rgba(122, 62, 101, 0.35);
+      background: #FBF6F9;
+      font-size: 0.77rem;
+    }
+
+    .xray-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+
+    .xray-chip {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .xray-chip.kind-exact,
+    .xray-chip.kind-synonym,
+    .xray-chip.kind-phrase {
+      border-color: rgba(43, 115, 214, 0.35);
+      background: var(--accent-soft);
+    }
+
+    .xray-chip.kind-number {
+      border-color: rgba(154, 98, 8, 0.35);
+      background: #FCF5E8;
+    }
+
+    .xray-chip.kind-marker {
+      border-color: rgba(122, 62, 101, 0.45);
+      background: #F8EEF4;
+      color: var(--plum);
+      font-weight: 600;
+    }
+
+    .xray-chip.kind-fuzzy {
+      border-color: rgba(233, 162, 28, 0.45);
+      background: #FEF9EE;
+    }
+
+    .xray-chip.kind-unknown {
+      border-color: rgba(233, 162, 28, 0.6);
+      background: #FFF6E0;
+    }
+
+    .num-tree-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .num-tree-item {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #FAF7F0;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .race-lane {
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--paper);
+      margin-bottom: 8px;
+    }
+
+    .race-lane-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .race-bar-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .race-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 180ms ease;
+    }
+
+    .race-bar-fill.is-commit {
+      background: var(--pine);
+    }
+
+    .race-bar-fill.is-baseline {
+      background: var(--ink-2);
+    }
+
+    .wf-stack {
+      display: flex;
+      height: 14px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--line);
+      margin-bottom: 10px;
+    }
+
+    .wf-seg-pre {
+      background: #8BB6EE;
+    }
+
+    .wf-seg-parse {
+      background: var(--accent);
+    }
+
+    .wf-seg-search {
+      background: var(--pine);
+    }
+
+    .wf-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 76px;
+      padding: 6px 4px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wf-col {
+      flex: 1;
+      min-width: 6px;
+      border-radius: 3px 3px 0 0;
+      background: rgba(43, 115, 214, 0.35);
+      cursor: pointer;
+      transition: background 140ms ease;
+    }
+
+    .wf-col.has-search {
+      background: rgba(20, 112, 91, 0.65);
+    }
+
+    .wf-col.is-current {
+      background: var(--accent);
+      outline: 2px solid var(--ink);
+    }
+
+    .dev-replay-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dev-replay-select {
+      flex: 1 1 260px;
+      min-width: 200px;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .eval-overlay-band {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--ink-2);
+      background: #F4F0E8;
+      font-size: 0.82rem;
+    }
+
+    .eval-overlay-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .eval-metric-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
   </style>
 </head>
+
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="wordmark" href="#" aria-label="Shelfward home">
         <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true">
           <line x1="2" y1="19" x2="24" y2="19" stroke="#1D1B18" stroke-width="1.75" stroke-linecap="round" />
-          <path d="M5 13L15.5 6.5M15.5 6.5L10.5 5.2M15.5 6.5L13.8 11.4" stroke="#E4472B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M5 13L15.5 6.5M15.5 6.5L10.5 5.2M15.5 6.5L13.8 11.4" stroke="#2B73D6" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
           <circle cx="20" cy="14" r="1.8" fill="#1D1B18" />
         </svg>
         <span class="wordmark-text">Shelfward</span>
@@ -1169,16 +2318,19 @@
       <div class="topbar-right">
         <span class="mono-stat" id="statSearches">searches used: <strong>0</strong></span>
         <span class="mono-stat" id="statLatency">ms/word: <strong>0.00</strong></span>
+        <a href="#underTheHood" class="nav-link" id="hoodNavLink" style="text-decoration:none;">Under the hood</a>
         <button class="nav-link" id="benchBtn" type="button" aria-pressed="false">Benchmark</button>
         <button class="nav-link" id="tuneBtn" type="button" aria-expanded="false">Tune</button>
         <div class="how-wrap">
-          <button class="nav-link" id="howBtn" type="button" aria-expanded="false" aria-controls="howPopover">How it works</button>
+          <button class="nav-link" id="howBtn" type="button" aria-expanded="false" aria-controls="howPopover">How it
+            works</button>
           <div class="how-popover" id="howPopover" role="dialog" aria-label="How Shelfward works">
             <div class="how-step">
               <span class="how-num">1</span>
               <div>
                 <div class="how-title">Type or speak</div>
-                <div class="how-desc">Requests stream in one word at a time, including Hinglish and mid-sentence edits.</div>
+                <div class="how-desc">Requests stream in one word at a time, including Hinglish and mid-sentence edits.
+                </div>
               </div>
             </div>
             <div class="how-step">
@@ -1192,7 +2344,8 @@
               <span class="how-num">3</span>
               <div>
                 <div class="how-title">It commits only when it's safe</div>
-                <div class="how-desc">Hazard holds pause near numbers or edits so a wrong product is never shown early.</div>
+                <div class="how-desc">Hazard holds pause near numbers or edits to avoid showing a wrong product early.
+                </div>
               </div>
             </div>
           </div>
@@ -1209,10 +2362,13 @@
 
       <div class="composer">
         <label class="sr-only" for="inputText">Shopping request</label>
-        <input id="inputText" type="text" placeholder="Type or speak a request, e.g. black running shoes size 9 under 4000..." value="hi, I want Loomsy navy blue casual sneakers within forty five hundred, size 7 if you have it" />
+        <input id="inputText" type="text"
+          placeholder="Type or speak a request, e.g. black running shoes size 9 under 4000..."
+          value="hi, I want Loomsy navy blue casual sneakers within forty five hundred, size 7 if you have it" />
         <div class="composer-actions">
           <button class="btn btn-mic" id="voiceBtn" type="button" aria-label="Voice input">
-            <svg class="mic-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="mic-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
               <line x1="12" x2="12" y1="19" y2="22" />
@@ -1229,11 +2385,19 @@
       <div class="presets-bar">
         <span class="section-label">Try an example</span>
         <div class="segmented" role="radiogroup" aria-label="Try an example">
-          <button class="seg-btn" type="button" role="radio" aria-checked="true" data-text="hi, I want Loomsy navy blue casual sneakers within forty five hundred, size 7 if you have it">Early commit</button>
-          <button class="seg-btn" type="button" role="radio" aria-checked="false" data-text="hi, I want Kudova slides in black, budget eight hundred, size 8, I mean size 7 for my brother">Correction</button>
-          <button class="seg-btn" type="button" role="radio" aria-checked="false" data-text="I need floaters in olive, budget one thousand, size 9 UK. and from Strydo please">Late constraint</button>
-          <button class="seg-btn" type="button" role="radio" aria-checked="false" data-text="mujhe grey Zentrail joggers satrah sau ke andar size M chahiye please">Hindi-English<span class="lang-hi">हिंदी</span></button>
-          <button class="seg-btn" type="button" role="radio" aria-checked="false" data-text="olive size eight actually six slides from Urbanyx budget 800 for a wedding">Number words</button>
+          <button class="seg-btn" type="button" role="radio" aria-checked="true"
+            data-text="hi, I want Loomsy navy blue casual sneakers within forty five hundred, size 7 if you have it">Early
+            commit</button>
+          <button class="seg-btn" type="button" role="radio" aria-checked="false"
+            data-text="hi, I want Kudova slides in black, budget eight hundred, size 8, I mean size 7 for my brother">Correction</button>
+          <button class="seg-btn" type="button" role="radio" aria-checked="false"
+            data-text="I need floaters in olive, budget one thousand, size 9 UK. and from Strydo please">Late
+            constraint</button>
+          <button class="seg-btn" type="button" role="radio" aria-checked="false"
+            data-text="mujhe grey Zentrail joggers satrah sau ke andar size M chahiye please">Hindi-English<span
+              class="lang-hi">हिंदी</span></button>
+          <button class="seg-btn" type="button" role="radio" aria-checked="false"
+            data-text="olive size eight actually six slides from Urbanyx budget 800 for a wedding">Number words</button>
         </div>
       </div>
 
@@ -1251,7 +2415,8 @@
                 <line x1="4" y1="38" x2="156" y2="38" stroke="#1D1B18" stroke-width="1.4" stroke-linecap="round" />
                 <rect x="14" y="10" width="28" height="24" rx="2" stroke="#1D1B18" stroke-width="1.2" />
                 <rect x="52" y="14" width="28" height="20" rx="2" stroke="#1D1B18" stroke-width="1.2" />
-                <rect x="92" y="8" width="34" height="26" rx="2" stroke="#E4472B" stroke-width="1.4" stroke-dasharray="4 3" />
+                <rect x="92" y="8" width="34" height="26" rx="2" stroke="#2B73D6" stroke-width="1.4"
+                  stroke-dasharray="4 3" />
               </svg>
               <p>Type or speak a request. Watch it find the product before you finish.</p>
             </div>
@@ -1264,11 +2429,14 @@
                 <span id="statusText">Ready for request</span>
               </div>
               <div class="slot-legend" aria-hidden="true">
-                <span class="legend-item"><span class="legend-bar" style="background:var(--vermilion)"></span>category</span>
-                <span class="legend-item"><span class="legend-bar" style="background:var(--plum)"></span>brand/edit</span>
+                <span class="legend-item"><span class="legend-bar"
+                    style="background:var(--accent)"></span>category</span>
+                <span class="legend-item"><span class="legend-bar"
+                    style="background:var(--plum)"></span>brand/edit</span>
                 <span class="legend-item"><span class="legend-bar" style="background:var(--pine)"></span>size</span>
-                <span class="legend-item"><span class="legend-bar" style="background:var(--sky)"></span>budget</span>
-                <span class="legend-item"><span class="legend-bar" style="border-bottom:2px dotted var(--saffron)"></span>hold</span>
+                <span class="legend-item"><span class="legend-bar" style="background:var(--price)"></span>budget</span>
+                <span class="legend-item"><span class="legend-bar"
+                    style="border-bottom:2px dotted var(--saffron)"></span>hold</span>
               </div>
             </div>
           </div>
@@ -1282,7 +2450,7 @@
           </div>
 
           <div class="tags-list">
-            <div class="garment-tag" id="tag-category" style="--tag-accent: var(--vermilion);">
+            <div class="garment-tag" id="tag-category" style="--tag-accent: var(--accent);">
               <span class="tag-key">Category</span>
               <span class="tag-val is-empty" id="val-category">any</span>
             </div>
@@ -1298,7 +2466,7 @@
               <span class="tag-key">Size</span>
               <span class="tag-val is-empty" id="val-size">any</span>
             </div>
-            <div class="garment-tag" id="tag-max_price" style="--tag-accent: var(--sky);">
+            <div class="garment-tag" id="tag-max_price" style="--tag-accent: var(--price);">
               <span class="tag-key">Budget</span>
               <span class="tag-val is-empty" id="val-max_price">any</span>
             </div>
@@ -1307,7 +2475,9 @@
           <div class="funnel-box">
             <div class="funnel-head">
               <span class="section-label">Candidate funnel</span>
-              <span class="funnel-count"><span id="funnelNum">1074</span> <span style="font-size:12px;color:var(--ink-2);font-weight:400;">of <span id="funnelTotal">1074</span></span></span>
+              <span class="funnel-count"><span id="funnelNum">1074</span> <span
+                  style="font-size:12px;color:var(--ink-2);font-weight:400;">of <span
+                    id="funnelTotal">1074</span></span></span>
             </div>
             <div class="funnel-track">
               <div class="funnel-fill" id="funnelBar"></div>
@@ -1334,10 +2504,220 @@
 
       <!-- Developer View Toggle -->
       <div class="dev-wrap">
-        <button class="dev-toggle" id="devToggle" type="button" aria-expanded="false" aria-controls="devBox">Developer view</button>
+        <div class="dev-actions-row">
+          <button class="dev-toggle" id="devToggle" type="button" aria-expanded="false" aria-controls="devBox">Developer
+            view</button>
+          <button class="hood-btn" id="downloadTraceBtn" type="button">Download trace (JSON)</button>
+        </div>
         <pre class="dev-box" id="devBox"></pre>
       </div>
     </section>
+
+    <!-- 5. UNDER THE HOOD -->
+    <section id="underTheHood" class="hood-section" aria-label="Under the hood live inspection">
+      <div class="hood-head">
+        <div>
+          <span class="section-label">Word-by-word internals</span>
+          <h2>Under the hood</h2>
+          <p class="hood-sub">Real parser events, safety gates, search cost, and how 1,074 catalogue items narrow down.
+          </p>
+        </div>
+        <span class="hood-readout" id="hoodSummaryBadge">Ready</span>
+      </div>
+
+      <!-- Scrubber & Playback Transport -->
+      <div class="hood-controls" role="region" aria-label="Trace playback controls">
+        <div class="hood-transport">
+          <button type="button" class="hood-btn is-primary" id="hoodPlayBtn">Play</button>
+          <button type="button" class="hood-btn" id="hoodPrevBtn" aria-label="Step back one word">Back</button>
+          <button type="button" class="hood-btn" id="hoodNextBtn" aria-label="Step forward one word">Next</button>
+          <button type="button" class="hood-btn" data-speed-mult="0.5">0.5x</button>
+          <button type="button" class="hood-btn active" data-speed-mult="1">1x</button>
+          <button type="button" class="hood-btn" data-speed-mult="2">2x</button>
+        </div>
+        <div class="hood-scrub-wrap">
+          <input type="range" id="hoodScrub" min="0" max="0" value="0" aria-label="Scrub word position" />
+          <span class="hood-readout" id="hoodWordReadout">Word 0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Live Plain-Language Reasoning Strip -->
+      <div class="hood-reasoning" id="hoodReasoning" role="status" aria-live="polite">
+        Stream a request above to step through what Shelfward noticed at each word.
+      </div>
+
+      <!-- Shelf-Rail Pipeline -->
+      <article class="hood-card" aria-label="6-stage Shelf-Rail pipeline">
+        <div class="hood-card-head">
+          <div>
+            <span class="section-label">Shelf-rail pipeline</span>
+            <span class="stage-count" id="railTimingReadout" style="margin-left:8px;">0.0 µs this word</span>
+          </div>
+          <div class="hood-transport">
+            <button type="button" class="hood-btn active" data-rail-mode="runtime">Runtime (per word)</button>
+            <button type="button" class="hood-btn" data-rail-mode="offline">Built offline (once)</button>
+          </div>
+        </div>
+
+        <div class="rail-track-wrap" id="railTrackWrap">
+          <div class="rail-tag" id="railTag">word</div>
+          <div class="rail-stations" id="railStations"></div>
+        </div>
+        <div class="rail-popover" id="railDetailPopover">
+          Click any stage above to inspect the exact inputs, matched rules, and timings for this word.
+        </div>
+      </article>
+
+      <!-- Gatekeeper + Counted Search Ledger -->
+      <div class="hood-grid-2">
+        <article class="hood-card" id="hoodGatesCard" aria-label="Commit safety gates">
+          <div class="hood-card-head">
+            <span class="section-label">Commit gatekeeper</span>
+            <span class="stage-count" id="gateVerdictReadout">7 checks</span>
+          </div>
+          <div class="gates-layout">
+            <div class="turnstile-box">
+              <svg width="78" height="72" viewBox="0 0 78 72" fill="none" aria-hidden="true">
+                <rect x="16" y="42" width="18" height="24" rx="4" fill="#E4DDD0" stroke="#1D1B18" stroke-width="1.4" />
+                <circle cx="26" cy="52" r="4" fill="#1D1B18" />
+                <line x1="8" y1="66" x2="70" y2="66" stroke="#1D1B18" stroke-width="1.5" stroke-linecap="round" />
+                <line id="turnstileArm" class="turnstile-arm" x1="26" y1="52" x2="68" y2="52" stroke="#E9A21C"
+                  stroke-width="4" stroke-linecap="round" />
+              </svg>
+              <span class="turnstile-caption" id="turnstileCaption">HOLDING</span>
+            </div>
+            <div class="gates-list" id="hoodGatesList"></div>
+          </div>
+        </article>
+
+        <article class="hood-card" id="hoodLedgerCard" aria-label="Counted search ledger">
+          <div class="hood-card-head">
+            <span class="section-label">Counted search ledger</span>
+            <span class="stage-count" id="ledgerBudgetReadout">0 of 4 budget</span>
+          </div>
+          <div class="receipt-paper">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span>CATALOGUE QUERY RECEIPT</span>
+              <span id="ledgerPenaltyReadout">waste penalty: -0.00</span>
+            </div>
+            <div class="budget-bar" id="ledgerBudgetBar"></div>
+            <div class="ledger-rows" id="ledgerRows">
+              <div style="color:var(--ink-2);">No catalogue searches executed yet.</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 1,074-item Catalogue Shelf Field -->
+      <article class="hood-card" id="hoodShelfFieldCard" aria-label="Catalogue shelf field across 16 categories">
+        <div class="hood-card-head">
+          <div>
+            <span class="section-label">Catalogue shelf field</span>
+            <span class="stage-count" style="margin-left:8px;">1,074 products arranged into 16 category shelves</span>
+          </div>
+          <span class="hood-readout" id="shelfMatchingBadge">1074 / 1074 matching</span>
+        </div>
+        <div class="shelf-field-wrap">
+          <canvas id="shelfFieldCanvas"></canvas>
+        </div>
+      </article>
+
+      <!-- Slot Memory Ledger + Number & Token X-ray -->
+      <div class="hood-grid-2">
+        <article class="hood-card" id="hoodSlotLedgerCard" aria-label="Slot memory ledger and correction arcs">
+          <div class="hood-card-head">
+            <span class="section-label">Slot memory &amp; edits</span>
+            <span class="stage-count" id="slotLedgerCount">0 active slots</span>
+          </div>
+          <div class="slot-ledger-rows" id="slotLedgerRows"></div>
+          <div class="corr-arcs-box" id="corrArcsBox" style="display:none;"></div>
+        </article>
+
+        <article class="hood-card" id="hoodXrayCard" aria-label="Token normalization and number parse tree">
+          <div class="hood-card-head">
+            <span class="section-label">Token &amp; number x-ray</span>
+            <span class="stage-count" id="xrayCountReadout">0 tokens</span>
+          </div>
+          <div class="xray-chips" id="xrayChips"></div>
+          <div class="num-tree-list" id="numTreeList"></div>
+        </article>
+      </div>
+
+      <!-- Shelfward vs Baseline Race + Latency Waterfall -->
+      <div class="hood-grid-2">
+        <article class="hood-card" id="hoodRaceCard" aria-label="Shelfward versus BaselineAgent race">
+          <div class="hood-card-head">
+            <span class="section-label">Shelfward vs BaselineAgent</span>
+            <span class="stage-count" id="raceLeadReadout">Running live...</span>
+          </div>
+          <div id="raceLanesBody"></div>
+        </article>
+
+        <article class="hood-card" id="hoodWaterfallCard" aria-label="Word-by-word microsecond latency waterfall">
+          <div class="hood-card-head">
+            <span class="section-label">Latency waterfall</span>
+            <span class="stage-count" id="wfTotalReadout">0.0 µs</span>
+          </div>
+          <div class="wf-stack" id="wfStack"></div>
+          <div style="display:flex;gap:12px;font-size:0.74rem;color:var(--ink-2);margin-bottom:8px;flex-wrap:wrap;"
+            id="wfLegend"></div>
+          <div class="wf-bars" id="wfBars"></div>
+        </article>
+      </div>
+
+      <!-- Dev Replay + Evaluation Overlay -->
+      <article class="hood-card" id="hoodDevReplayCard" aria-label="Dev request replay and evaluation overlay">
+        <div class="hood-card-head">
+          <div>
+            <span class="section-label">Dev set replay (300 requests)</span>
+            <span class="stage-count" style="margin-left:8px;">Test unseen tags and compare against oracle earliest
+              word</span>
+          </div>
+          <label
+            style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="evalOverlayToggle" />
+            <span>Evaluation overlay (off-agent)</span>
+          </label>
+        </div>
+        <div class="dev-replay-controls">
+          <button type="button" class="hood-btn active" data-dev-tag="all">All (300)</button>
+          <button type="button" class="hood-btn" data-dev-tag="plain">Plain</button>
+          <button type="button" class="hood-btn" data-dev-tag="correction">Correction</button>
+          <button type="button" class="hood-btn" data-dev-tag="late_constraint">Late constraint</button>
+          <button type="button" class="hood-btn" data-dev-tag="code_mixed">Code-mixed</button>
+          <button type="button" class="hood-btn" id="devPrevBtn">Prev</button>
+          <select id="devReplaySelect" class="dev-replay-select" aria-label="Choose a dev request"></select>
+          <button type="button" class="hood-btn" id="devNextBtn">Next</button>
+          <button type="button" class="hood-btn is-primary" id="devLoadBtn">Stream selected</button>
+        </div>
+        <div class="eval-overlay-band" id="evalOverlayBand" style="display:none;"></div>
+      </article>
+
+      <!-- Robustness Lab -->
+      <article class="hood-card" id="hoodRobustnessCard" aria-label="Robustness lab mutations">
+        <div class="hood-card-head">
+          <div>
+            <span class="section-label">Robustness lab</span>
+            <span class="stage-count" style="margin-left:8px;">Perturb the current sentence without changing
+              intent</span>
+          </div>
+          <button type="button" class="hood-btn" id="mutResetBtn" style="display:none;">Reset original</button>
+        </div>
+        <div class="dev-replay-controls" style="margin-bottom:8px;">
+          <button type="button" class="hood-btn" data-mut-kind="typo">Inject typo</button>
+          <button type="button" class="hood-btn" data-mut-kind="synonym">Swap synonym</button>
+          <button type="button" class="hood-btn" data-mut-kind="glued_size">Glue size token</button>
+          <button type="button" class="hood-btn" data-mut-kind="trailing_edit">Add trailing edit</button>
+          <button type="button" class="hood-btn" data-mut-kind="filler">Insert Hinglish filler</button>
+          <button type="button" class="hood-btn" data-mut-kind="reorder">Reorder clauses</button>
+        </div>
+        <div id="mutResultNote" style="font-size:0.82rem;color:var(--ink-2);">
+          Click any perturbation to test how Shelfward handles unseen wording, typos, glued sizes, or late corrections
+          live.
+        </div>
+      </article>
+    </section>
+
 
     <!-- 7. Optional Benchmark Tab -->
     <section class="bench-panel" id="benchPanel" aria-label="Benchmark evaluation summary">
@@ -1346,6 +2726,30 @@
         <span class="stage-count" id="benchSource">loading...</span>
       </div>
       <div id="benchBody">Loading benchmark log...</div>
+      <div id="benchRunnerWrap" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);">
+        <div class="hood-card-head">
+          <div>
+            <span class="section-label">Live evaluation runner &amp; charts</span>
+            <span class="stage-count" style="margin-left:8px;">Re-run real <code>evaluate.py</code> scoring against
+              development or held-out splits</span>
+          </div>
+          <div class="hood-transport">
+            <select id="evalDatasetSelect" class="dev-replay-select" style="min-width:210px;"
+              aria-label="Select evaluation split">
+              <option value="dev">Development set (300 requests)</option>
+              <option value="heldout_untouched">Untouched held-out split</option>
+              <option value="heldout_synth">Synthetic held-out suite</option>
+              <option value="mutation">Adversarial mutation suite</option>
+            </select>
+            <button type="button" class="hood-btn is-primary" id="runLiveEvalBtn">Run live evaluation</button>
+          </div>
+        </div>
+        <div id="liveEvalStatus" style="font-size:0.83rem;color:var(--ink-2);margin-top:6px;">
+          Click <strong>Run live evaluation</strong> to compute fresh accuracy, earliness, search count, and tag
+          breakdown charts.
+        </div>
+        <div id="liveEvalCharts" style="margin-top:12px;"></div>
+      </div>
     </section>
   </main>
 
@@ -1372,7 +2776,8 @@
         <span class="slider-val" id="mwsVal">4</span>
       </div>
       <input type="range" id="mwsSlider" min="0" max="10" value="4" />
-      <p class="slider-help">Caps exploratory catalogue queries while the shopper is still typing (0 waits until the end).</p>
+      <p class="slider-help">Caps exploratory catalogue queries while the shopper is still typing (0 waits until the
+        end).</p>
     </div>
 
     <div class="slider-group">
@@ -1386,7 +2791,7 @@
   </aside>
 
   <footer>
-    <div class="footer-inner">Built for Techfest IIT Bombay · AgentX Challenge 1 · independent entry, not affiliated with any sponsor.</div>
+    <div class="footer-inner">Built for Techfest IIT Bombay · AgentX Challenge 1</div>
   </footer>
 
   <script>
@@ -1446,7 +2851,14 @@
     const delayVal = document.getElementById("delayVal");
     const speedVal = document.getElementById("speedVal");
 
+    const VIZ_ENABLED = new URLSearchParams(window.location.search).get("viz") !== "0";
+    if (!VIZ_ENABLED) {
+      document.body.classList.add("viz-off");
+    }
+
     let currentSim = null;
+    let currentTrace = null;
+    let traceApiError = null;
     let currentFunnel = { total: 1074, counts: [] };
     let currentViewIdx = 0;
     let streamTimer = null;
@@ -1493,6 +2905,8 @@
       const showBench = benchBtn.getAttribute("aria-pressed") !== "true";
       benchBtn.setAttribute("aria-pressed", String(showBench));
       liveView.style.display = showBench ? "none" : "block";
+      const hoodEl = document.getElementById("underTheHood");
+      if (hoodEl) hoodEl.style.display = showBench || !VIZ_ENABLED ? "none" : "";
       benchPanel.classList.toggle("open", showBench);
       if (showBench && !benchLoaded) {
         benchLoaded = true;
@@ -1652,17 +3066,40 @@
     }
 
     async function fetchAll(text) {
-      const simResp = await fetch("/api/simulate", {
+      const payload = {
+        text,
+        delay: Number(delaySlider.value),
+        min_slots: 4,
+        max_wasted_searches: Number(mwsSlider.value),
+      };
+      const simPromise = fetch("/api/simulate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text,
-          delay: Number(delaySlider.value),
-          min_slots: 4,
-          max_wasted_searches: Number(mwsSlider.value),
-        }),
-      });
-      const sim = await simResp.json();
+        body: JSON.stringify(payload),
+      }).then(r => r.json());
+
+      const tracePromise = VIZ_ENABLED
+        ? fetch("/api/trace", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...payload, include_baseline: true }),
+        }).then(async r => {
+          if (!r.ok) {
+            traceApiError = r.status === 404
+              ? "Trace endpoint (/api/trace) returned 404. Restart uvicorn (python -m uvicorn demo.app:app --host 127.0.0.1 --port 8000) so the backend serves the new endpoints."
+              : `Trace endpoint error (HTTP ${r.status}).`;
+            return null;
+          }
+          traceApiError = null;
+          return r.json();
+        }).catch(() => {
+          traceApiError = "Cannot reach /api/trace backend server.";
+          return null;
+        })
+        : Promise.resolve(null);
+
+      const [sim, trace] = await Promise.all([simPromise, tracePromise]);
+
       let funnel = { total: 1074, counts: (sim.steps || []).map(() => 1074) };
       if (sim.steps && sim.steps.length) {
         try {
@@ -1676,7 +3113,7 @@
           // graceful fallback if funnel endpoint unavailable
         }
       }
-      return { sim, funnel };
+      return { sim, funnel, trace };
     }
 
     function buildTimeline(sim, tokenMeta) {
@@ -1720,6 +3157,7 @@
         btn.onfocus = describe;
         btn.onclick = () => {
           clearInterval(streamTimer);
+          streamTimer = null;
           renderStep(idx);
           describe();
         };
@@ -1743,6 +3181,9 @@
         productCard.className = "shelf-product";
         productCard.innerHTML = "";
         devBox.textContent = "";
+        if (VIZ_ENABLED && typeof renderHoodFrame === "function") {
+          renderHoodFrame(0);
+        }
         return;
       }
 
@@ -1775,6 +3216,9 @@
           span.classList.add("tok-hazard");
           span.tabIndex = 0;
         }
+        if (VIZ_ENABLED && i === stepIdx) {
+          span.classList.add("tok-cursor");
+        }
         if (s.commit) span.classList.add("tok-commit");
         span.textContent = s.word;
         if (tm.hazardMsg) {
@@ -1782,6 +3226,15 @@
           tip.className = "tok-tip";
           tip.textContent = tm.hazardMsg;
           span.appendChild(tip);
+        } else if (VIZ_ENABLED && currentTrace?.frames?.[stepIdx]?.tokens) {
+          const matches = currentTrace.frames[stepIdx].tokens.filter(t => t.raw_word_index === i && t.kind !== "filler" && t.kind !== "skipped");
+          if (matches.length) {
+            span.tabIndex = 0;
+            const tip = document.createElement("span");
+            tip.className = "tok-tip";
+            tip.textContent = matches.map(m => `${m.kind}${m.slot ? `: ${m.slot}=${m.value}` : ""}${m.score != null && m.score < 1 ? ` (${m.score})` : ""}`).join(" · ");
+            span.appendChild(tip);
+          }
         }
         tokensFlow.appendChild(span);
       });
@@ -1883,6 +3336,10 @@
         commit: cur.commit,
         searches_so_far: cur.searches_so_far,
       }, null, 2);
+
+      if (VIZ_ENABLED && typeof renderHoodFrame === "function") {
+        renderHoodFrame(stepIdx);
+      }
     }
 
     function updateSlots(filters) {
@@ -1923,19 +3380,22 @@
     async function runInstant() {
       const jobId = ++activeJobId;
       clearInterval(streamTimer);
+      streamTimer = null;
       prevRenderedSlots = {};
       const text = inputText.value.trim();
       if (!text) {
         currentSim = { words: [], steps: [], total_words: 0 };
+        currentTrace = null;
         currentFunnel = { total: 1074, counts: [] };
         buildTimeline(currentSim, []);
         renderStep(0);
         return;
       }
-      const { sim, funnel } = await fetchAll(text);
+      const { sim, funnel, trace } = await fetchAll(text);
       if (jobId !== activeJobId) return;
       sim._tokenMeta = analyzeTokenEvents(sim.steps || []);
       currentSim = sim;
+      currentTrace = trace || null;
       currentFunnel = funnel;
       buildTimeline(sim, sim._tokenMeta);
       renderStep((sim.steps || []).length - 1);
@@ -1944,16 +3404,18 @@
     async function runStream() {
       const jobId = ++activeJobId;
       clearInterval(streamTimer);
+      streamTimer = null;
       prevRenderedSlots = {};
       const text = inputText.value.trim();
       if (!text) {
         runInstant();
         return;
       }
-      const { sim, funnel } = await fetchAll(text);
+      const { sim, funnel, trace } = await fetchAll(text);
       if (jobId !== activeJobId) return;
       sim._tokenMeta = analyzeTokenEvents(sim.steps || []);
       currentSim = sim;
+      currentTrace = trace || null;
       currentFunnel = funnel;
       buildTimeline(sim, sim._tokenMeta);
       if (!sim.steps || !sim.steps.length) {
@@ -1965,11 +3427,13 @@
       streamTimer = setInterval(() => {
         if (jobId !== activeJobId) {
           clearInterval(streamTimer);
+          streamTimer = null;
           return;
         }
         idx += 1;
         if (idx >= sim.steps.length) {
           clearInterval(streamTimer);
+          streamTimer = null;
           return;
         }
         renderStep(idx);
@@ -2017,8 +3481,1102 @@
       };
     }
 
+    // ================================================================
+    // "Under the hood" Core Visualizations
+    // ================================================================
+    const hoodPlayBtn = document.getElementById("hoodPlayBtn");
+    const hoodPrevBtn = document.getElementById("hoodPrevBtn");
+    const hoodNextBtn = document.getElementById("hoodNextBtn");
+    const hoodScrub = document.getElementById("hoodScrub");
+    const hoodWordReadout = document.getElementById("hoodWordReadout");
+    const hoodSummaryBadge = document.getElementById("hoodSummaryBadge");
+    const hoodReasoning = document.getElementById("hoodReasoning");
+    const railStationsEl = document.getElementById("railStations");
+    const railTagEl = document.getElementById("railTag");
+    const railTimingReadout = document.getElementById("railTimingReadout");
+    const railDetailPopover = document.getElementById("railDetailPopover");
+    const gateVerdictReadout = document.getElementById("gateVerdictReadout");
+    const hoodGatesList = document.getElementById("hoodGatesList");
+    const turnstileArm = document.getElementById("turnstileArm");
+    const turnstileCaption = document.getElementById("turnstileCaption");
+    const ledgerBudgetReadout = document.getElementById("ledgerBudgetReadout");
+    const ledgerPenaltyReadout = document.getElementById("ledgerPenaltyReadout");
+    const ledgerBudgetBar = document.getElementById("ledgerBudgetBar");
+    const ledgerRows = document.getElementById("ledgerRows");
+    const shelfFieldCanvas = document.getElementById("shelfFieldCanvas");
+    const shelfMatchingBadge = document.getElementById("shelfMatchingBadge");
+    const downloadTraceBtn = document.getElementById("downloadTraceBtn");
+
+    let hoodSpeedMult = 1;
+    let hoodRailMode = "runtime";
+    let hoodSelectedStage = 1;
+    let catalogueSummary = null;
+    let shelfDotLayouts = [];
+    let shelfCurrentSet = null;
+    let shelfCurrentCommit = false;
+    let shelfAnimAlpha = null;
+    let shelfRafId = null;
+
+    const shelfDotTip = document.createElement("div");
+    shelfDotTip.className = "shelf-dot-tip";
+    shelfDotTip.id = "shelfDotTip";
+    document.body.appendChild(shelfDotTip);
+
+    const RUNTIME_STAGES = [
+      { id: 0, title: "Clean & split", desc: "Punctuation, Devanagari & UK prefixes" },
+      { id: 1, title: "Lexicon & numbers", desc: "Categories, synonyms, Hindi & prices" },
+      { id: 2, title: "Correction check", desc: "Edits, retractions & negation guards" },
+      { id: 3, title: "Filter slots", desc: "Live 5-slot query memory" },
+      { id: 4, title: "Counted search", desc: "Cached catalogue check (-0.02 waste)" },
+      { id: 5, title: "Commit gate", desc: "7 safety checks before locking" },
+    ];
+
+    const OFFLINE_STAGES = [
+      { id: 0, title: "Catalogue vocab", desc: "16 categories · 18 brands · 16 colours" },
+      { id: 1, title: "Synonyms & Hindi", desc: "Hinglish, Devanagari & size scales" },
+      { id: 2, title: "Safe fuzzy index", desc: "Typo distance >=0.80 margin check" },
+      { id: 3, title: "Semantic mapper", desc: "Optional fallback (disabled offline)" },
+      { id: 4, title: "Hazard rules", desc: "Tail words, pending numbers, edits" },
+      { id: 5, title: "Eval calibration", desc: "Tuned against held-out mutations" },
+    ];
+
+    function escHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function syncPlayBtnState() {
+      const running = Boolean(streamTimer);
+      hoodPlayBtn.textContent = running ? "Pause" : "Play";
+      hoodPlayBtn.classList.toggle("is-primary", !running);
+    }
+
+    const _origIntervalClear = window.clearInterval;
+    // Ensure transport button stays in sync with stream completion
+    setInterval(() => {
+      if (VIZ_ENABLED && hoodPlayBtn) syncPlayBtnState();
+    }, 180);
+
+    document.querySelectorAll("[data-speed-mult]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        hoodSpeedMult = Number(btn.dataset.speedMult) || 1;
+        document.querySelectorAll("[data-speed-mult]").forEach(b => b.classList.toggle("active", b === btn));
+        if (streamTimer) {
+          playHoodFrom(currentViewIdx);
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-rail-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        hoodRailMode = btn.dataset.railMode || "runtime";
+        document.querySelectorAll("[data-rail-mode]").forEach(b => b.classList.toggle("active", b === btn));
+        renderHoodFrame(currentViewIdx);
+      });
+    });
+
+    function playHoodFrom(startIdx) {
+      if (!currentSim || !currentSim.steps || !currentSim.steps.length) {
+        if (!inputText.value.trim()) {
+          const firstSeg = document.querySelector(".seg-btn");
+          if (firstSeg?.dataset?.text) inputText.value = firstSeg.dataset.text;
+        }
+        runStream();
+        return;
+      }
+      clearInterval(streamTimer);
+      streamTimer = null;
+      const total = currentSim.steps.length;
+      let idx = startIdx >= total - 1 ? 0 : startIdx;
+      renderStep(idx);
+      const intervalMs = Math.max(60, Math.round(Number(speedSlider.value) / hoodSpeedMult));
+      const jobId = activeJobId;
+      streamTimer = setInterval(() => {
+        if (jobId !== activeJobId) {
+          clearInterval(streamTimer);
+          streamTimer = null;
+          syncPlayBtnState();
+          return;
+        }
+        idx += 1;
+        if (idx >= total) {
+          clearInterval(streamTimer);
+          streamTimer = null;
+          syncPlayBtnState();
+          return;
+        }
+        renderStep(idx);
+      }, intervalMs);
+      syncPlayBtnState();
+    }
+
+    if (hoodPlayBtn) {
+      hoodPlayBtn.addEventListener("click", () => {
+        if (streamTimer) {
+          clearInterval(streamTimer);
+          streamTimer = null;
+          syncPlayBtnState();
+        } else {
+          playHoodFrom(currentViewIdx);
+        }
+      });
+      hoodPrevBtn.addEventListener("click", () => {
+        clearInterval(streamTimer);
+        streamTimer = null;
+        if (!currentSim || !currentSim.steps || !currentSim.steps.length) return;
+        renderStep(Math.max(0, currentViewIdx - 1));
+        syncPlayBtnState();
+      });
+      hoodNextBtn.addEventListener("click", () => {
+        clearInterval(streamTimer);
+        streamTimer = null;
+        if (!currentSim || !currentSim.steps || !currentSim.steps.length) return;
+        renderStep(Math.min(currentSim.steps.length - 1, currentViewIdx + 1));
+        syncPlayBtnState();
+      });
+      hoodScrub.addEventListener("input", () => {
+        clearInterval(streamTimer);
+        streamTimer = null;
+        renderStep(Number(hoodScrub.value) || 0);
+        syncPlayBtnState();
+      });
+    }
+
+    if (downloadTraceBtn) {
+      downloadTraceBtn.addEventListener("click", () => {
+        if (!currentTrace) return;
+        const blob = new Blob([JSON.stringify(currentTrace, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "shelfward_trace.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    }
+
+    function renderRailStageDetail(stageId, frame) {
+      if (hoodRailMode === "offline") {
+        const offlineCopy = [
+          "Catalogue indexed once at startup: 1,074 rows across 16 categories, 18 brands, 16 colours, and 18 size tokens.",
+          "Static English + Hindi/Hinglish synonym maps, numeric scale words (sau/hazaar/k), and size scales (XS–XXXL, 6–11, 28–36).",
+          "Conservative Difflib index over tokens >= 4 letters with ratio thresholds (0.80–0.88) and runner-up margin >= 0.06.",
+          "Optional sentence-embedding mapper sits idle unless explicitly enabled; runtime uses deterministic rules only.",
+          "Hazard triggers calibrated so trailing numbers, incomplete phrases, and edits pause commits.",
+          "Evaluated offline with zero catalogue peeking during streaming — every request must generalise cleanly.",
+        ];
+        railDetailPopover.innerHTML = `<div><strong>Offline Stage ${stageId + 1} — ${OFFLINE_STAGES[stageId].title}:</strong> ${offlineCopy[stageId]}</div>`;
+        return;
+      }
+      if (!frame) {
+        railDetailPopover.textContent = "Stream a request to inspect live stage data.";
+        return;
+      }
+      const ws = frame.word_step || {};
+      let html = "";
+      if (stageId === 0) {
+        const exps = (ws.expansions || []).map(e => `<code>${escHtml(e.low)}</code> (${escHtml(e.rule)})`).join(", ") || "skipped punctuation";
+        html = `<strong>Clean & split (${(frame.timing_us?.preprocess || 0).toFixed(1)} µs):</strong> Raw <code>${escHtml(frame.word)}</code> -> ${exps}`;
+      } else if (stageId === 1) {
+        const hits = (frame.tokens || []).filter(t => t.raw_word_index === frame.index - 1 && t.kind !== "filler" && t.kind !== "skipped");
+        const desc = hits.length
+          ? hits.map(h => `<code>${escHtml(h.token)}</code> -> ${escHtml(h.kind)}${h.slot ? ` [${h.slot}=${h.value}]` : ""}${h.score != null && h.score < 1 ? ` (sim ${h.score})` : ""}`).join("; ")
+          : `Token <code>${escHtml(frame.word)}</code> treated as benign filler/context.`;
+        html = `<strong>Lexicon & numbers (${(frame.timing_us?.parse || 0).toFixed(1)} µs):</strong> ${desc}`;
+      } else if (stageId === 2) {
+        const corrs = (frame.events || []).filter(e => e.is_correction);
+        html = `<strong>Correction check:</strong> ${frame.flags?.open_corr ? "Open correction active — holding commits for new value." : (corrs.length ? `${corrs.length} edit(s) cleanly reconciled (${corrs.map(c => `${c.slot}: ${c.prev_value ?? "∅"} -> ${c.value ?? "∅"}`).join(", ")}).` : "No active correction or retraction.")}`;
+      } else if (stageId === 3) {
+        const entries = Object.entries(frame.slots || {}).map(([k, v]) => `<code>${escHtml(k)}=${escHtml(v)}</code>`).join(" · ") || "none yet";
+        html = `<strong>Filter slots:</strong> ${entries} -> matches <strong>${frame.candidate_count}</strong> of 1,074 products.`;
+      } else if (stageId === 4) {
+        const calls = frame.search_calls || [];
+        html = `<strong>Counted search (${(frame.timing_us?.search || 0).toFixed(1)} µs):</strong> ${calls.length ? `${calls.length} query executed -> ${calls[0].hits_count} top hit(s) returned (${calls[0].total_matching} matching).` : (frame.cache_hit ? "Cache hit reused at 0 search cost." : (frame.budget_blocked ? "Streaming search budget exhausted — deferring to sentence end." : "Skipped search (< min_slots or hazard active)."))}`;
+      } else {
+        const passed = (frame.gates || []).filter(g => g.passed).length;
+        html = `<strong>Commit gate:</strong> ${frame.commit ? `Committed early to <code>${escHtml(frame.commit)}</code>!` : `${passed} / ${(frame.gates || []).length} checks passed — verdict: <strong>${escHtml(frame.decision)}</strong>.`}`;
+      }
+      railDetailPopover.innerHTML = `<div>${html}</div><span class="hood-readout">Word #${frame.index}</span>`;
+    }
+
+    function computeShelfLayouts() {
+      if (!catalogueSummary || !shelfFieldCanvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = shelfFieldCanvas.getBoundingClientRect();
+      const w = Math.max(300, Math.round(rect.width));
+      const h = Math.max(240, Math.round(rect.height));
+      if (shelfFieldCanvas.width !== w * dpr || shelfFieldCanvas.height !== h * dpr) {
+        shelfFieldCanvas.width = w * dpr;
+        shelfFieldCanvas.height = h * dpr;
+      }
+
+      const cats = catalogueSummary.categories || [];
+      const cols = w < 640 ? 2 : 4;
+      const rows = Math.ceil(cats.length / cols);
+      const padX = 12;
+      const padY = 10;
+      const cellW = (w - padX * 2) / cols;
+      const cellH = (h - padY * 2) / rows;
+
+      const byCat = {};
+      cats.forEach((c, ci) => { byCat[c.category] = { ci, c, items: [] }; });
+      (catalogueSummary.items || []).forEach(it => {
+        if (byCat[it.category]) byCat[it.category].items.push(it);
+      });
+
+      shelfDotLayouts = [];
+      shelfFieldCanvas._boards = [];
+
+      cats.forEach((c, ci) => {
+        const col = ci % cols;
+        const row = Math.floor(ci / cols);
+        const bx = padX + col * cellW + 4;
+        const by = padY + row * cellH + 4;
+        const bw = cellW - 8;
+        const bh = cellH - 8;
+        shelfFieldCanvas._boards.push({ category: c.category, total: c.count, x: bx, y: by, w: bw, h: bh });
+
+        const innerX = bx + 7;
+        const innerY = by + 18;
+        const innerW = bw - 14;
+        const innerH = Math.max(18, bh - 23);
+        const list = byCat[c.category].items;
+        const dotCols = Math.max(8, Math.floor(innerW / 6.2));
+        const dotRows = Math.max(1, Math.ceil(list.length / dotCols));
+        const stepX = innerW / dotCols;
+        const stepY = Math.min(6.4, innerH / dotRows);
+
+        list.forEach((item, k) => {
+          const dc = k % dotCols;
+          const dr = Math.floor(k / dotCols);
+          shelfDotLayouts[item.idx] = {
+            idx: item.idx,
+            item,
+            x: innerX + dc * stepX + stepX * 0.5,
+            y: innerY + dr * stepY + stepY * 0.5,
+          };
+        });
+      });
+
+      if (!shelfAnimAlpha || shelfAnimAlpha.length !== (catalogueSummary.items || []).length) {
+        shelfAnimAlpha = new Float32Array((catalogueSummary.items || []).length).fill(1);
+      }
+    }
+
+    function drawShelfField(animateOnce = false) {
+      if (!catalogueSummary || !shelfFieldCanvas) return;
+      computeShelfLayouts();
+      const ctx = shelfFieldCanvas.getContext("2d");
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = shelfFieldCanvas.width / dpr;
+      const h = shelfFieldCanvas.height / dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let needsMore = false;
+      const boards = shelfFieldCanvas._boards || [];
+
+      // Count active items per category
+      const catCounts = {};
+      if (shelfCurrentSet) {
+        shelfCurrentSet.forEach(idx => {
+          const d = shelfDotLayouts[idx];
+          if (d) catCounts[d.item.category] = (catCounts[d.item.category] || 0) + 1;
+        });
+      }
+
+      // Draw shelf boards
+      boards.forEach(b => {
+        const activeN = shelfCurrentSet ? (catCounts[b.category] || 0) : b.total;
+        ctx.fillStyle = activeN > 0 ? "#FFFDF8" : "#F3EFE7";
+        ctx.strokeStyle = activeN > 0 && activeN <= 3 && shelfCurrentSet ? "#2B73D6" : "#E4DDD0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, b.h, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = activeN > 0 ? "#1D1B18" : "#9E978B";
+        ctx.font = "600 10px 'Hanken Grotesk', sans-serif";
+        const label = b.category.length > 13 ? b.category.slice(0, 12) + "…" : b.category;
+        ctx.fillText(label, b.x + 7, b.y + 12);
+
+        ctx.fillStyle = activeN === 1 ? "#14705B" : (activeN > 0 ? "#1E56A8" : "#A7A095");
+        ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+        const cntText = String(activeN);
+        const tw = ctx.measureText(cntText).width;
+        ctx.fillText(cntText, b.x + b.w - tw - 7, b.y + 12);
+      });
+
+      // Draw all 1,074 product dots
+      for (let i = 0; i < shelfDotLayouts.length; i++) {
+        const d = shelfDotLayouts[i];
+        if (!d) continue;
+        const isMatch = !shelfCurrentSet || shelfCurrentSet.has(i);
+        const target = isMatch ? 1 : 0.14;
+        let a = shelfAnimAlpha[i];
+        if (reduceMotion || animateOnce) {
+          a = target;
+        } else {
+          const diff = target - a;
+          if (Math.abs(diff) > 0.02) {
+            a += diff * 0.25;
+            needsMore = true;
+          } else {
+            a = target;
+          }
+        }
+        shelfAnimAlpha[i] = a;
+
+        const r = isMatch ? (shelfCurrentCommit && shelfCurrentSet && shelfCurrentSet.size === 1 ? 3.5 : 2.15) : 1.5;
+        if (isMatch) {
+          ctx.fillStyle = shelfCurrentCommit ? "#14705B" : "#2B73D6";
+          ctx.globalAlpha = a;
+        } else {
+          ctx.fillStyle = "#B8B0A2";
+          ctx.globalAlpha = a;
+        }
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      if (needsMore && !reduceMotion) {
+        shelfRafId = requestAnimationFrame(() => drawShelfField(false));
+      } else {
+        shelfRafId = null;
+      }
+    }
+
+    if (shelfFieldCanvas) {
+      shelfFieldCanvas.addEventListener("mousemove", (e) => {
+        if (!shelfDotLayouts.length) return;
+        const rect = shelfFieldCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let best = null;
+        let bestD2 = 64;
+        for (let i = 0; i < shelfDotLayouts.length; i++) {
+          const d = shelfDotLayouts[i];
+          if (!d) continue;
+          const dx = d.x - mx;
+          const dy = d.y - my;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            best = d;
+          }
+        }
+        if (best) {
+          const it = best.item;
+          const status = !shelfCurrentSet || shelfCurrentSet.has(best.idx) ? "Matching" : "Filtered out";
+          shelfDotTip.innerHTML = `<strong>${escHtml(it.title)}</strong><br>${escHtml(it.id)} · ${escHtml(it.brand)} · ${escHtml(it.colour)}${it.size ? ` · size ${escHtml(it.size)}` : ""} · ₹${it.price}<br><span style="opacity:.8">${status}</span>`;
+          shelfDotTip.style.display = "block";
+          shelfDotTip.style.left = Math.min(window.innerWidth - 255, e.clientX + 12) + "px";
+          shelfDotTip.style.top = Math.max(10, e.clientY - 12) + "px";
+        } else {
+          shelfDotTip.style.display = "none";
+        }
+      });
+      shelfFieldCanvas.addEventListener("mouseleave", () => {
+        shelfDotTip.style.display = "none";
+      });
+      window.addEventListener("resize", () => {
+        if (VIZ_ENABLED && catalogueSummary) drawShelfField(true);
+      });
+    }
+
+    async function ensureCatalogueSummary() {
+      if (catalogueSummary || !VIZ_ENABLED) return;
+      try {
+        const res = await fetch("/api/catalogue_summary");
+        if (!res.ok) return;
+        catalogueSummary = await res.json();
+        drawShelfField(true);
+      } catch {
+        // graceful fallback
+      }
+    }
+
+    function renderHoodFrame(stepIdx) {
+      if (!VIZ_ENABLED) return;
+      const frames = currentTrace && currentTrace.frames ? currentTrace.frames : [];
+      const steps = currentSim && currentSim.steps ? currentSim.steps : [];
+      const total = frames.length || steps.length;
+      hoodScrub.max = String(Math.max(0, total - 1));
+      hoodScrub.value = String(Math.min(stepIdx, Math.max(0, total - 1)));
+
+      const frame = frames[stepIdx] || null;
+      if (!frame) {
+        hoodWordReadout.textContent = steps.length ? `Word ${stepIdx + 1} / ${steps.length}` : "Word 0 / 0";
+        hoodSummaryBadge.textContent = traceApiError ? "Trace API unavailable" : "Ready";
+        hoodReasoning.className = "hood-reasoning" + (traceApiError ? " state-hold" : "");
+        hoodReasoning.textContent = traceApiError || "Stream a request above (or press Play) to inspect every parsing stage, gate, search query, and shelf dot.";
+        railTimingReadout.textContent = hoodRailMode === "offline" ? "Built once before startup" : "0.0 µs this word";
+        if (railStationsEl) {
+          const idleStages = hoodRailMode === "offline" ? OFFLINE_STAGES : RUNTIME_STAGES;
+          railStationsEl.innerHTML = idleStages.map((st, idx) => `
+            <button type="button" class="rail-station" disabled>
+              <div class="rail-st-num"><span>0${idx + 1}</span><span class="rail-st-us">${hoodRailMode === "offline" ? "ONCE" : "—"}</span></div>
+              <div class="rail-st-title">${escHtml(st.title)}</div>
+              <div class="rail-st-note">${escHtml(st.desc)}</div>
+            </button>
+          `).join("");
+        }
+        if (railTagEl) railTagEl.style.opacity = "0";
+        if (hoodGatesList) {
+          const idleGates = [
+            "Thought complete", "No open correction", "Wording clear",
+            "At least 4 filters", "Narrowed to 1 item", "Tail-pause clear", "Unlocked & safe"
+          ];
+          hoodGatesList.innerHTML = idleGates.map(lbl => `
+            <div class="gate-row">
+              <span class="gate-left"><span aria-hidden="true">○</span><span>${escHtml(lbl)}</span></span>
+              <span class="gate-detail">Waiting for stream</span>
+            </div>
+          `).join("");
+        }
+        if (ledgerRows) ledgerRows.innerHTML = `<div style="color:var(--ink-2);">No catalogue searches executed yet.</div>`;
+        if (slotLedgerRows) slotLedgerRows.innerHTML = "";
+        if (corrArcsBox) corrArcsBox.style.display = "none";
+        if (xrayChips) xrayChips.innerHTML = "";
+        if (numTreeList) numTreeList.innerHTML = "";
+        if (raceLanesBody) raceLanesBody.innerHTML = "";
+        if (wfBars) wfBars.innerHTML = "";
+        if (turnstileArm) turnstileArm.style.transform = "rotate(0deg)";
+        if (turnstileCaption) turnstileCaption.textContent = "HOLDING";
+        shelfCurrentSet = null;
+        shelfCurrentCommit = false;
+        shelfMatchingBadge.textContent = "1074 / 1074 matching";
+        drawShelfField(true);
+        return;
+      }
+
+      hoodWordReadout.textContent = `Word ${frame.index} / ${total} · “${frame.word}”`;
+      hoodSummaryBadge.textContent = frame.commit
+        ? `Committed ${frame.commit} at word ${frame.index}`
+        : (frame.committed_pid_so_far
+          ? `Committed ${frame.committed_pid_so_far} · ${currentTrace.early_words} words early`
+          : (currentTrace.final_pid && stepIdx === total - 1 ? `Resolved at end (${currentTrace.final_pid})` : `${frame.candidate_count} matching items`));
+      syncPlayBtnState();
+
+      // Reasoning strip (plain English only)
+      hoodReasoning.className = "hood-reasoning";
+      if (frame.commit || frame.committed_pid_so_far) hoodReasoning.classList.add("state-commit");
+      else if (frame.flags?.open_corr) hoodReasoning.classList.add("state-corr");
+      else if (frame.decision === "hold" || frame.flags?.pending || frame.flags?.tail_hazard || frame.flags?.low_confidence) hoodReasoning.classList.add("state-hold");
+      hoodReasoning.textContent = frame.reasoning || "";
+
+      // Shelf-rail Pipeline
+      const stages = hoodRailMode === "offline" ? OFFLINE_STAGES : RUNTIME_STAGES;
+      const obsUs = frame.timing_us?.observe_total || 0;
+      railTimingReadout.textContent = hoodRailMode === "offline" ? "Built once before startup" : `${obsUs.toFixed(1)} µs this word`;
+
+      let activeRailIdx = 3;
+      if (frame.commit) activeRailIdx = 5;
+      else if (frame.search_calls && frame.search_calls.length) activeRailIdx = 4;
+      else if (frame.flags?.open_corr) activeRailIdx = 2;
+      else if (frame.decision === "hold") activeRailIdx = 5;
+      else if (Object.keys(frame.slots || {}).length) activeRailIdx = 3;
+      else activeRailIdx = 1;
+
+      railStationsEl.innerHTML = "";
+      stages.forEach((st, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rail-station";
+        if (idx === hoodSelectedStage) btn.classList.add("is-selected");
+        if (hoodRailMode === "runtime") {
+          if (idx === activeRailIdx) btn.classList.add("is-active");
+          if (idx === 5 && frame.decision === "hold") btn.classList.add("is-hold-loop");
+          if (idx === 5 && (frame.commit || frame.committed_pid_so_far)) btn.classList.add("is-commit-drop");
+        }
+        let usLabel = "";
+        if (hoodRailMode === "runtime") {
+          if (idx === 0) usLabel = `${(frame.timing_us?.preprocess || 0).toFixed(0)}µs`;
+          else if (idx === 1) usLabel = `${(frame.timing_us?.parse || 0).toFixed(0)}µs`;
+          else if (idx === 4 && frame.search_calls?.length) usLabel = `${(frame.timing_us?.search || 0).toFixed(0)}µs`;
+          else if (idx === 5) usLabel = frame.commit ? "LOCK" : (frame.decision === "hold" ? "HOLD" : "WAIT");
+        } else {
+          usLabel = "ONCE";
+        }
+        btn.innerHTML = `
+          <div class="rail-st-num"><span>0${idx + 1}</span><span class="rail-st-us">${usLabel}</span></div>
+          <div class="rail-st-title">${escHtml(st.title)}</div>
+          <div class="rail-st-note">${escHtml(st.desc)}</div>
+        `;
+        btn.addEventListener("click", () => {
+          hoodSelectedStage = idx;
+          renderHoodFrame(stepIdx);
+        });
+        railStationsEl.appendChild(btn);
+      });
+
+      // Position travelling word tag smoothly over active stage
+      const targetBtn = railStationsEl.children[hoodRailMode === "offline" ? 0 : activeRailIdx];
+      railTagEl.className = "rail-tag";
+      if (hoodRailMode === "runtime") {
+        if (frame.commit || frame.committed_pid_so_far) railTagEl.classList.add("is-commit");
+        else if (frame.flags?.open_corr) railTagEl.classList.add("is-corr");
+        else if (frame.decision === "hold") railTagEl.classList.add("is-hold");
+        railTagEl.textContent = frame.word;
+        if (targetBtn) {
+          const offsetX = targetBtn.offsetLeft + Math.max(4, targetBtn.offsetWidth * 0.15);
+          railTagEl.style.transform = `translateX(${offsetX}px)`;
+          railTagEl.style.opacity = "1";
+        }
+      } else {
+        railTagEl.style.opacity = "0";
+      }
+      renderRailStageDetail(hoodSelectedStage, frame);
+
+      // Safety Gatekeeper + SVG turnstile arm
+      const gates = frame.gates || [];
+      const passCount = gates.filter(g => g.passed).length;
+      gateVerdictReadout.textContent = `${passCount} / ${gates.length} passing`;
+      const armOpen = Boolean(frame.commit || frame.committed_pid_so_far);
+      if (turnstileArm) {
+        turnstileArm.style.transform = armOpen ? "rotate(-42deg)" : "rotate(0deg)";
+        turnstileArm.setAttribute("stroke", armOpen ? "#14705B" : (frame.flags?.open_corr ? "#7A3E65" : "#E9A21C"));
+      }
+      turnstileCaption.textContent = frame.commit ? "OPENED" : (frame.committed_pid_so_far ? "LOCKED" : (frame.flags?.open_corr ? "PAUSED" : "HOLDING"));
+      turnstileCaption.style.color = armOpen ? "var(--pine)" : "var(--ink-2)";
+
+      hoodGatesList.innerHTML = gates.map(g => `
+        <div class="gate-row ${g.passed ? "is-pass" : "is-fail"}">
+          <span class="gate-left">
+            <span aria-hidden="true">${g.passed ? "✓" : "○"}</span>
+            <span>${escHtml(g.label)}</span>
+          </span>
+          <span class="gate-detail">${escHtml(g.detail)}</span>
+        </div>
+      `).join("");
+
+      // Counted Search Ledger
+      const maxSearchBudget = Math.max(1, Number(mwsSlider.value) + 1);
+      const callsUpToNow = (currentTrace.search_calls || []).filter(c =>
+        c.phase === "observe" ? c.word_idx <= frame.index : (stepIdx === total - 1)
+      );
+      const usedNow = stepIdx === total - 1 ? currentTrace.searches : frame.searches_so_far;
+      const wastedNow = Math.max(0, usedNow - 1);
+      ledgerBudgetReadout.textContent = `${usedNow} used (limit ${Number(mwsSlider.value)} stream)`;
+      ledgerPenaltyReadout.textContent = `waste penalty: -${(0.02 * Math.min(wastedNow, 10)).toFixed(2)}`;
+
+      const segs = [];
+      const segTotal = Math.max(maxSearchBudget, usedNow, 4);
+      for (let i = 0; i < segTotal; i++) {
+        const cls = i < usedNow ? (i === 0 ? "used-free" : "used-paid") : "";
+        segs.push(`<div class="budget-seg ${cls}"></div>`);
+      }
+      ledgerBudgetBar.innerHTML = segs.join("");
+
+      if (!callsUpToNow.length) {
+        ledgerRows.innerHTML = `<div style="color:var(--ink-2);">${frame.cache_hit ? "Reused cached query result (0 extra searches)." : "No catalogue queries executed yet — zero search cost."}</div>`;
+      } else {
+        ledgerRows.innerHTML = callsUpToNow.map(c => {
+          const fStr = Object.entries(c.filters || {}).map(([k, v]) => `${k}=${v}`).join(", ") || "unfiltered";
+          return `
+            <div class="ledger-row">
+              <span>#${c.call_id} · w${c.word_idx}</span>
+              <span>${c.phase === "finish" ? "[end] " : ""}${escHtml(fStr)}</span>
+              <span>${c.total_matching} hits · ${c.ms.toFixed(2)}ms</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Catalogue Shelf Field (1,074 dots matching exact frame.matching_indices)
+      const matchArr = frame.matching_indices || [];
+      shelfCurrentSet = new Set(matchArr);
+      shelfCurrentCommit = Boolean(frame.commit || frame.committed_pid_so_far || (stepIdx === total - 1 && currentTrace.final_pid));
+      shelfMatchingBadge.textContent = `${frame.candidate_count} / ${currentTrace.catalogue_total || 1074} matching`;
+      if (shelfRafId) cancelAnimationFrame(shelfRafId);
+      drawShelfField(false);
+
+      if (typeof renderDetailPanels === "function") {
+        renderDetailPanels(stepIdx, frame);
+      }
+    }
+
+    // ================================================================
+    // "Under the hood" Trace Detail & Dev Replay Overlay
+    // ================================================================
+    const slotLedgerCount = document.getElementById("slotLedgerCount");
+    const slotLedgerRows = document.getElementById("slotLedgerRows");
+    const corrArcsBox = document.getElementById("corrArcsBox");
+    const xrayCountReadout = document.getElementById("xrayCountReadout");
+    const xrayChips = document.getElementById("xrayChips");
+    const numTreeList = document.getElementById("numTreeList");
+    const raceLeadReadout = document.getElementById("raceLeadReadout");
+    const raceLanesBody = document.getElementById("raceLanesBody");
+    const wfTotalReadout = document.getElementById("wfTotalReadout");
+    const wfStack = document.getElementById("wfStack");
+    const wfLegend = document.getElementById("wfLegend");
+    const wfBars = document.getElementById("wfBars");
+    const devReplaySelect = document.getElementById("devReplaySelect");
+    const devPrevBtn = document.getElementById("devPrevBtn");
+    const devNextBtn = document.getElementById("devNextBtn");
+    const devLoadBtn = document.getElementById("devLoadBtn");
+    const evalOverlayToggle = document.getElementById("evalOverlayToggle");
+    const evalOverlayBand = document.getElementById("evalOverlayBand");
+
+    let devAllRequests = [];
+    let devFilteredRequests = [];
+    let devTagFilter = "all";
+
+    function renderDetailPanels(stepIdx, frame) {
+      const frames = currentTrace?.frames || [];
+      const totalWords = currentTrace?.total_words || frames.length;
+
+      // 1. Slot Memory & Correction Arcs
+      const events = frame.events || [];
+      const slotOrder = ["category", "colour", "brand", "size", "max_price", "min_price"];
+      const historyBySlot = {};
+      events.forEach(ev => {
+        if (!historyBySlot[ev.slot]) historyBySlot[ev.slot] = [];
+        historyBySlot[ev.slot].push(ev);
+      });
+      const activeSlots = Object.keys(frame.slots || {});
+      slotLedgerCount.textContent = `${activeSlots.length} filled`;
+
+      slotLedgerRows.innerHTML = slotOrder.filter(k => k !== "min_price" || frame.slots?.min_price != null || historyBySlot.min_price).map(slotKey => {
+        const hist = historyBySlot[slotKey] || [];
+        const curVal = frame.slots?.[slotKey];
+        let trailHtml = `<span style="color:var(--ink-2)">empty</span>`;
+        if (hist.length) {
+          trailHtml = hist.map((ev, idx) => {
+            const isOverwritten = idx < hist.length - 1 || curVal == null;
+            const fmtVal = (v) => v == null ? "cleared" : ((slotKey === "max_price" || slotKey === "min_price") ? `₹${v}` : String(v));
+            const label = fmtVal(ev.value);
+            return `<span class="${isOverwritten ? "val-old" : "val-new"}" title="Word #${ev.raw_word_index + 1} (${escHtml(ev.rule)})">${escHtml(label)}</span>`;
+          }).join(" → ");
+        }
+        const latestWord = hist.length ? `w${hist[hist.length - 1].raw_word_index + 1}` : "—";
+        return `
+          <div class="slot-ledger-row">
+            <span class="slot-ledger-key">${slotKey === "max_price" ? "budget" : slotKey}</span>
+            <span class="slot-ledger-trail">${trailHtml}</span>
+            <span class="hood-readout">${latestWord}</span>
+          </div>
+        `;
+      }).join("");
+
+      const corrEvents = events.filter(e => e.is_correction);
+      if (corrEvents.length) {
+        corrArcsBox.style.display = "block";
+        corrArcsBox.innerHTML = `<strong>Correction arc${corrEvents.length > 1 ? "s" : ""}:</strong> ` + corrEvents.map(ce => {
+          const markerNote = ce.marker_word_index != null ? ` via cue w${ce.marker_word_index + 1}` : "";
+          return `
+            <span style="display:inline-flex;align-items:center;gap:6px;margin-right:10px;">
+              <svg width="28" height="14" viewBox="0 0 28 14" fill="none" aria-hidden="true">
+                <path d="M2 12 C8 2, 20 2, 26 11" stroke="#7A3E65" stroke-width="1.6" fill="none" />
+                <path d="M22 10 L26 11.5 L25 7" stroke="#7A3E65" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>${escHtml(ce.slot)}: <span class="val-old">${escHtml(ce.prev_value ?? "∅")}</span> → <strong>${escHtml(ce.value ?? "cleared")}</strong>${markerNote} (w${ce.raw_word_index + 1})</span>
+            </span>
+          `;
+        }).join("");
+      } else {
+        corrArcsBox.style.display = "none";
+      }
+
+      // 2. Token & Number X-ray
+      const toks = frame.tokens || [];
+      xrayCountReadout.textContent = `${toks.length} normalized tokens`;
+      xrayChips.innerHTML = toks.map(t => {
+        const normNote = t.norm_rule && t.norm_rule !== "verbatim" && t.norm_rule !== "clean_lower" ? ` [${t.norm_rule}]` : "";
+        const valNote = t.slot ? ` -> ${t.slot}=${t.value}` : (t.kind === "marker" ? " (edit cue)" : "");
+        const simNote = t.score != null && t.score < 1 ? ` ${t.score}` : "";
+        return `<span class="xray-chip kind-${escHtml(t.kind)}" title="${escHtml(t.raw_word)}${escHtml(normNote)}">${escHtml(t.token)}<span style="opacity:.75">${escHtml(valNote || (t.kind === "unknown" ? " ?" : ""))}${escHtml(simNote)}</span></span>`;
+      }).join("");
+
+      const nums = frame.numbers || [];
+      if (nums.length) {
+        numTreeList.innerHTML = nums.map(num => {
+          const stepsText = (num.components || []).map(c => {
+            if (c.role === "multiply") return `× ${c.token} (${c.value})`;
+            if (c.role === "prefix_half") return `${c.token} (+0.5)`;
+            if (c.role === "prefix_quarter") return `${c.token} (+0.25)`;
+            if (c.role === "prefix_minus_quarter") return `${c.token} (-0.25)`;
+            if (c.role === "min" || c.role === "max") return `${c.role}:${c.value}`;
+            if (c.value != null) return `${c.token} (${c.value})`;
+            return c.token;
+          }).join(" ");
+          const targetSlot = num.slot ? `${num.slot}=${num.mapped_value}` : `count=${num.total_value}`;
+          return `
+            <div class="num-tree-item">
+              <span>${escHtml((num.raw_tokens || []).join(" "))}: ${escHtml(stepsText)}</span>
+              <strong>= ${num.total_value} -> ${escHtml(targetSlot)}</strong>
+            </div>
+          `;
+        }).join("");
+      } else {
+        numTreeList.innerHTML = `<div style="font-size:0.78rem;color:var(--ink-2);">No numeric or price expressions parsed yet.</div>`;
+      }
+
+      // 3. Shelfward vs BaselineAgent Race
+      const base = currentTrace?.baseline;
+      const pctShelf = totalWords ? Math.round((frame.index / totalWords) * 100) : 0;
+      const shelfCommittedByNow = frame.committed_pid_so_far || frame.commit;
+      const shelfFillPct = shelfCommittedByNow && currentTrace.committed_word_index
+        ? Math.min(pctShelf, Math.round((currentTrace.committed_word_index / totalWords) * 100))
+        : pctShelf;
+      const isAtEnd = stepIdx === totalWords - 1;
+      const baseCorrectStatus = base ? (base.final_pid ? `${base.final_pid} at word ${totalWords}` : `missed (no match)`) : "unavailable";
+      const shelfLead = currentTrace.early_words > 0
+        ? `Shelfward wins by ${currentTrace.early_words} word${currentTrace.early_words === 1 ? "" : "s"}`
+        : "Both finish at sentence end";
+      raceLeadReadout.textContent = shelfLead;
+
+      raceLanesBody.innerHTML = `
+        <div class="race-lane">
+          <div class="race-lane-head">
+            <span>Shelfward</span>
+            <span style="color:${shelfCommittedByNow ? "var(--pine)" : "var(--accent-ink)"}">
+              ${shelfCommittedByNow ? `Committed ${shelfCommittedByNow} at w${currentTrace.committed_word_index} (${currentTrace.early_words}w early)` : (isAtEnd && currentTrace.final_pid ? `Finished ${currentTrace.final_pid}` : `Streaming w${frame.index}/${totalWords}`)}
+            </span>
+          </div>
+          <div class="race-bar-track">
+            <div class="race-bar-fill ${shelfCommittedByNow ? "is-commit" : ""}" style="width:${shelfFillPct}%"></div>
+          </div>
+        </div>
+        <div class="race-lane">
+          <div class="race-lane-head">
+            <span>BaselineAgent (wait-all, regex only)</span>
+            <span style="color:var(--ink-2)">
+              ${isAtEnd ? `${escHtml(baseCorrectStatus)} · ${base ? `${base.searches} ${base.searches === 1 ? "search" : "searches"}` : "1 search"}` : `Silent until word ${totalWords} (0 earliness)`}
+            </span>
+          </div>
+          <div class="race-bar-track">
+            <div class="race-bar-fill is-baseline" style="width:${isAtEnd ? 100 : Math.min(pctShelf, 96)}%;opacity:${isAtEnd ? 0.85 : 0.25};"></div>
+          </div>
+        </div>
+      `;
+
+      // 4. Latency Waterfall (real microseconds measured inside observe)
+      const tu = frame.timing_us || {};
+      const obsTot = Math.max(0.1, tu.observe_total || 0.1);
+      const srch = Math.min(obsTot, tu.search || 0);
+      const nlpGate = Math.max(0, obsTot - srch);
+      wfTotalReadout.textContent = `${obsTot.toFixed(1)} µs (word #${frame.index})`;
+      wfStack.innerHTML = `
+        <div class="wf-seg-parse" style="width:${(nlpGate / obsTot * 100).toFixed(1)}%" title="NLP parse + gates ${nlpGate.toFixed(1)} µs"></div>
+        <div class="wf-seg-search" style="width:${(srch / obsTot * 100).toFixed(1)}%" title="Catalogue search ${srch.toFixed(1)} µs"></div>
+      `;
+      wfLegend.innerHTML = `
+        <span>Parse &amp; safety gates: <strong>${nlpGate.toFixed(1)}µs</strong></span>
+        <span>Catalogue search: <strong>${srch.toFixed(1)}µs</strong></span>
+      `;
+      const maxObs = Math.max(1, ...frames.map(f => f.timing_us?.observe_total || 1));
+      wfBars.innerHTML = "";
+      frames.forEach((f, idx) => {
+        const col = document.createElement("div");
+        const val = f.timing_us?.observe_total || 1;
+        const pctH = Math.max(10, Math.round((val / maxObs) * 100));
+        col.className = "wf-col" + ((f.search_calls && f.search_calls.length) ? " has-search" : "") + (idx === stepIdx ? " is-current" : "");
+        col.style.height = pctH + "%";
+        col.title = `w${f.index} "${f.word}": ${val.toFixed(1)} µs`;
+        col.addEventListener("click", () => {
+          clearInterval(streamTimer);
+          streamTimer = null;
+          renderStep(idx);
+        });
+        wfBars.appendChild(col);
+      });
+
+      // 5. Dev Replay Evaluation Overlay
+      renderEvalOverlay();
+    }
+
+    function renderEvalOverlay() {
+      if (!evalOverlayToggle || !evalOverlayBand) return;
+      if (!evalOverlayToggle.checked || !devFilteredRequests.length) {
+        evalOverlayBand.style.display = "none";
+        return;
+      }
+      const selectedId = devReplaySelect.value;
+      const req = devFilteredRequests.find(r => r.id === selectedId);
+      if (!req) {
+        evalOverlayBand.style.display = "none";
+        return;
+      }
+      evalOverlayBand.style.display = "block";
+      const sameText = inputText.value.trim() === req.text.trim();
+      if (!sameText || !currentTrace) {
+        evalOverlayBand.innerHTML = `
+          <div><strong>Evaluation overlay:</strong> the agent never sees these answers.</div>
+          <div style="margin-top:4px;color:var(--ink-2);">Selected <strong>${escHtml(req.id)}</strong> (target: <code>${escHtml(req.target)}</code>, oracle earliest word: <code>w${req.earliest}</code>). Click <strong>Stream selected</strong> to score this run live.</div>
+        `;
+        return;
+      }
+      const n = currentTrace.total_words || req.words.length;
+      const correct = currentTrace.final_pid === req.target;
+      const wrong = (currentTrace.committed_pid && currentTrace.committed_pid !== req.target) ? 1 : 0;
+      const earlyWords = (correct && !wrong && currentTrace.committed_word_index) ? (n - currentTrace.committed_word_index) : 0;
+      const wasted = Math.min(10, currentTrace.wasted || 0);
+      const pts = ((correct ? (0.4 + 0.6 * (earlyWords / Math.max(1, n))) : 0) - 1.0 * wrong - 0.02 * wasted) * 100;
+      const oracleEarly = n - (req.earliest || n);
+      evalOverlayBand.innerHTML = `
+        <div><strong>Evaluation overlay:</strong> the agent never sees these answers (${escHtml(req.id)} · tags: ${req.tags?.length ? escHtml(req.tags.join(", ")) : "plain"}).</div>
+        <div class="eval-overlay-grid">
+          <div class="eval-metric-box">
+            <div style="font-size:0.72rem;color:var(--ink-2);">Gold vs Predicted</div>
+            <strong style="color:${correct ? "var(--pine)" : "var(--plum)"}">${escHtml(req.target)} vs ${escHtml(currentTrace.final_pid || "None")} (${correct ? "MATCH" : "MISS"})</strong>
+          </div>
+          <div class="eval-metric-box">
+            <div style="font-size:0.72rem;color:var(--ink-2);">Commit vs Oracle earliest</div>
+            <strong>${currentTrace.committed_word_index ? `w${currentTrace.committed_word_index} (${earlyWords}w early)` : "End (0w)"} vs w${req.earliest} (${oracleEarly}w)</strong>
+          </div>
+          <div class="eval-metric-box">
+            <div style="font-size:0.72rem;color:var(--ink-2);">evaluate.py Score Receipt</div>
+            <strong>${pts.toFixed(1)} pts</strong> (wasted ${wasted})
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshDevSelectOptions() {
+      if (!devReplaySelect) return;
+      devFilteredRequests = devAllRequests.filter(r => {
+        if (devTagFilter === "all") return true;
+        if (devTagFilter === "plain") return !r.tags || !r.tags.length;
+        return r.tags && r.tags.includes(devTagFilter);
+      });
+      devReplaySelect.innerHTML = "";
+      devFilteredRequests.forEach(r => {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        const tagText = r.tags?.length ? `[${r.tags.join(",")}] ` : "";
+        opt.textContent = `${r.id} ${tagText}${r.text.slice(0, 72)}${r.text.length > 72 ? "…" : ""}`;
+        devReplaySelect.appendChild(opt);
+      });
+      renderEvalOverlay();
+    }
+
+    async function ensureDevRequests() {
+      if (!VIZ_ENABLED || devAllRequests.length) return;
+      try {
+        const res = await fetch("/api/dev_requests");
+        if (!res.ok) return;
+        const data = await res.json();
+        devAllRequests = data.requests || [];
+        refreshDevSelectOptions();
+      } catch {
+        // graceful fallback
+      }
+    }
+
+    document.querySelectorAll("[data-dev-tag]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        devTagFilter = btn.dataset.devTag || "all";
+        document.querySelectorAll("[data-dev-tag]").forEach(b => b.classList.toggle("active", b === btn));
+        refreshDevSelectOptions();
+      });
+    });
+
+    if (devPrevBtn && devNextBtn && devLoadBtn && evalOverlayToggle) {
+      devPrevBtn.addEventListener("click", () => {
+        if (devReplaySelect.selectedIndex > 0) {
+          devReplaySelect.selectedIndex -= 1;
+          renderEvalOverlay();
+        }
+      });
+      devNextBtn.addEventListener("click", () => {
+        if (devReplaySelect.selectedIndex < devReplaySelect.options.length - 1) {
+          devReplaySelect.selectedIndex += 1;
+          renderEvalOverlay();
+        }
+      });
+      devReplaySelect.addEventListener("change", renderEvalOverlay);
+      evalOverlayToggle.addEventListener("change", renderEvalOverlay);
+      devLoadBtn.addEventListener("click", () => {
+        const req = devFilteredRequests.find(r => r.id === devReplaySelect.value);
+        if (!req) return;
+        inputText.value = req.text;
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        runStream();
+      });
+    }
+
+    // Keyboard time-travel shortcuts (Space / Left / Right when not typing)
+    document.addEventListener("keydown", (e) => {
+      if (!VIZ_ENABLED) return;
+      const tag = (document.activeElement?.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        hoodPlayBtn?.click();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        hoodPrevBtn?.click();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        hoodNextBtn?.click();
+      }
+    });
+
+    if (VIZ_ENABLED) {
+      ensureCatalogueSummary();
+      ensureDevRequests();
+    }
+
+    // ================================================================
+    // Robustness Lab & Live Evaluation Charts
+    // ================================================================
+    const mutResetBtn = document.getElementById("mutResetBtn");
+    const mutResultNote = document.getElementById("mutResultNote");
+    let mutOriginalText = null;
+
+    document.querySelectorAll("[data-mut-kind]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const text = inputText.value.trim();
+        if (!text) return;
+        if (mutOriginalText === null) mutOriginalText = text;
+        try {
+          const res = await fetch("/api/mutate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, mutation: btn.dataset.mutKind }),
+          });
+          if (!res.ok) return;
+          const m = await res.json();
+          inputText.value = m.mutated;
+          mutResetBtn.style.display = "inline-flex";
+          mutResultNote.innerHTML = `<strong>${escHtml(btn.textContent)}:</strong> ${escHtml(m.description)}<br><code>${escHtml(m.mutated)}</code>`;
+          runStream();
+        } catch {
+          mutResultNote.textContent = "Unable to reach /api/mutate.";
+        }
+      });
+    });
+
+    if (mutResetBtn) {
+      mutResetBtn.addEventListener("click", () => {
+        if (mutOriginalText !== null) {
+          inputText.value = mutOriginalText;
+          mutOriginalText = null;
+          mutResetBtn.style.display = "none";
+          mutResultNote.textContent = "Restored original sentence.";
+          runStream();
+        }
+      });
+    }
+
+    const evalDatasetSelect = document.getElementById("evalDatasetSelect");
+    const runLiveEvalBtn = document.getElementById("runLiveEvalBtn");
+    const liveEvalStatus = document.getElementById("liveEvalStatus");
+    const liveEvalCharts = document.getElementById("liveEvalCharts");
+
+    function renderSvgBarChart(title, rows, valueKey, maxVal, unit, colorFn) {
+      const barH = 22;
+      const gap = 8;
+      const labelW = 132;
+      const chartW = 360;
+      const h = rows.length * (barH + gap) + 26;
+      const svgRows = rows.map((r, i) => {
+        const y = 20 + i * (barH + gap);
+        const val = r[valueKey] || 0;
+        const w = Math.max(2, Math.round((Math.min(maxVal, val) / Math.max(0.01, maxVal)) * (chartW - labelW - 64)));
+        const col = colorFn(r, i);
+        const txt = `${val.toFixed(unit === "%" ? 1 : (unit === "pts" ? 1 : 3))}${unit}`;
+        return `
+          <text x="0" y="${y + 15}" font-size="11" fill="#1D1B18" font-family="Hanken Grotesk, sans-serif">${escHtml(r.label)}</text>
+          <rect x="${labelW}" y="${y + 3}" width="${chartW - labelW - 64}" height="15" rx="4" fill="#EFEAE0" />
+          <rect x="${labelW}" y="${y + 3}" width="${w}" height="15" rx="4" fill="${col}" />
+          <text x="${chartW - 56}" y="${y + 15}" font-size="11" font-weight="600" fill="#1D1B18" font-family="JetBrains Mono, monospace">${txt}</text>
+        `;
+      }).join("");
+      return `
+        <div class="hood-card" style="padding:12px 14px;">
+          <div style="font-size:0.78rem;font-weight:600;margin-bottom:4px;color:var(--ink);">${escHtml(title)}</div>
+          <svg viewBox="0 0 ${chartW} ${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="${escHtml(title)}">
+            ${svgRows}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderLiveEvalResult(job) {
+      const s = job.summary;
+      const b = job.baseline_summary;
+      liveEvalStatus.innerHTML = `
+        <strong>${escHtml(job.label)}</strong> · ${s.requests} requests ·
+        Score <strong>${s.score.toFixed(1)}</strong> vs Baseline <strong>${b.score.toFixed(1)}</strong> ·
+        Accuracy <strong>${(s.accuracy * 100).toFixed(1)}%</strong> ·
+        Wrong commits <strong>${s.wrong_commits}</strong> ·
+        p95 word latency <strong>${job.p95_word_ms.toFixed(3)} ms</strong>
+      `;
+
+      const compareRows = [
+        { label: "Shelfward score", val: s.score, color: "#2B73D6" },
+        { label: "BaselineAgent score", val: b.score, color: "#5E5A52" },
+        { label: "Shelfward accuracy %", val: s.accuracy * 100, color: "#14705B" },
+        { label: "Baseline accuracy %", val: b.accuracy * 100, color: "#9E978B" },
+      ];
+      const tagChartRows = (job.by_tag || []).map(t => ({
+        label: `${t.tag} (n=${t.requests})`,
+        val: t.score,
+        acc: t.accuracy,
+      }));
+
+      liveEvalCharts.innerHTML = `
+        <div class="hood-grid-2">
+          ${renderSvgBarChart("Shelfward vs BaselineAgent", compareRows, "val", 100, "", r => r.color)}
+          ${renderSvgBarChart("Score by request tag (0–100 scale)", tagChartRows, "val", 60, "pts", () => "#2B73D6")}
+        </div>
+      `;
+    }
+
+    if (runLiveEvalBtn) {
+      runLiveEvalBtn.addEventListener("click", async () => {
+        const dataset = evalDatasetSelect.value;
+        runLiveEvalBtn.disabled = true;
+        runLiveEvalBtn.textContent = "Running…";
+        liveEvalStatus.textContent = "Starting evaluation job…";
+        try {
+          const res = await fetch("/api/eval_run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dataset }),
+          });
+          if (!res.ok) throw new Error("Failed to start job");
+          const { job_id, label } = await res.json();
+          while (true) {
+            await new Promise(r => setTimeout(r, 250));
+            const poll = await fetch(`/api/eval_run/${job_id}`);
+            if (!poll.ok) break;
+            const job = await poll.json();
+            if (job.status === "running") {
+              liveEvalStatus.textContent = `Evaluating ${label}: ${job.done} / ${job.total || "…"} requests…`;
+            } else if (job.status === "done") {
+              renderLiveEvalResult(job);
+              break;
+            } else {
+              liveEvalStatus.textContent = `Evaluation error: ${job.error || "unknown"}`;
+              break;
+            }
+          }
+        } catch {
+          liveEvalStatus.textContent = "Unable to run live evaluation.";
+        } finally {
+          runLiveEvalBtn.disabled = false;
+          runLiveEvalBtn.textContent = "Run live evaluation";
+        }
+      });
+    }
+
     // Initial playback on load
+    if (VIZ_ENABLED) {
+      renderHoodFrame(0);
+    }
     runStream();
   </script>
 </body>
+
 </html>
