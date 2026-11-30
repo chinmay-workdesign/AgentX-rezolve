@@ -10,12 +10,14 @@ pip install -r deliverables/requirements.txt
 # 1. Official evaluation on development set
 cd files && python evaluate.py --agent my_agent.py --log results/dev_log.jsonl
 
-# 2. Full CI check (pytest + dev + trace + all 5 benchmarks with 95% CIs)
+# 2. Full CI check (73 pytest checks + dev + trace + all 5 benchmarks with 95% CIs)
 bash scripts/check_all.sh
 
-# 3. Launch the Shelfward live streaming & voice web demo
+# 3. Launch the Shelfward live streaming, voice, and Under-the-hood web demo
 python -m uvicorn demo.app:app --host 127.0.0.1 --port 8000
 ```
+
+Visit `http://127.0.0.1:8000` (pass `?viz=0` to hide the **Under the hood** telemetry section).
 
 ## Results (`baseline-v1` vs Final)
 
@@ -38,12 +40,13 @@ To measure generalisation honestly without overfitting to `dev.jsonl`, an indepe
   - `DELAY=1, MIN_SLOTS=4`: `dev` `41.33` (`0` wrong), `heldout_llm_tune` `40.51` (`0` wrong), `mutation` `41.46` (`0` wrong).
   - `DELAY=2, MIN_SLOTS=4`: `dev` `39.89` (`0` wrong), `heldout_llm_tune` `39.54` (`0` wrong), `mutation` `39.97` (`0` wrong).
   - `DELAY=1, MIN_SLOTS=5`: `dev` `41.05` (`0` wrong), `heldout_llm_tune` `39.94` (`0` wrong), `mutation` `40.99` (`0` wrong).
-- **Optional Embedding Fallback (`AGENT_SEMANTIC_FALLBACK=1`, OFF by default)**: Dropped `heldout_llm_tune` accuracy from `0.985 → 0.970` (`40.51 → 39.85`) and increased latency from `0.291 → 1.331 ms/word`; kept disabled by default.
+- **Optional Embedding Fallback (`AGENT_SEMANTIC_FALLBACK=1`, OFF by default)**: Dropped `heldout_llm_tune` accuracy from `0.985 -> 0.970` (`40.51 -> 39.85`) and increased latency from `0.291 -> 1.331 ms/word`; kept disabled by default.
 
 ## Audit & Repository Artifacts
 
+- [demo/explain.py](../demo/explain.py) & [demo/traced_agent.py](../demo/traced_agent.py) — read-only parser/execution trace wrappers verified across all `300` `dev.jsonl` prefixes in [tests/test_viz_backend.py](../tests/test_viz_backend.py)
 - [AUDIT/ARCHITECTURE_MAP.md](../AUDIT/ARCHITECTURE_MAP.md) — end-to-end streaming & UI parity map
 - [AUDIT/trace_report.md](../AUDIT/trace_report.md) — prefix-level error taxonomy & oracle gap analysis (`49.78` oracle vs `43.75` no-lookahead ceiling)
 - [AUDIT/REPORT.md](../AUDIT/REPORT.md) — full `a`–`n` hidden-assumption audit, root causes recovered, and residual risks
 - [AUDIT/JURY_CHEAT_SHEET.md](../AUDIT/JURY_CHEAT_SHEET.md) — 15 verified live-demo test cases
-- [DESIGN.md](DESIGN.md) & [DEMO_SCRIPT.md](DEMO_SCRIPT.md) — Shelfward design system & 3-minute demo guide
+- [DESIGN.md](DESIGN.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md) & [screenshots/](screenshots/) — Shelfward blue editorial design system, 3-minute demo guide, and responsive UI captures (`1440px`, `1024px`, `390px`)
