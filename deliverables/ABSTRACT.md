@@ -10,4 +10,4 @@ Voice and live-typing shopping assistants normally wait until a shopper finishes
 
 ## Cost Estimate & Build Summary
 - **Runtime Cost & Latency**: Pure Python standard-library runtime (**`0.099 ms/word`** on `dev.jsonl`, **`0.364 ms/word`** on `heldout_llm_untouched`, **`$0` LLM API cost** by default) with **`1.25–1.49` searches/request** bounded by `max_wasted_searches`. (An optional cached embedding fallback is off by default after reducing tuning accuracy.)
-- **Deliverables**: Modular agent (`lex.py`, `agent_core.py`, `my_agent.py`), `67` passing `pytest` checks, prefix-level audit tools, and the Shelfward FastAPI + Web Speech live streaming UI.
+- **Deliverables**: Modular core agent (`lex.py`, `agent_core.py`, `my_agent.py`), read-only inspection layer (`demo/explain.py`, `demo/traced_agent.py`), `73` passing `pytest` checks, prefix-level audit tools, and the Shelfward FastAPI + Web Speech streaming & Under-the-hood telemetry UI.
