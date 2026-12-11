@@ -50,6 +50,25 @@ NON_SIZE_NEXT_WORDS = {
 MIN_PRICE_PREFIXES = {"above", "over", "min", "minimum", "least", "starting"}
 MIN_PRICE_CONTEXT_SKIP = {"at"}  # e.g. 'at least'
 
+SIZE_BRIDGE_WORDS = {
+    "is", "are", "was", "were", "be", "being", "been",
+    "will", "would", "should", "could", "can", "may", "might", "must",
+    "has", "have", "had", "got", "get", "gets",
+    "around", "about", "approx", "approximately", "roughly",
+    "probably", "possibly", "maybe", "perhaps", "usually", "normally", "actually",
+    "like", "equals", "equal", "to", "as", "of", "a", "an", "the", "in",
+    "hai", "he", "toh", "honge", "hogi", "hoga",
+}
+WEAR_SUBJECT_WORDS = {
+    "i", "i'm", "i've", "we", "you", "they",
+    "usually", "normally", "generally", "always", "often", "mostly", "typically",
+    "to", "prefer", "also",
+}
+WEAR_NON_VERB_PREV = {
+    "casual", "formal", "daily", "party", "office", "work", "festive",
+    "street", "ethnic", "active", "sports", "running", "gym", "workout",
+}
+
 # Words that commonly precede a trailing correction, continuation, or unfinished clause
 TAIL_HAZARD_WORDS = {
     "i", "my", "or", "but", "um", "uh", "er", "well", "arre", "yaar", "oh",
@@ -79,6 +98,9 @@ KNOWN_FILLERS = {
     "search", "pull", "stock", "carry", "got", "hunting", "seeking", "locate",
     "prefer", "preference", "like", "love", "buy", "order", "pick", "choose", "grab",
     "check", "recommend", "suggest", "trying", "chance", "available", "btw",
+    "wear", "wears", "wearing", "take", "takes", "fit", "fits",
+    "generally", "typically", "usually", "normally", "always", "often", "mostly",
+    "probably", "possibly", "equals", "equal", "honge", "hogi", "are", "were", "being",
     "budget", "price", "cost", "rs", "rupee", "rupees", "inr", "brand", "made",
     "colour", "color", "shade", "size", "sizes", "waist", "uk", "numero",
     "number", "pair", "pairs", "piece", "item", "product", "stuff", "thing", "one",
@@ -525,57 +547,68 @@ def parse(words, use_semantic_fallback: bool = False):
                 pending = True
             continue
 
-        # 3. Explicit size keyword ('size', 'uk', 'waist', 'numero', 'number')
+        # 3. Explicit size keyword ('size', 'uk', 'waist', 'numero', 'number') + statement bridges ('my size is 9', 'waist is around 32')
         if l in ("size", "uk", "waist", "numero") or (
             l == "number"
             and i + 1 < n
             and (low[i + 1] in NUMW or (NUMRE.match(low[i + 1]) and not NUMRE.match(low[i + 1]).group(2)))
         ):
-            if i + 1 < n:
-                nx, nxl = toks[i + 1], low[i + 1]
-                if nxl in ("size", "uk", "waist", "number"):
-                    if l in ("size", "uk", "waist") and nxl == "number" and i + 2 < n:
-                        m_num = NUMRE.match(low[i + 2])
+            k = i + 1
+            if l in ("size", "uk", "waist", "numero"):
+                if k < n and low[k] in ("size", "uk", "waist", "number"):
+                    if l in ("size", "uk", "waist") and low[k] == "number" and k + 1 < n:
+                        m_num = NUMRE.match(low[k + 1])
                         if m_num and not m_num.group(2):
                             nv = float(m_num.group(1).replace(",", ""))
                             if nv < 100 and nv == int(nv):
                                 _record(i, "size", str(int(nv)))
-                                i += 3
+                                i = k + 2
                                 continue
                     i += 1
                     continue
+                bridge_steps = 0
+                while k < n and bridge_steps < 4 and not ended_sent[k - 1] and low[k] in SIZE_BRIDGE_WORDS:
+                    # Don't consume 'in' right after 'uk' unless followed by an alpha/phrase size or number
+                    if l == "uk" and low[k] == "in" and bridge_steps == 0 and not (
+                        k + 1 < n and (low[k + 1] in SIZE_WORDS or low[k + 1] in SIZE_PHRASES or NUMRE.match(low[k + 1]))
+                    ):
+                        break
+                    k += 1
+                    bridge_steps += 1
+            if k < n:
+                nx, nxl = toks[k], low[k]
                 if nxl in SIZE_PHRASES:
-                    _record(i, "size", SIZE_PHRASES[nxl])
-                    i += 2
+                    _record(k, "size", SIZE_PHRASES[nxl])
+                    i = k + 1
                     continue
-                if i + 2 < n and f"{nxl} {low[i + 2]}" in SIZE_PHRASES:
-                    _record(i, "size", SIZE_PHRASES[f"{nxl} {low[i + 2]}"])
-                    i += 3
+                if k + 1 < n and f"{nxl} {low[k + 1]}" in SIZE_PHRASES:
+                    _record(k, "size", SIZE_PHRASES[f"{nxl} {low[k + 1]}"])
+                    i = k + 2
                     continue
                 if nxl in SIZE_WORDS and (l in ("size", "uk") or nxl not in ("s", "m", "l") or nx in ("S", "M", "L")):
-                    _record(i, "size", SIZE_WORDS[nxl])
-                    i += 2
+                    _record(k, "size", SIZE_WORDS[nxl])
+                    i = k + 1
                     continue
                 if nxl in ("extra", "double", "triple", "xx"):
-                    i += 1
+                    i = k
                     continue
                 m = NUMRE.match(nxl)
                 if m and not m.group(2):
                     num_v = float(m.group(1).replace(",", ""))
-                    if num_v < 100 and num_v == int(num_v) and not (i + 2 < n and (low[i + 2] in NON_SIZE_NEXT_WORDS or low[i + 2] in SCALE)):
-                        _record(i, "size", str(int(num_v)))
-                        i += 2
+                    if num_v < 100 and num_v == int(num_v) and not (k + 1 < n and (low[k + 1] in NON_SIZE_NEXT_WORDS or low[k + 1] in SCALE)):
+                        _record(k, "size", str(int(num_v)))
+                        i = k + 1
                         if i < n and low[i] in ("uk", "waist", "number"):
                             i += 1
                         continue
                 if nxl in NUMW:
-                    j = i + 1
+                    j = k
                     cur_s = 0.0
                     while j < n and low[j] in NUMW and _can_continue_number(cur_s, low[j], False):
                         cur_s += NUMW[low[j]]
                         j += 1
                     if 0 < cur_s < 100 and cur_s == int(cur_s) and not (j < n and (low[j] in NON_SIZE_NEXT_WORDS or low[j] in SCALE)):
-                        _record(i, "size", str(int(cur_s)))
+                        _record(k, "size", str(int(cur_s)))
                         i = j
                         if i < n and low[i] in ("uk", "waist", "number"):
                             i += 1
@@ -584,8 +617,49 @@ def parse(words, use_semantic_fallback: bool = False):
                         continue
             else:
                 prev_was_size = events and events[-1][1] == "size" and events[-1][0] >= i - 2
-                if not prev_was_size or l == "size":
+                if not prev_was_size or l == "size" or k > i + 1:
                     pending = True
+            i += 1
+            continue
+
+        # 3b. Statement-style wear/fit cues ('I wear 9', 'I usually wear M', 'normally take 10')
+        if (
+            l in ("wear", "wears", "wearing", "take")
+            and i > 0
+            and low[i - 1] in WEAR_SUBJECT_WORDS
+            and low[i - 1] not in WEAR_NON_VERB_PREV
+        ):
+            k = i + 1
+            bsteps = 0
+            while k < n and bsteps < 2 and not ended_sent[k - 1] and low[k] in ("a", "an", "size", "uk", "waist", "around", "about"):
+                k += 1
+                bsteps += 1
+            if k < n:
+                nx, nxl = toks[k], low[k]
+                if k + 1 < n and f"{nxl} {low[k + 1]}" in SIZE_PHRASES:
+                    _record(k, "size", SIZE_PHRASES[f"{nxl} {low[k + 1]}"])
+                    i = k + 2
+                    continue
+                if nxl in SIZE_PHRASES:
+                    _record(k, "size", SIZE_PHRASES[nxl])
+                    i = k + 1
+                    continue
+                if nxl in SIZE_WORDS:
+                    _record(k, "size", SIZE_WORDS[nxl])
+                    i = k + 1
+                    continue
+                m = NUMRE.match(nxl)
+                if m and not m.group(2):
+                    num_v = float(m.group(1).replace(",", ""))
+                    sval = str(int(num_v)) if num_v == int(num_v) else ""
+                    if sval in NUMERIC_SIZES and not (k + 1 < n and (low[k + 1] in NON_SIZE_NEXT_WORDS or low[k + 1] in SCALE)):
+                        _record(k, "size", sval)
+                        i = k + 1
+                        if i < n and low[i] in ("uk", "waist", "number"):
+                            i += 1
+                        continue
+            else:
+                pending = True
             i += 1
             continue
 
@@ -619,6 +693,7 @@ def parse(words, use_semantic_fallback: bool = False):
             or l in ("xs", "xl", "xxl", "2xl", "3xl", "xxxl", "small", "medium", "med", "large")
             or (l in ("s", "m", "l") and i + 1 < n and low[i + 1] == "size")
             or (l in ("s", "m", "l") and i > 0 and low[i - 1] == "in" and slots.get("category") in APPAREL_CATEGORIES)
+            or (l in ("s", "m", "l") and i >= 2 and low[i - 1] == "or" and events and events[-1][1] == "size" and events[-1][0] >= i - 4)
         ):
             _record(i, "size", SIZE_WORDS[l])
             i += 1

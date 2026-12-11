@@ -403,52 +403,62 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
             i = end_i
             continue
 
-        # 3. Explicit size keyword
+        # 3. Explicit size keyword + statement bridges ('my size is 9', 'waist is around 32')
         if l in ("size", "uk", "waist", "numero") or (
             l == "number"
             and i + 1 < n
             and (low[i + 1] in L.NUMW or (AC.NUMRE.match(low[i + 1]) and not AC.NUMRE.match(low[i + 1]).group(2)))
         ):
-            if i + 1 < n:
-                nx, nxl = toks[i + 1], low[i + 1]
-                if nxl in ("size", "uk", "waist", "number"):
-                    if l in ("size", "uk", "waist") and nxl == "number" and i + 2 < n:
-                        m_num = AC.NUMRE.match(low[i + 2])
+            k = i + 1
+            if l in ("size", "uk", "waist", "numero"):
+                if k < n and low[k] in ("size", "uk", "waist", "number"):
+                    if l in ("size", "uk", "waist") and low[k] == "number" and k + 1 < n:
+                        m_num = AC.NUMRE.match(low[k + 1])
                         if m_num and not m_num.group(2):
                             nv = float(m_num.group(1).replace(",", ""))
                             if nv < 100 and nv == int(nv):
-                                _record(i, "size", str(int(nv)), "number", f"explicit_size_num:{int(nv)}", i + 3, 1.0)
-                                i += 3
+                                _record(i, "size", str(int(nv)), "number", f"explicit_size_num:{int(nv)}", k + 2, 1.0)
+                                i = k + 2
                                 continue
                     _mark_span(i, i + 1, "modifier", "size", None, "duplicate_size_kw")
                     i += 1
                     continue
+                bridge_steps = 0
+                while k < n and bridge_steps < 4 and not ended_sent[k - 1] and low[k] in AC.SIZE_BRIDGE_WORDS:
+                    if l == "uk" and low[k] == "in" and bridge_steps == 0 and not (
+                        k + 1 < n and (low[k + 1] in L.SIZE_WORDS or low[k + 1] in L.SIZE_PHRASES or AC.NUMRE.match(low[k + 1]))
+                    ):
+                        break
+                    k += 1
+                    bridge_steps += 1
+            if k < n:
+                nx, nxl = toks[k], low[k]
                 if nxl in L.SIZE_PHRASES:
-                    _record(i, "size", L.SIZE_PHRASES[nxl], "synonym", f"explicit_size_phrase:{nxl}", i + 2, 1.0)
-                    i += 2
+                    _record(k, "size", L.SIZE_PHRASES[nxl], "synonym", f"explicit_size_phrase:{nxl}", k + 1, 1.0)
+                    i = k + 1
                     continue
-                if i + 2 < n and f"{nxl} {low[i + 2]}" in L.SIZE_PHRASES:
-                    _record(i, "size", L.SIZE_PHRASES[f"{nxl} {low[i + 2]}"], "phrase", "explicit_size_phrase_2", i + 3, 1.0)
-                    i += 3
+                if k + 1 < n and f"{nxl} {low[k + 1]}" in L.SIZE_PHRASES:
+                    _record(k, "size", L.SIZE_PHRASES[f"{nxl} {low[k + 1]}"], "phrase", "explicit_size_phrase_2", k + 2, 1.0)
+                    i = k + 2
                     continue
                 if nxl in L.SIZE_WORDS and (l in ("size", "uk") or nxl not in ("s", "m", "l") or nx in ("S", "M", "L")):
-                    _record(i, "size", L.SIZE_WORDS[nxl], "synonym", f"explicit_size_word:{nxl}", i + 2, 1.0)
-                    i += 2
+                    _record(k, "size", L.SIZE_WORDS[nxl], "synonym", f"explicit_size_word:{nxl}", k + 1, 1.0)
+                    i = k + 1
                     continue
                 if nxl in ("extra", "double", "triple", "xx"):
-                    _mark_span(i, i + 1, "modifier", "size", None, "size_prefix_kw")
-                    i += 1
+                    _mark_span(i, k, "modifier", "size", None, "size_prefix_kw")
+                    i = k
                     continue
                 m = AC.NUMRE.match(nxl)
                 if m and not m.group(2):
                     num_v = float(m.group(1).replace(",", ""))
-                    if num_v < 100 and num_v == int(num_v) and not (i + 2 < n and (low[i + 2] in AC.NON_SIZE_NEXT_WORDS or low[i + 2] in L.SCALE)):
-                        end_i = i + 3 if (i + 2 < n and low[i + 2] in ("uk", "waist", "number")) else i + 2
-                        _record(i, "size", str(int(num_v)), "number", f"explicit_size_num:{int(num_v)}", end_i, 1.0)
+                    if num_v < 100 and num_v == int(num_v) and not (k + 1 < n and (low[k + 1] in AC.NON_SIZE_NEXT_WORDS or low[k + 1] in L.SCALE)):
+                        end_i = k + 2 if (k + 1 < n and low[k + 1] in ("uk", "waist", "number")) else k + 1
+                        _record(k, "size", str(int(num_v)), "number", f"explicit_size_num:{int(num_v)}", end_i, 1.0)
                         i = end_i
                         continue
                 if nxl in L.NUMW:
-                    j = i + 1
+                    j = k
                     cur_s = 0.0
                     parts = []
                     while j < n and low[j] in L.NUMW and AC._can_continue_number(cur_s, low[j], False):
@@ -470,10 +480,49 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                                 "mapped_value": str(int(cur_s)),
                             }
                         )
-                        _record(i, "size", str(int(cur_s)), "number", "explicit_size_words", end_i, 1.0)
+                        _record(k, "size", str(int(cur_s)), "number", "explicit_size_words", end_i, 1.0)
                         i = end_i
                         continue
             _mark_span(i, i + 1, "modifier", "size", None, "awaiting_size_value")
+            i += 1
+            continue
+
+        # 3b. Statement-style wear/fit cues ('I wear 9', 'I usually wear M', 'normally take 10')
+        if (
+            l in ("wear", "wears", "wearing", "take")
+            and i > 0
+            and low[i - 1] in AC.WEAR_SUBJECT_WORDS
+            and low[i - 1] not in AC.WEAR_NON_VERB_PREV
+        ):
+            k = i + 1
+            bsteps = 0
+            while k < n and bsteps < 2 and not ended_sent[k - 1] and low[k] in ("a", "an", "size", "uk", "waist", "around", "about"):
+                k += 1
+                bsteps += 1
+            if k < n:
+                nx, nxl = toks[k], low[k]
+                if k + 1 < n and f"{nxl} {low[k + 1]}" in L.SIZE_PHRASES:
+                    _record(k, "size", L.SIZE_PHRASES[f"{nxl} {low[k + 1]}"], "phrase", "wear_size_phrase_2", k + 2, 1.0)
+                    i = k + 2
+                    continue
+                if nxl in L.SIZE_PHRASES:
+                    _record(k, "size", L.SIZE_PHRASES[nxl], "synonym", f"wear_size_phrase:{nxl}", k + 1, 1.0)
+                    i = k + 1
+                    continue
+                if nxl in L.SIZE_WORDS:
+                    _record(k, "size", L.SIZE_WORDS[nxl], "synonym", f"wear_size_word:{nxl}", k + 1, 1.0)
+                    i = k + 1
+                    continue
+                m = AC.NUMRE.match(nxl)
+                if m and not m.group(2):
+                    num_v = float(m.group(1).replace(",", ""))
+                    sval = str(int(num_v)) if num_v == int(num_v) else ""
+                    if sval in L.NUMERIC_SIZES and not (k + 1 < n and (low[k + 1] in AC.NON_SIZE_NEXT_WORDS or low[k + 1] in L.SCALE)):
+                        end_i = k + 2 if (k + 1 < n and low[k + 1] in ("uk", "waist", "number")) else k + 1
+                        _record(k, "size", sval, "number", f"wear_size_num:{sval}", end_i, 1.0)
+                        i = end_i
+                        continue
+            _mark_span(i, i + 1, "modifier", "size", None, "awaiting_wear_size")
             i += 1
             continue
 
@@ -505,6 +554,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
             or l in ("xs", "xl", "xxl", "2xl", "3xl", "xxxl", "small", "medium", "med", "large")
             or (l in ("s", "m", "l") and i + 1 < n and low[i + 1] == "size")
             or (l in ("s", "m", "l") and i > 0 and low[i - 1] == "in" and slots.get("category") in L.APPAREL_CATEGORIES)
+            or (l in ("s", "m", "l") and i >= 2 and low[i - 1] == "or" and raw_events and raw_events[-1][1] == "size" and raw_events[-1][0] >= i - 4)
         ):
             val = L.SIZE_WORDS[l]
             end_i = i + 2 if (i + 1 < n and low[i + 1] == "size") else i + 1

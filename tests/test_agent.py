@@ -77,11 +77,27 @@ def test_number_parsing(text, expected_price):
         ("2 XL", "XXL"),
         ("size medium", "M"),
         ("uk m hoodie", "M"),
+        ("my size is 9", "9"),
+        ("my size is around 9", "9"),
+        ("size would be XL", "XL"),
+        ("my size is m", "M"),
+        ("my waist is around 32", "32"),
+        ("shoe size is eight", "8"),
+        ("my uk size is 10", "10"),
+        ("size is extra large", "XL"),
+        ("size toh 9 hai", "9"),
+        ("I wear 9", "9"),
+        ("I usually wear m", "M"),
+        ("I usually wear double XL", "XXL"),
     ],
 )
 def test_size_parsing(text, expected_size):
-    slots, _ = agent_core.parse(text.split())
+    from demo.explain import explain_prefix
+
+    words = text.split()
+    slots, _ = agent_core.parse(words)
     assert slots.get("size") == expected_size
+    assert explain_prefix(words)["slots"] == slots
 
 
 # ---------------------------------------------------------------------------
@@ -152,6 +168,25 @@ def test_edge_state_machines():
 
     s_nb, m_nb = agent_core.parse("black sneakers size 9 under 3000 no brand preference".split())
     assert "brand" not in s_nb and m_nb["open_corr"] is False
+
+    # Statement-style size safety: pending mid-clause, negation, 'casual wear', and 'or' ambiguity
+    s_half, m_half = agent_core.parse("sneakers under 5000 my size is".split())
+    assert "size" not in s_half and m_half["pending"] is True
+
+    s_done, m_done = agent_core.parse("Loomsy black sneakers under 5000 my size is 9".split())
+    assert s_done["size"] == "9" and m_done["pending"] is False
+
+    s_not9, _ = agent_core.parse("black sneakers size 9, size is not 9".split())
+    assert "size" not in s_not9
+
+    s_cw_wear, _ = agent_core.parse("casual wear black sneakers for 7 days".split())
+    assert "size" not in s_cw_wear
+
+    s_sor1, m_sor1 = agent_core.parse("black sneakers my size is 8 or 9".split())
+    assert s_sor1["size"] == "9" and m_sor1["ambiguous"] is True and m_sor1["low_confidence"] is True
+
+    s_sor2, m_sor2 = agent_core.parse("blue kurta my size is m or l".split())
+    assert s_sor2["size"] == "L" and m_sor2["ambiguous"] is True and m_sor2["low_confidence"] is True
 
     # Ambiguous 'or' must block commits
     tools = E.Tools()
