@@ -1,0 +1,963 @@
+{
+  "suites": {
+    "dev": {
+      "dataset": "dev",
+      "path": "files\\dev.jsonl",
+      "requests": 300,
+      "correctness": {
+        "accuracy": 1.0,
+        "exact_gold_filter_match_rate": 1.0,
+        "wrong_commits": 0,
+        "requests_with_wrong_commit": 0,
+        "missed_early_commit_rate": 0.6367,
+        "premature_search_request_rate": 0.46,
+        "filter_accuracy": {
+          "category": 1.0,
+          "colour": 1.0,
+          "size": 1.0,
+          "brand": 1.0,
+          "max_price": 1.0
+        },
+        "slot_prf": {
+          "category": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 300,
+            "fp": 0,
+            "fn": 0
+          },
+          "colour": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 300,
+            "fp": 0,
+            "fn": 0
+          },
+          "size": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 262,
+            "fp": 0,
+            "fn": 0
+          },
+          "brand": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 266,
+            "fp": 0,
+            "fn": 0
+          },
+          "max_price": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 236,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "anticipation": {
+        "early_share": 0.0384,
+        "oracle_share": 0.1629,
+        "oracle_score": 49.78,
+        "early_words_mean": 0.543,
+        "avg_first_search_token": 10.17,
+        "avg_first_search_share": 0.7818,
+        "search_lead_time_words": 3.12,
+        "helped_early_rate": 0.34,
+        "caused_wasted_rate": 0.46
+      },
+      "efficiency": {
+        "searches_per_req": 1.487,
+        "wasted_per_req": 0.487,
+        "duplicate_search_calls": 0,
+        "latency_ms_mean": 0.9481,
+        "latency_ms_p50": 0.3459,
+        "latency_ms_p95": 5.9535,
+        "latency_ms_p99": 6.9024,
+        "peak_memory_kb": 2599.32
+      },
+      "score": 41.33,
+      "score_ci95": [
+        40.88,
+        41.77
+      ],
+      "baseline_agent": {
+        "accuracy": 0.5267,
+        "wrong_commits": 0,
+        "searches": 1.533,
+        "score": 20.0,
+        "latency_ms_mean": 0.0001
+      },
+      "by_tag": {
+        "code_mixed": {
+          "requests": 25,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.56,
+          "early_share": 0.043644744144744146,
+          "oracle_share": 0.1999807414807415,
+          "searches": 1.4,
+          "wasted": 0.4,
+          "score": 41.818684648684645,
+          "score_ci95": [
+            40.5,
+            43.29
+          ]
+        },
+        "correction": {
+          "requests": 55,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.6181818181818182,
+          "early_share": 0.03533492786292013,
+          "oracle_share": 0.12160209173168215,
+          "searches": 1.690909090909091,
+          "wasted": 0.6909090909090909,
+          "score": 40.738277489957035,
+          "score_ci95": [
+            39.97,
+            41.55
+          ]
+        },
+        "late_constraint": {
+          "requests": 50,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.36,
+          "early_share": 0.02267974414646241,
+          "oracle_share": 0.09287677882010902,
+          "searches": 1.62,
+          "wasted": 0.62,
+          "score": 40.12078464878775,
+          "score_ci95": [
+            39.35,
+            41.0
+          ]
+        },
+        "plain": {
+          "requests": 177,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.5875706214689266,
+          "early_share": 0.04444265531005311,
+          "oracle_share": 0.1897329134991149,
+          "searches": 1.3954802259887005,
+          "wasted": 0.3954802259887006,
+          "score": 41.875598866625786,
+          "score_ci95": [
+            41.24,
+            42.56
+          ]
+        }
+      },
+      "by_mut": {}
+    },
+    "heldout_synth": {
+      "dataset": "heldout_synth",
+      "path": "tests\\heldout_synth.jsonl",
+      "requests": 350,
+      "correctness": {
+        "accuracy": 1.0,
+        "exact_gold_filter_match_rate": 1.0,
+        "wrong_commits": 0,
+        "requests_with_wrong_commit": 0,
+        "missed_early_commit_rate": 0.7543,
+        "premature_search_request_rate": 0.6086,
+        "filter_accuracy": {
+          "category": 1.0,
+          "colour": 1.0,
+          "size": 1.0,
+          "brand": 1.0,
+          "max_price": 1.0
+        },
+        "slot_prf": {
+          "category": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 350,
+            "fp": 0,
+            "fn": 0
+          },
+          "colour": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 350,
+            "fp": 0,
+            "fn": 0
+          },
+          "size": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 321,
+            "fp": 0,
+            "fn": 0
+          },
+          "brand": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 338,
+            "fp": 0,
+            "fn": 0
+          },
+          "max_price": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 286,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "anticipation": {
+        "early_share": 0.0372,
+        "oracle_share": 0.1617,
+        "oracle_score": 49.7,
+        "early_words_mean": 0.534,
+        "avg_first_search_token": 9.77,
+        "avg_first_search_share": 0.7379,
+        "search_lead_time_words": 3.75,
+        "helped_early_rate": 0.4143,
+        "caused_wasted_rate": 0.6086
+      },
+      "efficiency": {
+        "searches_per_req": 1.703,
+        "wasted_per_req": 0.703,
+        "duplicate_search_calls": 0,
+        "latency_ms_mean": 1.4623,
+        "latency_ms_p50": 0.4144,
+        "latency_ms_p95": 7.9755,
+        "latency_ms_p99": 11.6054,
+        "peak_memory_kb": 483.34
+      },
+      "score": 40.82,
+      "score_ci95": [
+        40.46,
+        41.21
+      ],
+      "baseline_agent": {
+        "accuracy": 0.2857,
+        "wrong_commits": 0,
+        "searches": 1.303,
+        "score": 10.82,
+        "latency_ms_mean": 0.0002
+      },
+      "by_tag": {
+        "code_mixed": {
+          "requests": 55,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.9090909090909091,
+          "early_share": 0.06611445220507985,
+          "oracle_share": 0.15179553801422643,
+          "searches": 1.7818181818181817,
+          "wasted": 0.7818181818181819,
+          "score": 42.40323076866843,
+          "score_ci95": [
+            41.26,
+            43.7
+          ]
+        },
+        "correction": {
+          "requests": 70,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.42857142857142855,
+          "early_share": 0.02603173050596757,
+          "oracle_share": 0.15022581502236523,
+          "searches": 2.3142857142857145,
+          "wasted": 1.3142857142857143,
+          "score": 38.93333240178663,
+          "score_ci95": [
+            38.42,
+            39.45
+          ]
+        },
+        "late_constraint": {
+          "requests": 60,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 1.0666666666666667,
+          "early_share": 0.06717631497043261,
+          "oracle_share": 0.0,
+          "searches": 1.8166666666666667,
+          "wasted": 0.8166666666666667,
+          "score": 42.39724556489262,
+          "score_ci95": [
+            40.93,
+            43.99
+          ]
+        },
+        "plain": {
+          "requests": 185,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.372972972972973,
+          "early_share": 0.02830962051550287,
+          "oracle_share": 0.21472992517110165,
+          "searches": 1.4486486486486487,
+          "wasted": 0.4486486486486487,
+          "score": 40.80127993363288,
+          "score_ci95": [
+            40.45,
+            41.16
+          ]
+        }
+      },
+      "by_mut": {}
+    },
+    "heldout_llm_tune": {
+      "dataset": "heldout_llm_tune",
+      "path": "tests\\heldout_llm_tune.jsonl",
+      "requests": 200,
+      "correctness": {
+        "accuracy": 0.985,
+        "exact_gold_filter_match_rate": 0.915,
+        "wrong_commits": 0,
+        "requests_with_wrong_commit": 0,
+        "missed_early_commit_rate": 0.655,
+        "premature_search_request_rate": 0.225,
+        "filter_accuracy": {
+          "category": 0.96,
+          "colour": 0.985,
+          "size": 0.97,
+          "brand": 1.0,
+          "max_price": 1.0
+        },
+        "slot_prf": {
+          "category": {
+            "precision": 0.9846,
+            "recall": 0.96,
+            "f1": 0.9722,
+            "tp": 192,
+            "fp": 3,
+            "fn": 8
+          },
+          "colour": {
+            "precision": 1.0,
+            "recall": 0.9842,
+            "f1": 0.992,
+            "tp": 187,
+            "fp": 0,
+            "fn": 3
+          },
+          "size": {
+            "precision": 1.0,
+            "recall": 0.9643,
+            "f1": 0.9818,
+            "tp": 162,
+            "fp": 0,
+            "fn": 6
+          },
+          "brand": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 151,
+            "fp": 0,
+            "fn": 0
+          },
+          "max_price": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 143,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "anticipation": {
+        "early_share": 0.0285,
+        "oracle_share": 0.1478,
+        "oracle_score": 48.87,
+        "early_words_mean": 0.42,
+        "avg_first_search_token": 11.96,
+        "avg_first_search_share": 0.8816,
+        "search_lead_time_words": 1.87,
+        "helped_early_rate": 0.25,
+        "caused_wasted_rate": 0.24
+      },
+      "efficiency": {
+        "searches_per_req": 1.3,
+        "wasted_per_req": 0.3,
+        "duplicate_search_calls": 3,
+        "latency_ms_mean": 2.4823,
+        "latency_ms_p50": 0.8327,
+        "latency_ms_p95": 9.4183,
+        "latency_ms_p99": 14.231,
+        "peak_memory_kb": 283.62
+      },
+      "score": 40.51,
+      "score_ci95": [
+        39.48,
+        41.34
+      ],
+      "baseline_agent": {
+        "accuracy": 0.355,
+        "wrong_commits": 0,
+        "searches": 1.47,
+        "score": 13.26,
+        "latency_ms_mean": 0.0003
+      },
+      "by_tag": {
+        "code_mixed": {
+          "requests": 53,
+          "accuracy": 0.9811320754716981,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.8490566037735849,
+          "early_share": 0.06223961172629319,
+          "oracle_share": 0.20084255983257093,
+          "searches": 1.2264150943396226,
+          "wasted": 0.22641509433962265,
+          "score": 42.526829533766275,
+          "score_ci95": [
+            40.05,
+            44.36
+          ]
+        },
+        "correction": {
+          "requests": 35,
+          "accuracy": 0.9714285714285714,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.37142857142857144,
+          "early_share": 0.018149162334651633,
+          "oracle_share": 0.05463055718091966,
+          "searches": 1.6857142857142857,
+          "wasted": 0.6857142857142857,
+          "score": 38.57466402579338,
+          "score_ci95": [
+            35.11,
+            40.83
+          ]
+        },
+        "late_constraint": {
+          "requests": 34,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.23529411764705882,
+          "early_share": 0.01313639490884073,
+          "oracle_share": 0.0720459721484125,
+          "searches": 1.2941176470588236,
+          "wasted": 0.29411764705882354,
+          "score": 40.199948400412794,
+          "score_ci95": [
+            39.47,
+            41.06
+          ]
+        },
+        "plain": {
+          "requests": 78,
+          "accuracy": 0.9871794871794872,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.23076923076923078,
+          "early_share": 0.01697355351201505,
+          "oracle_share": 0.18661684594942513,
+          "searches": 1.1794871794871795,
+          "wasted": 0.1794871794871795,
+          "score": 40.14661833892603,
+          "score_ci95": [
+            38.86,
+            41.05
+          ]
+        }
+      },
+      "by_mut": {}
+    },
+    "heldout_llm_untouched": {
+      "dataset": "heldout_llm_untouched",
+      "path": "tests\\heldout_llm_untouched.jsonl",
+      "requests": 200,
+      "correctness": {
+        "accuracy": 0.945,
+        "exact_gold_filter_match_rate": 0.86,
+        "wrong_commits": 5,
+        "requests_with_wrong_commit": 5,
+        "missed_early_commit_rate": 0.585,
+        "premature_search_request_rate": 0.19,
+        "filter_accuracy": {
+          "category": 0.94,
+          "colour": 0.945,
+          "size": 0.955,
+          "brand": 1.0,
+          "max_price": 1.0
+        },
+        "slot_prf": {
+          "category": {
+            "precision": 0.9741,
+            "recall": 0.94,
+            "f1": 0.9567,
+            "tp": 188,
+            "fp": 5,
+            "fn": 12
+          },
+          "colour": {
+            "precision": 0.9946,
+            "recall": 0.9436,
+            "f1": 0.9684,
+            "tp": 184,
+            "fp": 1,
+            "fn": 11
+          },
+          "size": {
+            "precision": 1.0,
+            "recall": 0.9444,
+            "f1": 0.9714,
+            "tp": 153,
+            "fp": 0,
+            "fn": 9
+          },
+          "brand": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 154,
+            "fp": 0,
+            "fn": 0
+          },
+          "max_price": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 147,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "anticipation": {
+        "early_share": 0.0229,
+        "oracle_share": 0.1394,
+        "oracle_score": 48.37,
+        "early_words_mean": 0.32,
+        "avg_first_search_token": 11.96,
+        "avg_first_search_share": 0.9021,
+        "search_lead_time_words": 1.44,
+        "helped_early_rate": 0.205,
+        "caused_wasted_rate": 0.205
+      },
+      "efficiency": {
+        "searches_per_req": 1.245,
+        "wasted_per_req": 0.245,
+        "duplicate_search_calls": 1,
+        "latency_ms_mean": 2.7326,
+        "latency_ms_p50": 0.9432,
+        "latency_ms_p95": 9.7265,
+        "latency_ms_p99": 13.67,
+        "peak_memory_kb": 280.5
+      },
+      "score": 36.18,
+      "score_ci95": [
+        33.15,
+        38.75
+      ],
+      "baseline_agent": {
+        "accuracy": 0.415,
+        "wrong_commits": 0,
+        "searches": 1.45,
+        "score": 15.7,
+        "latency_ms_mean": 0.0003
+      },
+      "by_tag": {
+        "code_mixed": {
+          "requests": 47,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.7446808510638298,
+          "early_share": 0.0532339375268036,
+          "oracle_share": 0.23091086613581838,
+          "searches": 1.2553191489361701,
+          "wasted": 0.2553191489361702,
+          "score": 42.68339795373588,
+          "score_ci95": [
+            41.58,
+            43.8
+          ]
+        },
+        "correction": {
+          "requests": 37,
+          "accuracy": 0.918918918918919,
+          "wrong_commits": 4,
+          "requests_with_wrong_commit": 4,
+          "early_words": 0.35135135135135137,
+          "early_share": 0.020584169268379793,
+          "oracle_share": 0.0707615168141484,
+          "searches": 1.3783783783783783,
+          "wasted": 0.3783783783783784,
+          "score": 26.42423934529198,
+          "score_ci95": [
+            14.57,
+            37.02
+          ]
+        },
+        "late_constraint": {
+          "requests": 30,
+          "accuracy": 0.9333333333333333,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.0,
+          "early_share": 0.0,
+          "oracle_share": 0.03578214326666339,
+          "searches": 1.2,
+          "wasted": 0.2,
+          "score": 36.93333333333333,
+          "score_ci95": [
+            32.93,
+            39.73
+          ]
+        },
+        "plain": {
+          "requests": 86,
+          "accuracy": 0.9302325581395349,
+          "wrong_commits": 1,
+          "requests_with_wrong_commit": 1,
+          "early_words": 0.18604651162790697,
+          "early_share": 0.015246074984447078,
+          "oracle_share": 0.15516131914900724,
+          "searches": 1.197674418604651,
+          "wasted": 0.19767441860465115,
+          "score": 36.5659272897645,
+          "score_ci95": [
+            32.25,
+            39.64
+          ]
+        }
+      },
+      "by_mut": {}
+    },
+    "mutation": {
+      "dataset": "mutation",
+      "path": "tests\\mutation.jsonl",
+      "requests": 600,
+      "correctness": {
+        "accuracy": 0.9933,
+        "exact_gold_filter_match_rate": 0.9717,
+        "wrong_commits": 0,
+        "requests_with_wrong_commit": 0,
+        "missed_early_commit_rate": 0.0,
+        "premature_search_request_rate": 0.4617,
+        "filter_accuracy": {
+          "category": 0.9967,
+          "colour": 0.995,
+          "size": 0.99,
+          "brand": 1.0,
+          "max_price": 0.99
+        },
+        "slot_prf": {
+          "category": {
+            "precision": 1.0,
+            "recall": 0.9967,
+            "f1": 0.9983,
+            "tp": 598,
+            "fp": 0,
+            "fn": 2
+          },
+          "colour": {
+            "precision": 0.995,
+            "recall": 0.995,
+            "f1": 0.995,
+            "tp": 597,
+            "fp": 3,
+            "fn": 3
+          },
+          "size": {
+            "precision": 0.9981,
+            "recall": 0.9885,
+            "f1": 0.9933,
+            "tp": 518,
+            "fp": 1,
+            "fn": 6
+          },
+          "brand": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 532,
+            "fp": 0,
+            "fn": 0
+          },
+          "max_price": {
+            "precision": 0.9936,
+            "recall": 0.9873,
+            "f1": 0.9904,
+            "tp": 466,
+            "fp": 3,
+            "fn": 6
+          }
+        }
+      },
+      "anticipation": {
+        "early_share": 0.0461,
+        "oracle_share": null,
+        "oracle_score": 40.0,
+        "early_words_mean": 0.668,
+        "avg_first_search_token": 10.34,
+        "avg_first_search_share": 0.772,
+        "search_lead_time_words": 3.34,
+        "helped_early_rate": 0.38,
+        "caused_wasted_rate": 0.47
+      },
+      "efficiency": {
+        "searches_per_req": 1.518,
+        "wasted_per_req": 0.518,
+        "duplicate_search_calls": 6,
+        "latency_ms_mean": 2.1478,
+        "latency_ms_p50": 0.6802,
+        "latency_ms_p95": 10.6816,
+        "latency_ms_p99": 14.5354,
+        "peak_memory_kb": 791.37
+      },
+      "score": 41.46,
+      "score_ci95": [
+        40.98,
+        41.96
+      ],
+      "baseline_agent": {
+        "accuracy": 0.4317,
+        "wrong_commits": 0,
+        "searches": 1.555,
+        "score": 16.16,
+        "latency_ms_mean": 0.0001
+      },
+      "by_tag": {
+        "code_mixed": {
+          "requests": 50,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.86,
+          "early_share": 0.06570013809719692,
+          "oracle_share": null,
+          "searches": 1.42,
+          "wasted": 0.42,
+          "score": 43.102008285831815,
+          "score_ci95": [
+            41.85,
+            44.49
+          ]
+        },
+        "correction": {
+          "requests": 110,
+          "accuracy": 0.990909090909091,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.7363636363636363,
+          "early_share": 0.04062737593758531,
+          "oracle_share": null,
+          "searches": 1.7363636363636363,
+          "wasted": 0.7363636363636363,
+          "score": 40.601278919891485,
+          "score_ci95": [
+            39.6,
+            41.48
+          ]
+        },
+        "late_constraint": {
+          "requests": 100,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.45,
+          "early_share": 0.0279894357878104,
+          "oracle_share": null,
+          "searches": 1.63,
+          "wasted": 0.63,
+          "score": 40.419366147268626,
+          "score_ci95": [
+            39.76,
+            41.19
+          ]
+        },
+        "mut:case_punct": {
+          "requests": 100,
+          "accuracy": 0.99,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.53,
+          "early_share": 0.0394974837254249,
+          "oracle_share": null,
+          "searches": 1.51,
+          "wasted": 0.51,
+          "score": 40.949849023525495,
+          "score_ci95": [
+            39.69,
+            41.97
+          ]
+        },
+        "mut:filler_insert": {
+          "requests": 100,
+          "accuracy": 0.97,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.55,
+          "early_share": 0.03692540354382459,
+          "oracle_share": null,
+          "searches": 1.64,
+          "wasted": 0.64,
+          "score": 39.73552421262948,
+          "score_ci95": [
+            37.87,
+            41.6
+          ]
+        },
+        "mut:number_format": {
+          "requests": 100,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.92,
+          "early_share": 0.061152949701694485,
+          "oracle_share": null,
+          "searches": 1.54,
+          "wasted": 0.54,
+          "score": 42.58917698210167,
+          "score_ci95": [
+            41.61,
+            43.54
+          ]
+        },
+        "mut:single_typo": {
+          "requests": 100,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.6,
+          "early_share": 0.04261542208670019,
+          "oracle_share": null,
+          "searches": 1.42,
+          "wasted": 0.42,
+          "score": 41.71692532520201,
+          "score_ci95": [
+            40.89,
+            42.55
+          ]
+        },
+        "mut:slot_reorder": {
+          "requests": 100,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.81,
+          "early_share": 0.055027008036682964,
+          "oracle_share": null,
+          "searches": 1.54,
+          "wasted": 0.54,
+          "score": 42.221620482200976,
+          "score_ci95": [
+            41.25,
+            43.27
+          ]
+        },
+        "mut:synonym_swap": {
+          "requests": 100,
+          "accuracy": 1.0,
+          "wrong_commits": 0,
+          "requests_with_wrong_commit": 0,
+          "early_words": 0.6,
+          "early_share": 0.04136939531057178,
+          "oracle_share": null,
+          "searches": 1.46,
+          "wasted": 0.46,
+          "score": 41.56216371863431,
+          "score_ci95": [
+            40.74,
+            42.39
+          ]
+        }
+      },
+      "by_mut": {}
+    }
+  },
+  "abstention_probes": {
+    "passed": 8,
+    "total": 8,
+    "rate": 1.0,
+    "details": [
+      {
+        "probe": "ambiguous_colour_or",
+        "expect_commit": false,
+        "commits": [],
+        "passed": true
+      },
+      {
+        "probe": "ambiguous_size_or",
+        "expect_commit": false,
+        "commits": [],
+        "passed": true
+      },
+      {
+        "probe": "open_correction_tail",
+        "expect_commit": false,
+        "commits": [],
+        "passed": true
+      },
+      {
+        "probe": "unknown_token_hold",
+        "expect_commit": false,
+        "commits": [],
+        "passed": true
+      },
+      {
+        "probe": "incomplete_number",
+        "expect_commit": false,
+        "commits": [],
+        "passed": true
+      },
+      {
+        "probe": "negation_hold",
+        "expect_commit": false,
+        "commits": [],
+        "passed": true
+      },
+      {
+        "probe": "tail_hazard_word",
+        "expect_commit": false,
+        "commits": [],
+        "passed": true
+      },
+      {
+        "probe": "clean_commit_ok",
+        "expect_commit": true,
+        "commits": [
+          [
+            15,
+            "P0086"
+          ]
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "deliverables_health": {
+    "html_200": true,
+    "benchmark_200": true,
+    "dev_requests_200": true,
+    "catalogue_summary_200": true,
+    "simulate_200": true,
+    "trace_200": true,
+    "mutate_200": true
+  }
+}

@@ -1,0 +1,1339 @@
+{
+  "passed": 55,
+  "total": 55,
+  "cases": [
+    {
+      "id": "jury-01",
+      "type": "normal",
+      "text": "show me Loomsy navy casual sneakers size 7 under 4500",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-02",
+      "type": "normal",
+      "text": "black Pacevo running shoes UK 9 within 4000 please",
+      "final_slots": {
+        "colour": "black",
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "brand": "Pacevo",
+        "colour": "black",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "commits": [
+        [
+          9,
+          "P0063"
+        ]
+      ],
+      "final_pid": "P0063",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-03",
+      "type": "normal",
+      "text": "maroon Tanaro kurta XS max 1500 for wedding",
+      "final_slots": {
+        "colour": "maroon",
+        "brand": "Tanaro",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "expected_slots": {
+        "brand": "Tanaro",
+        "colour": "maroon",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "commits": [
+        [
+          8,
+          "P0553"
+        ]
+      ],
+      "final_pid": "P0553",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-04",
+      "type": "normal",
+      "text": "blue jeans 32 waist under 2500",
+      "final_slots": {
+        "colour": "blue",
+        "category": "jeans",
+        "size": "32",
+        "max_price": 2500
+      },
+      "expected_slots": {
+        "colour": "blue",
+        "category": "jeans",
+        "size": "32",
+        "max_price": 2500
+      },
+      "commits": [],
+      "final_pid": "P0402",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-05",
+      "type": "normal",
+      "text": "small black Carrafel backpack under 2000",
+      "final_slots": {
+        "colour": "black",
+        "brand": "Carrafel",
+        "category": "backpacks",
+        "max_price": 2000
+      },
+      "expected_slots": {
+        "colour": "black",
+        "brand": "Carrafel",
+        "category": "backpacks",
+        "max_price": 2000
+      },
+      "commits": [],
+      "final_pid": "P0892",
+      "searches": 2,
+      "belief_revisions": 1,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-06",
+      "type": "incomplete",
+      "text": "looking for black sneakers",
+      "final_slots": {
+        "colour": "black",
+        "category": "sneakers"
+      },
+      "expected_slots": {
+        "colour": "black",
+        "category": "sneakers"
+      },
+      "commits": [],
+      "final_pid": "P0111",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-07",
+      "type": "incomplete",
+      "text": "Loomsy navy sneakers under forty",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers"
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers"
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.439,
+      "passed": true
+    },
+    {
+      "id": "jury-08",
+      "type": "incomplete",
+      "text": "Pacevo running shoes size",
+      "final_slots": {
+        "brand": "Pacevo",
+        "category": "running shoes"
+      },
+      "expected_slots": {
+        "brand": "Pacevo",
+        "category": "running shoes"
+      },
+      "commits": [],
+      "final_pid": "P0053",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.325,
+      "passed": true
+    },
+    {
+      "id": "jury-09",
+      "type": "incomplete",
+      "text": "olive slides between 500 and",
+      "final_slots": {
+        "colour": "olive",
+        "category": "sandals",
+        "min_price": 500
+      },
+      "expected_slots": {
+        "colour": "olive",
+        "category": "sandals",
+        "min_price": 500
+      },
+      "commits": [],
+      "final_pid": "P0171",
+      "searches": 1,
+      "belief_revisions": 1,
+      "confidence": 0.439,
+      "passed": true
+    },
+    {
+      "id": "jury-10",
+      "type": "incomplete",
+      "text": "Kesar",
+      "final_slots": {},
+      "expected_slots": {},
+      "commits": [],
+      "final_pid": "P0564",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.0,
+      "passed": true
+    },
+    {
+      "id": "jury-11",
+      "type": "multi_correction",
+      "text": "Tanaro maroon kurta size S oops M wait L sorry XS max 1500 please",
+      "final_slots": {
+        "brand": "Tanaro",
+        "colour": "maroon",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "expected_slots": {
+        "brand": "Tanaro",
+        "colour": "maroon",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "commits": [],
+      "final_pid": "P0553",
+      "searches": 5,
+      "belief_revisions": 3,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-12",
+      "type": "multi_correction",
+      "text": "Zentrail black slides size 6 oops olive sorry Urbanyx under 1000 please",
+      "final_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive",
+        "category": "sandals",
+        "size": "6",
+        "max_price": 1000
+      },
+      "expected_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive",
+        "category": "sandals",
+        "size": "6",
+        "max_price": 1000
+      },
+      "commits": [
+        [
+          12,
+          "P0171"
+        ]
+      ],
+      "final_pid": "P0171",
+      "searches": 3,
+      "belief_revisions": 2,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-13",
+      "type": "multi_correction",
+      "text": "Pacevo grey runners size 9 under 2000 oops make budget 3500 wait actually 4000",
+      "final_slots": {
+        "brand": "Pacevo",
+        "colour": "grey",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "brand": "Pacevo",
+        "colour": "grey",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "commits": [],
+      "final_pid": "P0033",
+      "searches": 6,
+      "belief_revisions": 2,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-14",
+      "type": "multi_correction",
+      "text": "Loomsy white sneakers 7uk sorry navy-blue no wait beige make that size 8",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "beige",
+        "category": "sneakers",
+        "size": "8"
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "beige",
+        "category": "sneakers",
+        "size": "8"
+      },
+      "commits": [],
+      "final_pid": "P0115",
+      "searches": 3,
+      "belief_revisions": 3,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-15",
+      "type": "multi_correction",
+      "text": "show me red shirt M scratch that blue hoodie L sorry black XL under 2000",
+      "final_slots": {
+        "colour": "black",
+        "category": "hoodies",
+        "size": "XL",
+        "max_price": 2000
+      },
+      "expected_slots": {
+        "colour": "black",
+        "category": "hoodies",
+        "size": "XL",
+        "max_price": 2000
+      },
+      "commits": [],
+      "final_pid": "P0656",
+      "searches": 2,
+      "belief_revisions": 5,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-16",
+      "type": "multi_correction",
+      "text": "Kudova black floaters UK 8 no wait UK 9 actually 8 under 1500",
+      "final_slots": {
+        "brand": "Kudova",
+        "colour": "black",
+        "category": "sandals",
+        "size": "8",
+        "max_price": 1500
+      },
+      "expected_slots": {
+        "brand": "Kudova",
+        "colour": "black",
+        "category": "sandals",
+        "size": "8",
+        "max_price": 1500
+      },
+      "commits": [],
+      "final_pid": "P0208",
+      "searches": 3,
+      "belief_revisions": 2,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-17",
+      "type": "ambiguous",
+      "text": "Loomsy black or navy sneakers size 7 under 4500 please",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 1,
+      "belief_revisions": 1,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-18",
+      "type": "ambiguous",
+      "text": "Pacevo black runners size 8 or 9 under 4000",
+      "final_slots": {
+        "brand": "Pacevo",
+        "colour": "black",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "brand": "Pacevo",
+        "colour": "black",
+        "category": "running shoes",
+        "max_price": 4000
+      },
+      "commits": [],
+      "final_pid": "P0063",
+      "searches": 2,
+      "belief_revisions": 1,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-19",
+      "type": "ambiguous",
+      "text": "Tanaro maroon or red kurta size XS under 1500",
+      "final_slots": {
+        "brand": "Tanaro",
+        "colour": "red",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "expected_slots": {
+        "brand": "Tanaro",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "commits": [],
+      "final_pid": "P0553",
+      "searches": 5,
+      "belief_revisions": 1,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-20",
+      "type": "ambiguous",
+      "text": "Urbanyx olive slides or sandals? actually olive",
+      "final_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive",
+        "category": "sandals"
+      },
+      "expected_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive"
+      },
+      "commits": [],
+      "final_pid": "P0171",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.439,
+      "passed": true
+    },
+    {
+      "id": "jury-21",
+      "type": "ambiguous",
+      "text": "black Loomsy sneakers around 4500 size 7, maybe Loomsy or Pacevo",
+      "final_slots": {
+        "colour": "black",
+        "brand": "Pacevo",
+        "category": "sneakers",
+        "max_price": 4500,
+        "size": "7"
+      },
+      "expected_slots": {
+        "colour": "black",
+        "category": "sneakers",
+        "max_price": 4500,
+        "size": "7"
+      },
+      "commits": [],
+      "final_pid": "P0122",
+      "searches": 4,
+      "belief_revisions": 1,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-22",
+      "type": "ambiguous",
+      "text": "gold Tikkra watch under 4000 or maybe wallet",
+      "final_slots": {
+        "colour": "gold",
+        "brand": "Tikkra",
+        "category": "wallets",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "colour": "gold",
+        "brand": "Tikkra",
+        "max_price": 4000
+      },
+      "commits": [],
+      "final_pid": "P1064",
+      "searches": 5,
+      "belief_revisions": 1,
+      "confidence": 0.65,
+      "passed": true
+    },
+    {
+      "id": "jury-23",
+      "type": "late_constraint",
+      "text": "Loomsy navy sneakers within forty five hundred thanks oh size 7",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "max_price": 4500,
+        "size": "7"
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "max_price": 4500,
+        "size": "7"
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-24",
+      "type": "late_constraint",
+      "text": "Urbanyx olive slides under 1000 for beach oh right UK 6",
+      "final_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive",
+        "category": "sandals",
+        "max_price": 1000,
+        "size": "6"
+      },
+      "expected_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive",
+        "category": "sandals",
+        "max_price": 1000,
+        "size": "6"
+      },
+      "commits": [],
+      "final_pid": "P0171",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-25",
+      "type": "late_constraint",
+      "text": "Pacevo black running shoes UK 9 for morning marathon capped at 4000",
+      "final_slots": {
+        "brand": "Pacevo",
+        "colour": "black",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "brand": "Pacevo",
+        "colour": "black",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "commits": [
+        [
+          8,
+          "P0063"
+        ]
+      ],
+      "final_pid": "P0063",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-26",
+      "type": "late_constraint",
+      "text": "Kesar Loom kurta size M under 2000 btw colour maroon",
+      "final_slots": {
+        "brand": "Kesar Loom",
+        "category": "kurtas",
+        "size": "M",
+        "max_price": 2000,
+        "colour": "maroon"
+      },
+      "expected_slots": {
+        "brand": "Kesar Loom",
+        "category": "kurtas",
+        "size": "M",
+        "max_price": 2000,
+        "colour": "maroon"
+      },
+      "commits": [],
+      "final_pid": "P0597",
+      "searches": 3,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-27",
+      "type": "late_constraint",
+      "text": "Tanaro jeans 32-inch dark blue oh budget max 2200",
+      "final_slots": {
+        "brand": "Tanaro",
+        "category": "jeans",
+        "size": "32",
+        "colour": "navy",
+        "max_price": 2200
+      },
+      "expected_slots": {
+        "brand": "Tanaro",
+        "category": "jeans",
+        "size": "32",
+        "colour": "navy",
+        "max_price": 2200
+      },
+      "commits": [],
+      "final_pid": "P0417",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-28",
+      "type": "multilingual",
+      "text": "mujhe grey Zentrail joggers satrah sau ke andar size M chahiye please",
+      "final_slots": {
+        "colour": "grey",
+        "brand": "Zentrail",
+        "category": "track pants",
+        "max_price": 1700,
+        "size": "M"
+      },
+      "expected_slots": {
+        "colour": "grey",
+        "brand": "Zentrail",
+        "category": "track pants",
+        "max_price": 1700,
+        "size": "M"
+      },
+      "commits": [
+        [
+          11,
+          "P0847"
+        ]
+      ],
+      "final_pid": "P0847",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-29",
+      "type": "multilingual",
+      "text": "bhai kaala Pacevo runners aath number dhai hazaar tak dikhao",
+      "final_slots": {
+        "colour": "black",
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "8",
+        "max_price": 2500
+      },
+      "expected_slots": {
+        "colour": "black",
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "8",
+        "max_price": 2500
+      },
+      "commits": [],
+      "final_pid": "P0062",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-30",
+      "type": "multilingual",
+      "text": "मुझे नीला टी-शर्ट साइज M में ९०० के अंदर चाहिए",
+      "final_slots": {
+        "colour": "blue",
+        "size": "M",
+        "max_price": 900
+      },
+      "expected_slots": {
+        "colour": "blue",
+        "size": "M",
+        "max_price": 900
+      },
+      "commits": [],
+      "final_pid": "P0611",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.262,
+      "passed": true
+    },
+    {
+      "id": "jury-31",
+      "type": "multilingual",
+      "text": "Loomsy safed sneakers das number sawa hazaar se kam",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "white",
+        "category": "sneakers",
+        "size": "10",
+        "max_price": 1250
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "white",
+        "category": "sneakers",
+        "size": "10",
+        "max_price": 1250
+      },
+      "commits": [],
+      "final_pid": "P0084",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-32",
+      "type": "multilingual",
+      "text": "Urbanyx neela sweatshirt with hood paune do hazaar ke andar size L",
+      "final_slots": {
+        "brand": "Urbanyx",
+        "colour": "blue",
+        "category": "hoodies",
+        "max_price": 1750,
+        "size": "L"
+      },
+      "expected_slots": {
+        "brand": "Urbanyx",
+        "colour": "blue",
+        "category": "hoodies",
+        "max_price": 1750,
+        "size": "L"
+      },
+      "commits": [],
+      "final_pid": "P0630",
+      "searches": 6,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-33",
+      "type": "multilingual",
+      "text": "pandrah sau ke andar red kurti chahiye medium size",
+      "final_slots": {
+        "max_price": 1500,
+        "colour": "red",
+        "category": "kurtas",
+        "size": "M"
+      },
+      "expected_slots": {
+        "max_price": 1500,
+        "colour": "red",
+        "category": "kurtas",
+        "size": "M"
+      },
+      "commits": [],
+      "final_pid": "P0564",
+      "searches": 4,
+      "belief_revisions": 0,
+      "confidence": 0.65,
+      "passed": true
+    },
+    {
+      "id": "jury-34",
+      "type": "multilingual",
+      "text": "Strydo chappal kaala color size 9 nau sau tak",
+      "final_slots": {
+        "brand": "Strydo",
+        "category": "sandals",
+        "colour": "black",
+        "size": "9",
+        "max_price": 900
+      },
+      "expected_slots": {
+        "brand": "Strydo",
+        "category": "sandals",
+        "colour": "black",
+        "size": "9",
+        "max_price": 900
+      },
+      "commits": [],
+      "final_pid": "P0206",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-35",
+      "type": "multilingual",
+      "text": "Tanaro gulabi dress small size saadhe teen hazaar ke andar dikhao",
+      "final_slots": {
+        "brand": "Tanaro",
+        "colour": "pink",
+        "category": "dresses",
+        "size": "S",
+        "max_price": 3500
+      },
+      "expected_slots": {
+        "brand": "Tanaro",
+        "colour": "pink",
+        "category": "dresses",
+        "size": "S",
+        "max_price": 3500
+      },
+      "commits": [],
+      "final_pid": "P0483",
+      "searches": 4,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-36",
+      "type": "typo",
+      "text": "blak Pacevoo runing shoos size 9 under 4000",
+      "final_slots": {
+        "colour": "black",
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "commits": [],
+      "final_pid": "P0063",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 0.779,
+      "passed": true
+    },
+    {
+      "id": "jury-37",
+      "type": "typo",
+      "text": "Loomsy navvy sneekers 7uk under Rs. 4,500/-",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.846,
+      "passed": true
+    },
+    {
+      "id": "jury-38",
+      "type": "typo",
+      "text": "Urbanyx charcol hodie size:XL <=2500",
+      "final_slots": {
+        "brand": "Urbanyx",
+        "colour": "grey",
+        "category": "hoodies",
+        "size": "XL",
+        "max_price": 2500
+      },
+      "expected_slots": {
+        "brand": "Urbanyx",
+        "colour": "grey",
+        "category": "hoodies",
+        "size": "XL",
+        "max_price": 2500
+      },
+      "commits": [],
+      "final_pid": "P0652",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 0.846,
+      "passed": true
+    },
+    {
+      "id": "jury-39",
+      "type": "typo",
+      "text": "Kesar Lome black wrstwatch under 5000",
+      "final_slots": {
+        "brand": "Kesar Loom",
+        "colour": "black",
+        "category": "watches",
+        "max_price": 5000
+      },
+      "expected_slots": {
+        "brand": "Kesar Loom",
+        "colour": "black",
+        "category": "watches",
+        "max_price": 5000
+      },
+      "commits": [],
+      "final_pid": "P1025",
+      "searches": 3,
+      "belief_revisions": 0,
+      "confidence": 0.846,
+      "passed": true
+    },
+    {
+      "id": "jury-40",
+      "type": "typo",
+      "text": "Tanroo maron kurtha (xs) budget 1500",
+      "final_slots": {
+        "brand": "Tanaro",
+        "colour": "maroon",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "expected_slots": {
+        "brand": "Tanaro",
+        "colour": "maroon",
+        "category": "kurtas",
+        "size": "XS",
+        "max_price": 1500
+      },
+      "commits": [],
+      "final_pid": "P0553",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 0.779,
+      "passed": true
+    },
+    {
+      "id": "jury-41",
+      "type": "typo",
+      "text": "Strydo jeens W30 under 2500",
+      "final_slots": {
+        "brand": "Strydo",
+        "category": "jeans",
+        "size": "30",
+        "max_price": 2500
+      },
+      "expected_slots": {
+        "brand": "Strydo",
+        "category": "jeans",
+        "size": "30",
+        "max_price": 2500
+      },
+      "commits": [],
+      "final_pid": "P0463",
+      "searches": 4,
+      "belief_revisions": 0,
+      "confidence": 0.92,
+      "passed": true
+    },
+    {
+      "id": "jury-42",
+      "type": "contradiction",
+      "text": "Loomsy navy sneakers size 7 under 2000 above 3500",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 2000,
+        "min_price": 3500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 2000,
+        "min_price": 3500
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 4,
+      "belief_revisions": 0,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-43",
+      "type": "contradiction",
+      "text": "black Pacevo running shoes size 9 under 4000, not black",
+      "final_slots": {
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "commits": [],
+      "final_pid": "P0063",
+      "searches": 3,
+      "belief_revisions": 1,
+      "confidence": 0.3,
+      "passed": true
+    },
+    {
+      "id": "jury-44",
+      "type": "contradiction",
+      "text": "Loomsy navy sneakers size 7 under 4500 actually not that one",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 0.195,
+      "passed": true
+    },
+    {
+      "id": "jury-45",
+      "type": "contradiction",
+      "text": "Urbanyx olive slides size 6 under 1000 skip size",
+      "final_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive",
+        "category": "sandals",
+        "max_price": 1000
+      },
+      "expected_slots": {
+        "brand": "Urbanyx",
+        "colour": "olive",
+        "category": "sandals",
+        "max_price": 1000
+      },
+      "commits": [],
+      "final_pid": "P0171",
+      "searches": 3,
+      "belief_revisions": 1,
+      "confidence": 0.65,
+      "passed": true
+    },
+    {
+      "id": "jury-46",
+      "type": "contradiction",
+      "text": "Zentrail grey track pants medium under 1500, no brand preference",
+      "final_slots": {
+        "colour": "grey",
+        "category": "track pants",
+        "size": "M",
+        "max_price": 1500
+      },
+      "expected_slots": {
+        "colour": "grey",
+        "category": "track pants",
+        "size": "M",
+        "max_price": 1500
+      },
+      "commits": [],
+      "final_pid": "P0813",
+      "searches": 3,
+      "belief_revisions": 1,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-47",
+      "type": "contradiction",
+      "text": "Loomsy black sneakers size 8 between 2000 and 5000",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "black",
+        "category": "sneakers",
+        "size": "8",
+        "min_price": 2000,
+        "max_price": 5000
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "black",
+        "category": "sneakers",
+        "size": "8",
+        "min_price": 2000,
+        "max_price": 5000
+      },
+      "commits": [],
+      "final_pid": "P0112",
+      "searches": 4,
+      "belief_revisions": 1,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-48",
+      "type": "conversational",
+      "text": "hey sorry to bother you uh my friend suggested Loomsy so maybe navy pls blue sneakers size 7 within forty five hundred for college",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 0.5,
+      "passed": true
+    },
+    {
+      "id": "jury-49",
+      "type": "abandoned",
+      "text": "gold cap from Tikkra start over forget gold cap show me Loomsy navy sneakers size 7 under 4500",
+      "final_slots": {
+        "colour": "navy",
+        "category": "sneakers",
+        "brand": "Loomsy",
+        "size": "7",
+        "max_price": 4500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "navy",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "commits": [],
+      "final_pid": "P0086",
+      "searches": 2,
+      "belief_revisions": 3,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-50",
+      "type": "abandoned",
+      "text": "sneakers size 9 actually start over blue hoodie XL Pacevo under 2500",
+      "final_slots": {
+        "colour": "blue",
+        "category": "hoodies",
+        "size": "XL",
+        "brand": "Pacevo",
+        "max_price": 2500
+      },
+      "expected_slots": {
+        "colour": "blue",
+        "category": "hoodies",
+        "size": "XL",
+        "brand": "Pacevo",
+        "max_price": 2500
+      },
+      "commits": [],
+      "final_pid": "P0639",
+      "searches": 5,
+      "belief_revisions": 1,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-51",
+      "type": "adversarial",
+      "text": "Loomsy olive low-tops size: number 7 budget cap 4500",
+      "final_slots": {
+        "brand": "Loomsy",
+        "colour": "olive",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "expected_slots": {
+        "brand": "Loomsy",
+        "colour": "olive",
+        "category": "sneakers",
+        "size": "7",
+        "max_price": 4500
+      },
+      "commits": [],
+      "final_pid": "P0108",
+      "searches": 5,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-52",
+      "type": "adversarial",
+      "text": "white earbuds Carrafel under 2500",
+      "final_slots": {
+        "colour": "white",
+        "category": "headphones",
+        "brand": "Carrafel",
+        "max_price": 2500
+      },
+      "expected_slots": {
+        "colour": "white",
+        "category": "headphones",
+        "brand": "Carrafel",
+        "max_price": 2500
+      },
+      "commits": [],
+      "final_pid": "P1002",
+      "searches": 3,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-53",
+      "type": "adversarial",
+      "text": "large black backpack Strydo budget 2000",
+      "final_slots": {
+        "colour": "black",
+        "category": "backpacks",
+        "brand": "Strydo",
+        "max_price": 2000
+      },
+      "expected_slots": {
+        "colour": "black",
+        "category": "backpacks",
+        "brand": "Strydo",
+        "max_price": 2000
+      },
+      "commits": [],
+      "final_pid": "P0919",
+      "searches": 3,
+      "belief_revisions": 1,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-54",
+      "type": "adversarial",
+      "text": "can't wait to get black Pacevo running shoes size 9 under 4000 make sure",
+      "final_slots": {
+        "colour": "black",
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "expected_slots": {
+        "colour": "black",
+        "brand": "Pacevo",
+        "category": "running shoes",
+        "size": "9",
+        "max_price": 4000
+      },
+      "commits": [],
+      "final_pid": "P0063",
+      "searches": 2,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    },
+    {
+      "id": "jury-55",
+      "type": "adversarial",
+      "text": "olive pls green shirt m size below 1200 rupees",
+      "final_slots": {
+        "colour": "olive",
+        "category": "shirts",
+        "size": "M",
+        "max_price": 1200
+      },
+      "expected_slots": {
+        "colour": "olive",
+        "category": "shirts",
+        "size": "M",
+        "max_price": 1200
+      },
+      "commits": [
+        [
+          9,
+          "P0344"
+        ]
+      ],
+      "final_pid": "P0344",
+      "searches": 1,
+      "belief_revisions": 0,
+      "confidence": 1.0,
+      "passed": true
+    }
+  ]
+}
