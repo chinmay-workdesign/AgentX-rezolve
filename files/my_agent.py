@@ -37,6 +37,7 @@ class Agent:
         self.cache = {}
         self.searches_used = 0
         self.would_be_contradictions = 0
+        self.committed_contradicted = False
         self.last_trace = None
 
     def _lookup(self, slots):
@@ -76,6 +77,7 @@ class Agent:
                 c_hits, _ = self._lookup(slots)
                 if c_hits is not None and not any(h["product_id"] == self.committed for h in c_hits):
                     self.would_be_contradictions += 1
+                    self.committed_contradicted = True
             return out
 
         if len(slots) < self.min_slots:
@@ -116,9 +118,9 @@ class Agent:
                 continue
             f.pop(drop, None)
             key = tuple(sorted(f.items()))
-            if drop is None and key in self.cache:
+            if key in self.cache:
                 cached = self.cache[key]
-                if len(cached) == 1:
+                if len(cached) == 1 and (drop is None or not self.committed_contradicted):
                     return cached[0]["product_id"]
                 if len(cached) == 0:
                     continue

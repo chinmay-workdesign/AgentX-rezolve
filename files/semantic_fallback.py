@@ -14,6 +14,7 @@ import math
 import os
 from pathlib import Path
 from typing import Dict, Optional, Tuple
+import warnings
 
 from lex import CATEGORIES, CAT_SYN, COLOURS, COLOUR_SYN
 
@@ -63,7 +64,8 @@ class SemanticMapper:
                 raw = json.loads(cache_path.read_text(encoding="utf-8"))
                 for k, v in raw.items():
                     self._cache[k] = tuple(v) if v is not None else None
-            except Exception:
+            except Exception as exc:
+                warnings.warn(f"Failed to load semantic cache {cache_path}: {exc}", RuntimeWarning)
                 self._cache = {}
 
     @staticmethod
@@ -166,8 +168,8 @@ class SemanticMapper:
             try:
                 serial = {k: list(v) if v is not None else None for k, v in self._cache.items()}
                 self.cache_path.write_text(json.dumps(serial, ensure_ascii=False, indent=2), encoding="utf-8")
-            except Exception:
-                pass
+            except Exception as exc:
+                warnings.warn(f"Failed to persist semantic cache {self.cache_path}: {exc}", RuntimeWarning)
         return result
 
 
