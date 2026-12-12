@@ -300,8 +300,8 @@
         "max_price": 4000
       },
       "commits": [],
-      "final_pid": "P0033",
-      "searches": 6,
+      "final_pid": "P0055",
+      "searches": 5,
       "belief_revisions": 2,
       "confidence": 1.0,
       "passed": true
@@ -444,7 +444,7 @@
       },
       "commits": [],
       "final_pid": "P0553",
-      "searches": 5,
+      "searches": 3,
       "belief_revisions": 1,
       "confidence": 0.5,
       "passed": true
@@ -510,7 +510,7 @@
       },
       "commits": [],
       "final_pid": "P1064",
-      "searches": 5,
+      "searches": 7,
       "belief_revisions": 1,
       "confidence": 0.65,
       "passed": true
@@ -766,7 +766,7 @@
       },
       "commits": [],
       "final_pid": "P0630",
-      "searches": 6,
+      "searches": 4,
       "belief_revisions": 0,
       "confidence": 1.0,
       "passed": true
@@ -788,8 +788,8 @@
         "size": "M"
       },
       "commits": [],
-      "final_pid": "P0564",
-      "searches": 4,
+      "final_pid": "P0566",
+      "searches": 3,
       "belief_revisions": 0,
       "confidence": 0.65,
       "passed": true
@@ -838,8 +838,8 @@
         "max_price": 3500
       },
       "commits": [],
-      "final_pid": "P0483",
-      "searches": 4,
+      "final_pid": "P0472",
+      "searches": 3,
       "belief_revisions": 0,
       "confidence": 1.0,
       "passed": true
@@ -935,7 +935,7 @@
       },
       "commits": [],
       "final_pid": "P1025",
-      "searches": 3,
+      "searches": 4,
       "belief_revisions": 0,
       "confidence": 0.846,
       "passed": true
@@ -982,8 +982,8 @@
         "max_price": 2500
       },
       "commits": [],
-      "final_pid": "P0463",
-      "searches": 4,
+      "final_pid": "P0464",
+      "searches": 3,
       "belief_revisions": 0,
       "confidence": 0.92,
       "passed": true
@@ -1206,7 +1206,7 @@
       },
       "commits": [],
       "final_pid": "P0639",
-      "searches": 5,
+      "searches": 3,
       "belief_revisions": 1,
       "confidence": 1.0,
       "passed": true
@@ -1231,7 +1231,7 @@
       },
       "commits": [],
       "final_pid": "P0108",
-      "searches": 5,
+      "searches": 3,
       "belief_revisions": 0,
       "confidence": 1.0,
       "passed": true
@@ -1254,7 +1254,7 @@
       },
       "commits": [],
       "final_pid": "P1002",
-      "searches": 3,
+      "searches": 4,
       "belief_revisions": 0,
       "confidence": 1.0,
       "passed": true
@@ -1277,7 +1277,7 @@
       },
       "commits": [],
       "final_pid": "P0919",
-      "searches": 3,
+      "searches": 4,
       "belief_revisions": 1,
       "confidence": 1.0,
       "passed": true

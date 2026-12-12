@@ -20,13 +20,17 @@ FOOTWEAR_CATEGORIES = {cat for cat, szs in CATEGORY_VALID_SIZES.items() if szs a
 WAIST_CATEGORIES = {cat for cat, szs in CATEGORY_VALID_SIZES.items() if szs and all(s.isdigit() and int(s) >= 20 for s in szs)}
 del _CAT
 
-COLOUR_SYN = {}
-for _c in COLOURS:
-    COLOUR_SYN[_c] = _c
+_COLOURS_SET = set(COLOURS)
+_CATS_SET = set(CATEGORIES)
+
+COLOUR_SYN = {_c: _c for _c in COLOURS}
+
 
 def _add_col(target, *phrases):
+    if target not in _COLOURS_SET:
+        return
     for p in phrases:
-        COLOUR_SYN[p] = target
+        COLOUR_SYN.setdefault(p, target)
 
 _add_col("grey", "gray", "charcoal", "charcoal grey", "charcoal gray", "charcoal-grey", "charcoal-gray", "ash", "ash grey", "ash gray", "ash-grey", "slate", "slate grey", "slate gray", "slate-grey", "dark grey", "dark gray", "dark-grey", "light grey", "light gray", "light-grey", "smoke")
 _add_col("white", "off white", "off-white", "chalk white", "chalk-white", "snow white", "snow-white", "pure white", "pure-white", "crisp white", "crisp-white", "safed", "safaid")
@@ -48,8 +52,10 @@ _add_col("yellow", "mustard", "mustard yellow", "mustard-yellow", "lemon", "lemo
 CAT_SYN = {}
 
 def addc(cat, *ws):
+    if cat not in _CATS_SET:
+        return
     for w in ws:
-        CAT_SYN[w] = cat
+        CAT_SYN.setdefault(w, cat)
 
 addc("sneakers", "sneakers", "sneaker", "casual shoes", "casual shoe", "casual sneakers", "casual sneaker", "casual kicks", "street shoes", "street shoe", "street kicks", "everyday shoes", "everyday kicks", "low-tops", "low tops", "low-top", "low top", "trainers", "trainer", "kicks", "canvas shoes", "canvas kicks", "skate shoes", "tennis shoes", "court shoes", "plimsolls")
 addc("running shoes", "running shoes", "running shoe", "runners", "runner", "running sneakers", "running sneaker", "running kicks", "jogging shoes", "jogging shoe", "jogging kicks", "marathon shoes", "marathon shoe", "athletic shoes", "sports shoes", "sport shoes", "track shoes")

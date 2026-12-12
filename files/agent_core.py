@@ -144,6 +144,13 @@ for _k, _v in SIZE_PHRASES.items():
     if " " in _k:
         _MULTI_PHRASES.setdefault(_k, ("size", _v))
 
+_COMPOUND_COLOUR_PAIRS = {}
+for _ck, _cv in COLOUR_SYN.items():
+    if _ck.count(" ") == 1:
+        _cw1, _cw2 = _ck.split()
+        _COMPOUND_COLOUR_PAIRS[(_cw1, _cw2)] = _cv
+_COMPOUND_COL_HEADS = {w1 for w1, _ in _COMPOUND_COLOUR_PAIRS} | {"navy", "olive"}
+
 _MAX_PHRASE_LEN = max((len(k.split()) for k in _MULTI_PHRASES), default=1)
 
 PHRASE_STARTS = set()
@@ -386,7 +393,7 @@ def parse(words, use_semantic_fallback: bool = False):
     slots = {}
     events = []  # (index, slot, val)
     marker_idx = None
-    compound_col = None  # (index, "navy" | "olive") for filler-interrupted compound colours
+    compound_col = None  # (index, head_word, recorded_in_unknown) for filler-interrupted compound colours
     pending = False
     ambiguous = False
     fuzzy_hits = 0
@@ -495,13 +502,31 @@ def parse(words, use_semantic_fallback: bool = False):
                 i += 2
                 continue
 
-        # 2. Single-word category, brand, colour, size phrase
+        # 2. Compound colour closure + Single-word category, brand, colour, size phrase
+        if (
+            compound_col is not None
+            and (compound_col[1], l) in _COMPOUND_COLOUR_PAIRS
+            and i - compound_col[0] <= 4
+            and not (i > 0 and low[i - 1] == "not")
+            and (marker_idx is None or marker_idx < compound_col[0])
+            and not any(ended_sent[k] or ended_comma[k] for k in range(compound_col[0], i))
+        ):
+            resolved_c = _COMPOUND_COLOUR_PAIRS[(compound_col[1], l)]
+            if compound_col[2] and unknown_tokens and unknown_tokens[-1] == compound_col[1]:
+                unknown_tokens.pop()
+            if resolved_c != slots.get("colour"):
+                _record(compound_col[0], "colour", resolved_c)
+            compound_col = None
+            i += 1
+            continue
         if l in SIZE_PHRASES:
             _record(i, "size", SIZE_PHRASES[l])
+            compound_col = None
             i += 1
             continue
         if l in CAT_SYN:
             _record(i, "category", CAT_SYN[l])
+            compound_col = None
             i += 1
             continue
         if l == "kesar" or (
@@ -511,6 +536,7 @@ def parse(words, use_semantic_fallback: bool = False):
         ):
             if i + 1 < n and SequenceMatcher(None, low[i + 1], "loom").ratio() >= 0.75:
                 _record(i, "brand", "Kesar Loom")
+                compound_col = None
                 i += 2
                 continue
             if i + 1 >= n:
@@ -519,31 +545,20 @@ def parse(words, use_semantic_fallback: bool = False):
             continue
         if l in BRAND_SYN:
             _record(i, "brand", BRAND_SYN[l])
+            compound_col = None
             i += 1
             continue
         if l in COLOUR_SYN:
-            # Guard compound colours interrupted by fillers (e.g. 'navy maybe blue', 'olive pls green')
-            if (
-                compound_col is not None
-                and ((compound_col[1] == "navy" and l == "blue") or (compound_col[1] == "olive" and l == "green"))
-                and i - compound_col[0] <= 4
-                and not (i > 0 and low[i - 1] == "not")
-                and (marker_idx is None or marker_idx < compound_col[0])
-                and not any(ended_sent[k] or ended_comma[k] for k in range(compound_col[0], i))
-            ):
-                compound_col = None
-                i += 1
-                continue
             _record(i, "colour", COLOUR_SYN[l])
-            if l in ("navy", "olive"):
-                compound_col = (i, l)
+            if l in _COMPOUND_COL_HEADS:
+                compound_col = (i, l, False)
             else:
                 compound_col = None
             i += 1
             if l in ("navy", "olive") and i < n and low[i] in ("blue", "green"):
                 compound_col = None
                 i += 1
-            elif l in ("navy", "olive") and i >= n:
+            elif l in _COMPOUND_COL_HEADS and i >= n:
                 pending = True
             continue
 
@@ -859,6 +874,8 @@ def parse(words, use_semantic_fallback: bool = False):
                     semantic_hits += 1
                 else:
                     unknown_tokens.append(l)
+                    if l in _COMPOUND_COL_HEADS:
+                        compound_col = (i, l, True)
 
         i += 1
 

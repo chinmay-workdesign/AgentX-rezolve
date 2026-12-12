@@ -111,21 +111,44 @@ class Agent:
         f = dict(slots)
         query = " ".join(self.words)
 
-        # Confidence-aware backoff order: if low_confidence, drop noisier/narrower constraints safely
-        drop_order = (None, "min_price", "max_price", "size", "brand", "colour", "category")
-        for drop in drop_order:
-            if drop is not None and drop not in f:
-                continue
-            f.pop(drop, None)
-            key = tuple(sorted(f.items()))
+        # First try full filter match (with cache reuse)
+        tried_keys = set()
+
+        def _try_search(cand):
+            key = tuple(sorted(cand.items()))
+            if key in tried_keys:
+                return None
+            tried_keys.add(key)
             if key in self.cache:
                 cached = self.cache[key]
-                if len(cached) == 1 and (drop is None or not self.committed_contradicted):
+                if len(cached) == 1 and (len(cand) == len(slots) or not self.committed_contradicted):
                     return cached[0]["product_id"]
                 if len(cached) == 0:
-                    continue
+                    return None
             self.searches_used += 1
-            hits = self.tools.search(query, f, k=1)
-            if hits:
-                return hits[0]["product_id"]
+            hits = self.tools.search(query, cand, k=1)
+            return hits[0]["product_id"] if hits else None
+
+        hit = _try_search(f)
+        if hit:
+            return hit
+
+        # Single-slot drop-one relaxations preserve size/brand/category before cumulative backoff
+        for drop in ("min_price", "max_price", "colour", "brand", "size"):
+            if drop not in f:
+                continue
+            cand = dict(f)
+            cand.pop(drop, None)
+            hit = _try_search(cand)
+            if hit:
+                return hit
+
+        # Cumulative confidence-aware backoff when 2+ slots conflict
+        for drop in ("min_price", "max_price", "colour", "size", "brand", "category"):
+            if drop not in f:
+                continue
+            f.pop(drop, None)
+            hit = _try_search(f)
+            if hit:
+                return hit
         return self.committed

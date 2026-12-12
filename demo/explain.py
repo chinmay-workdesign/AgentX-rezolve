@@ -184,7 +184,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
 
     marker_idx: Optional[int] = None
     last_marker_raw_idx: Optional[int] = None
-    compound_col: Optional[Tuple[int, str]] = None
+    compound_col: Optional[Tuple[int, str, bool]] = None
     i = 0
 
     semantic_mapper = None
@@ -350,15 +350,33 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         if matched:
             continue
 
-        # 2. Single-word lookups
+        # 2. Compound colour closure + Single-word lookups
+        if (
+            compound_col is not None
+            and (compound_col[1], l) in AC._COMPOUND_COLOUR_PAIRS
+            and i - compound_col[0] <= 4
+            and not (i > 0 and low[i - 1] == "not")
+            and (marker_idx is None or marker_idx < compound_col[0])
+            and not any(ended_sent[k] or ended_comma[k] for k in range(compound_col[0], i))
+        ):
+            resolved_c = AC._COMPOUND_COLOUR_PAIRS[(compound_col[1], l)]
+            if resolved_c != slots.get("colour"):
+                _record(compound_col[0], "colour", resolved_c, "phrase", f"compound_colour:{compound_col[1]}+{l}", i + 1, 1.0)
+            else:
+                _mark_span(i, i + 1, "modifier", "colour", slots.get("colour"), "compound_colour_tail")
+            compound_col = None
+            i += 1
+            continue
         if l in L.SIZE_PHRASES:
             val = L.SIZE_PHRASES[l]
             _record(i, "size", val, _classify_single_hit("size", val, l), f"size_phrase:{l}", i + 1, 1.0)
+            compound_col = None
             i += 1
             continue
         if l in L.CAT_SYN:
             val = L.CAT_SYN[l]
             _record(i, "category", val, _classify_single_hit("category", val, l), f"category:{l}->{val}", i + 1, 1.0)
+            compound_col = None
             i += 1
             continue
         if l == "kesar" or (
@@ -368,6 +386,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         ):
             if i + 1 < n and SequenceMatcher(None, low[i + 1], "loom").ratio() >= 0.75:
                 _record(i, "brand", "Kesar Loom", "phrase", "brand_kesar_loom", i + 2, 1.0)
+                compound_col = None
                 i += 2
                 continue
             _mark_span(i, i + 1, "pending", "brand", None, "partial_kesar_loom")
@@ -376,24 +395,13 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         if l in L.BRAND_SYN:
             val = L.BRAND_SYN[l]
             _record(i, "brand", val, _classify_single_hit("brand", val, l), f"brand:{l}->{val}", i + 1, 1.0)
+            compound_col = None
             i += 1
             continue
         if l in L.COLOUR_SYN:
-            if (
-                compound_col is not None
-                and ((compound_col[1] == "navy" and l == "blue") or (compound_col[1] == "olive" and l == "green"))
-                and i - compound_col[0] <= 4
-                and not (i > 0 and low[i - 1] == "not")
-                and (marker_idx is None or marker_idx < compound_col[0])
-                and not any(ended_sent[k] or ended_comma[k] for k in range(compound_col[0], i))
-            ):
-                _mark_span(i, i + 1, "modifier", "colour", slots.get("colour"), "compound_colour_tail")
-                compound_col = None
-                i += 1
-                continue
             val = L.COLOUR_SYN[l]
-            if l in ("navy", "olive"):
-                compound_col = (i, l)
+            if l in AC._COMPOUND_COL_HEADS:
+                compound_col = (i, l, False)
             else:
                 compound_col = None
             end_i = i + 2 if (l in ("navy", "olive") and i + 1 < n and low[i + 1] in ("blue", "green")) else i + 1
@@ -777,6 +785,8 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                     _record(i, mslot, mval, "semantic", f"semantic:{l}->{mval}", i + 1, round(float(mscore), 3))
                 else:
                     _mark_span(i, i + 1, "unknown", None, None, "out_of_vocab")
+                    if l in AC._COMPOUND_COL_HEADS:
+                        compound_col = (i, l, True)
         elif l in AC.TAIL_HAZARD_WORDS or l in AC.KNOWN_FILLERS or l in ("<", "<=", "≤"):
             _mark_span(i, i + 1, "filler", None, None, "known_filler")
 

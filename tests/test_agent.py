@@ -200,6 +200,42 @@ def test_edge_state_machines():
     assert ag.finish() is None
 
 
+def test_lex_canonical_and_compound_colours_and_finish_drop_one():
+    import lex as L
+    from demo.explain import explain_prefix
+
+    # Every canonical catalogue colour/category must map strictly to itself
+    for c in L.COLOURS:
+        assert L.COLOUR_SYN.get(c) == c
+    for cat in L.CATEGORIES:
+        assert L.CAT_SYN.get(cat) == cat
+
+    # Filler-bridged 2-word colours resolve uniformly with explain parity
+    for text, expected_col in [
+        ("forest maybe green jacket", "green"),
+        ("charcoal uh grey joggers", "grey"),
+        ("sky pls blue kurta", "blue"),
+        ("navy maybe blue sneakers", "navy"),
+    ]:
+        words = text.split()
+        slots, meta = agent_core.parse(words)
+        assert slots.get("colour") == expected_col
+        assert meta["unknown_tokens"] == []
+        assert explain_prefix(words)["slots"] == slots
+
+    # finish() single-slot drop-one preserves size & brand when colour misses (e.g. tight wrong colour)
+    tools = E.Tools()
+    ag = MA.Agent(tools, delay=1, min_slots=4)
+    ag.start("drop-one-colour")
+    for w in "Loomsy gold sneakers size 7 under 4500".split():
+        ag.observe(w)
+    # P0086/P0108/P0115 etc: Loomsy sneakers size 7 under 4500 exist in black/navy/olive/white; none in gold.
+    # Dropping colour alone keeps size=7 & brand=Loomsy instead of destroying size first.
+    fin = ag.finish()
+    hits_gold_dropped = tools.search("", {"brand": "Loomsy", "category": "sneakers", "size": "7", "max_price": 4500}, k=10)
+    assert fin in {h["product_id"] for h in hits_gold_dropped}
+
+
 # ---------------------------------------------------------------------------
 # 4. Pending, open correction, tail hazard, and unknown-token abstention
 # ---------------------------------------------------------------------------
