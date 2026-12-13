@@ -1,0 +1,3281 @@
+[
+  {
+    "name": "01_colour_after_search",
+    "text": "Loomsy olive sneakers size 7 under 4500 actually navy",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "olive",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "olive"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "olive",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "olive",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "olive",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "olive",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "4500",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "olive",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "actually",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "olive",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "brand": "Loomsy",
+      "colour": "navy",
+      "category": "sneakers",
+      "size": "7",
+      "max_price": 4500
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "02_budget_after_search",
+    "text": "Loomsy navy sneakers size 7 under 1500 wait budget 4500",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "1500",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 1500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "wait",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 1500
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "budget",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 1500
+        },
+        "confidence": 0.195,
+        "hazards": {
+          "pending": true,
+          "open_corr": true,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "4500",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "brand": "Loomsy",
+      "colour": "navy",
+      "category": "sneakers",
+      "size": "7",
+      "max_price": 4500
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "03_brand_change",
+    "text": "Zentrail olive slides size 6 under 1000 sorry Urbanyx",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Zentrail",
+        "slots": {
+          "brand": "Zentrail"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "olive",
+        "slots": {
+          "brand": "Zentrail",
+          "colour": "olive"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "slides",
+        "slots": {
+          "brand": "Zentrail",
+          "colour": "olive",
+          "category": "sandals"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Zentrail",
+          "colour": "olive",
+          "category": "sandals"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "6",
+        "slots": {
+          "brand": "Zentrail",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Zentrail",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "1000",
+        "slots": {
+          "brand": "Zentrail",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6",
+          "max_price": 1000
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "sorry",
+        "slots": {
+          "brand": "Zentrail",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6",
+          "max_price": 1000
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "Urbanyx",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6",
+          "max_price": 1000
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0171",
+    "final_slots": {
+      "brand": "Urbanyx",
+      "colour": "olive",
+      "category": "sandals",
+      "size": "6",
+      "max_price": 1000
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "04_very_late_size",
+    "text": "Loomsy navy sneakers within forty five hundred thanks oh size 7",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "within",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "forty",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "five",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "hundred",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "max_price": 4500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "thanks",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "oh",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "max_price": 4500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "max_price": 4500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 11,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "max_price": 4500,
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "brand": "Loomsy",
+      "colour": "navy",
+      "category": "sneakers",
+      "max_price": 4500,
+      "size": "7"
+    },
+    "searches": 2,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "05_contradict_earlier",
+    "text": "Loomsy black sneakers size 7 under 4500 not black, navy",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "black",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black"
+        },
+        "confidence": 0.35,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "4500",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "not",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "black,",
+        "slots": {
+          "brand": "Loomsy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500,
+          "colour": "navy"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "brand": "Loomsy",
+      "category": "sneakers",
+      "size": "7",
+      "max_price": 4500,
+      "colour": "navy"
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "06_retract_constraint",
+    "text": "Urbanyx olive slides size 6 under 1000 skip brand",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Urbanyx",
+        "slots": {
+          "brand": "Urbanyx"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "olive",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "slides",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive",
+          "category": "sandals"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive",
+          "category": "sandals"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "6",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "1000",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6",
+          "max_price": 1000
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "skip",
+        "slots": {
+          "brand": "Urbanyx",
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6",
+          "max_price": 1000
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "brand",
+        "slots": {
+          "colour": "olive",
+          "category": "sandals",
+          "size": "6",
+          "max_price": 1000
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0171",
+    "final_slots": {
+      "colour": "olive",
+      "category": "sandals",
+      "size": "6",
+      "max_price": 1000
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "07_not_that_one",
+    "text": "Loomsy navy sneakers size 7 under 4500 actually, not that one",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "4500",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "actually,",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "not",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.195,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "that",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.195,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 11,
+        "word": "one",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.195,
+        "hazards": {
+          "pending": true,
+          "open_corr": true,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "brand": "Loomsy",
+      "colour": "navy",
+      "category": "sneakers",
+      "size": "7",
+      "max_price": 4500
+    },
+    "searches": 2,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "08_multi_revision",
+    "text": "Tanaro maroon kurta size S oops M wait L sorry XS max 1500",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Tanaro",
+        "slots": {
+          "brand": "Tanaro"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "maroon",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon"
+        },
+        "confidence": 0.35,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "kurta",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "S",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "S"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "oops",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "S"
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "M",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "M"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "wait",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "M"
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "L",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "L"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "sorry",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "L"
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 11,
+        "word": "XS",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "XS"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 12,
+        "word": "max",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "XS"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 13,
+        "word": "1500",
+        "slots": {
+          "brand": "Tanaro",
+          "colour": "maroon",
+          "category": "kurtas",
+          "size": "XS",
+          "max_price": 1500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0553",
+    "final_slots": {
+      "brand": "Tanaro",
+      "colour": "maroon",
+      "category": "kurtas",
+      "size": "XS",
+      "max_price": 1500
+    },
+    "searches": 5,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "09_ambiguous_correction",
+    "text": "Loomsy navy sneakers size 7 under 4500 actually navy or black",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "4500",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "actually",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "or",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 11,
+        "word": "black",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "black",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 0.5,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": true,
+          "ambiguous": true
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0111",
+    "final_slots": {
+      "brand": "Loomsy",
+      "colour": "black",
+      "category": "sneakers",
+      "size": "7",
+      "max_price": 4500
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "10_middle_interruption",
+    "text": "Loomsy navy sneakers btw hang on one sec, size 7 under 4500",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "btw",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "hang",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "on",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "one",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "sec,",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 11,
+        "word": "under",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 12,
+        "word": "4500",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "brand": "Loomsy",
+      "colour": "navy",
+      "category": "sneakers",
+      "size": "7",
+      "max_price": 4500
+    },
+    "searches": 2,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "11_contradictory_price_bounds",
+    "text": "Loomsy navy sneakers size 7 under 2000 above 3000",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Loomsy",
+        "slots": {
+          "brand": "Loomsy"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "navy",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "sneakers",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "size",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "7",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "under",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "2000",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 2000
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "above",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 2000
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "3000",
+        "slots": {
+          "brand": "Loomsy",
+          "colour": "navy",
+          "category": "sneakers",
+          "size": "7",
+          "max_price": 2000,
+          "min_price": 3000
+        },
+        "confidence": 0.5,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": true,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "brand": "Loomsy",
+      "colour": "navy",
+      "category": "sneakers",
+      "size": "7",
+      "max_price": 2000,
+      "min_price": 3000
+    },
+    "searches": 4,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "12_abandon_and_restart",
+    "text": "gold Tikkra watch start over forget gold watch show me Loomsy navy sneakers size 7 under 4500",
+    "steps": [
+      {
+        "t": 1,
+        "word": "gold",
+        "slots": {
+          "colour": "gold"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "Tikkra",
+        "slots": {
+          "colour": "gold",
+          "brand": "Tikkra"
+        },
+        "confidence": 0.35,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "watch",
+        "slots": {
+          "colour": "gold",
+          "brand": "Tikkra",
+          "category": "watches"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "start",
+        "slots": {
+          "colour": "gold",
+          "brand": "Tikkra",
+          "category": "watches"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "over",
+        "slots": {},
+        "confidence": 0.0,
+        "hazards": {
+          "pending": true,
+          "open_corr": true,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "forget",
+        "slots": {},
+        "confidence": 0.0,
+        "hazards": {
+          "pending": true,
+          "open_corr": true,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "gold",
+        "slots": {
+          "colour": "gold"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "watch",
+        "slots": {
+          "colour": "gold",
+          "category": "watches"
+        },
+        "confidence": 0.5,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "show",
+        "slots": {
+          "colour": "gold",
+          "category": "watches"
+        },
+        "confidence": 0.5,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "me",
+        "slots": {
+          "colour": "gold",
+          "category": "watches"
+        },
+        "confidence": 0.5,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 11,
+        "word": "Loomsy",
+        "slots": {
+          "colour": "gold",
+          "category": "watches",
+          "brand": "Loomsy"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 12,
+        "word": "navy",
+        "slots": {
+          "colour": "navy",
+          "category": "watches",
+          "brand": "Loomsy"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 13,
+        "word": "sneakers",
+        "slots": {
+          "colour": "navy",
+          "category": "sneakers",
+          "brand": "Loomsy"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 14,
+        "word": "size",
+        "slots": {
+          "colour": "navy",
+          "category": "sneakers",
+          "brand": "Loomsy"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 15,
+        "word": "7",
+        "slots": {
+          "colour": "navy",
+          "category": "sneakers",
+          "brand": "Loomsy",
+          "size": "7"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 16,
+        "word": "under",
+        "slots": {
+          "colour": "navy",
+          "category": "sneakers",
+          "brand": "Loomsy",
+          "size": "7"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 17,
+        "word": "4500",
+        "slots": {
+          "colour": "navy",
+          "category": "sneakers",
+          "brand": "Loomsy",
+          "size": "7",
+          "max_price": 4500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0086",
+    "final_slots": {
+      "colour": "navy",
+      "category": "sneakers",
+      "brand": "Loomsy",
+      "size": "7",
+      "max_price": 4500
+    },
+    "searches": 2,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "13_hinglish_multilingual",
+    "text": "mujhe Pacevo kaala runners 9 number nahi aath number chahiye saadhe teen hazaar ke andar",
+    "steps": [
+      {
+        "t": 1,
+        "word": "mujhe",
+        "slots": {},
+        "confidence": 0.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "Pacevo",
+        "slots": {
+          "brand": "Pacevo"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "kaala",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black"
+        },
+        "confidence": 0.35,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "runners",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "9",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "number",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "9"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "nahi",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "9"
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "aath",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "number",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "chahiye",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": "P0062"
+      },
+      {
+        "t": 11,
+        "word": "saadhe",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 12,
+        "word": "teen",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 13,
+        "word": "hazaar",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8",
+          "max_price": 3500
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 14,
+        "word": "ke",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8",
+          "max_price": 3500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 15,
+        "word": "andar",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "8",
+          "max_price": 3500
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [
+      [
+        10,
+        "P0062"
+      ]
+    ],
+    "final_pid": "P0062",
+    "final_slots": {
+      "brand": "Pacevo",
+      "colour": "black",
+      "category": "running shoes",
+      "size": "8",
+      "max_price": 3500
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  },
+  {
+    "name": "14_negation_without_replacement",
+    "text": "Pacevo black running shoes size 9 under 4000, not black",
+    "steps": [
+      {
+        "t": 1,
+        "word": "Pacevo",
+        "slots": {
+          "brand": "Pacevo"
+        },
+        "confidence": 0.175,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 2,
+        "word": "black",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black"
+        },
+        "confidence": 0.35,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 3,
+        "word": "running",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black"
+        },
+        "confidence": 0.227,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 4,
+        "word": "shoes",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes"
+        },
+        "confidence": 0.675,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 5,
+        "word": "size",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes"
+        },
+        "confidence": 0.439,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 6,
+        "word": "9",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "9"
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 7,
+        "word": "under",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "9"
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": true,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 8,
+        "word": "4000,",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "9",
+          "max_price": 4000
+        },
+        "confidence": 1.0,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 1,
+        "commit": null
+      },
+      {
+        "t": 9,
+        "word": "not",
+        "slots": {
+          "brand": "Pacevo",
+          "colour": "black",
+          "category": "running shoes",
+          "size": "9",
+          "max_price": 4000
+        },
+        "confidence": 0.65,
+        "hazards": {
+          "pending": false,
+          "open_corr": false,
+          "tail_hazard": true,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      },
+      {
+        "t": 10,
+        "word": "black",
+        "slots": {
+          "brand": "Pacevo",
+          "category": "running shoes",
+          "size": "9",
+          "max_price": 4000
+        },
+        "confidence": 0.3,
+        "hazards": {
+          "pending": false,
+          "open_corr": true,
+          "tail_hazard": false,
+          "low_confidence": false,
+          "ambiguous": false
+        },
+        "search_delta": 0,
+        "commit": null
+      }
+    ],
+    "commits": [],
+    "final_pid": "P0063",
+    "final_slots": {
+      "brand": "Pacevo",
+      "category": "running shoes",
+      "size": "9",
+      "max_price": 4000
+    },
+    "searches": 3,
+    "would_be_contradictions": 0,
+    "committed_contradicted": false
+  }
+]

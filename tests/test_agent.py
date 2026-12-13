@@ -77,11 +77,27 @@ def test_number_parsing(text, expected_price):
         ("2 XL", "XXL"),
         ("size medium", "M"),
         ("uk m hoodie", "M"),
+        ("my size is 9", "9"),
+        ("my size is around 9", "9"),
+        ("size would be XL", "XL"),
+        ("my size is m", "M"),
+        ("my waist is around 32", "32"),
+        ("shoe size is eight", "8"),
+        ("my uk size is 10", "10"),
+        ("size is extra large", "XL"),
+        ("size toh 9 hai", "9"),
+        ("I wear 9", "9"),
+        ("I usually wear m", "M"),
+        ("I usually wear double XL", "XXL"),
     ],
 )
 def test_size_parsing(text, expected_size):
-    slots, _ = agent_core.parse(text.split())
+    from demo.explain import explain_prefix
+
+    words = text.split()
+    slots, _ = agent_core.parse(words)
     assert slots.get("size") == expected_size
+    assert explain_prefix(words)["slots"] == slots
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +169,25 @@ def test_edge_state_machines():
     s_nb, m_nb = agent_core.parse("black sneakers size 9 under 3000 no brand preference".split())
     assert "brand" not in s_nb and m_nb["open_corr"] is False
 
+    # Statement-style size safety: pending mid-clause, negation, 'casual wear', and 'or' ambiguity
+    s_half, m_half = agent_core.parse("sneakers under 5000 my size is".split())
+    assert "size" not in s_half and m_half["pending"] is True
+
+    s_done, m_done = agent_core.parse("Loomsy black sneakers under 5000 my size is 9".split())
+    assert s_done["size"] == "9" and m_done["pending"] is False
+
+    s_not9, _ = agent_core.parse("black sneakers size 9, size is not 9".split())
+    assert "size" not in s_not9
+
+    s_cw_wear, _ = agent_core.parse("casual wear black sneakers for 7 days".split())
+    assert "size" not in s_cw_wear
+
+    s_sor1, m_sor1 = agent_core.parse("black sneakers my size is 8 or 9".split())
+    assert s_sor1["size"] == "9" and m_sor1["ambiguous"] is True and m_sor1["low_confidence"] is True
+
+    s_sor2, m_sor2 = agent_core.parse("blue kurta my size is m or l".split())
+    assert s_sor2["size"] == "L" and m_sor2["ambiguous"] is True and m_sor2["low_confidence"] is True
+
     # Ambiguous 'or' must block commits
     tools = E.Tools()
     ag = MA.Agent(tools, delay=1, min_slots=4)
@@ -163,6 +198,56 @@ def test_edge_state_machines():
     # State reset + empty request
     ag.start("empty-req")
     assert ag.finish() is None
+
+
+def test_lex_canonical_and_compound_colours_and_finish_drop_one():
+    import lex as L
+    from demo.explain import explain_prefix
+
+    # Every canonical catalogue colour/category must map strictly to itself
+    for c in L.COLOURS:
+        assert L.COLOUR_SYN.get(c) == c
+    for cat in L.CATEGORIES:
+        assert L.CAT_SYN.get(cat) == cat
+
+    # Filler-bridged 2-word colours resolve uniformly with explain parity
+    for text, expected_col in [
+        ("forest maybe green jacket", "green"),
+        ("charcoal uh grey joggers", "grey"),
+        ("sky pls blue kurta", "blue"),
+        ("navy maybe blue sneakers", "navy"),
+    ]:
+        words = text.split()
+        slots, meta = agent_core.parse(words)
+        assert slots.get("colour") == expected_col
+        assert meta["unknown_tokens"] == []
+        assert explain_prefix(words)["slots"] == slots
+
+    # finish() single-slot drop-one preserves size & brand when colour misses (e.g. tight wrong colour)
+    tools = E.Tools()
+    ag = MA.Agent(tools, delay=1, min_slots=4)
+    ag.start("drop-one-colour")
+    for w in "Loomsy gold sneakers size 7 under 4500".split():
+        ag.observe(w)
+    # P0086/P0108/P0115 etc: Loomsy sneakers size 7 under 4500 exist in black/navy/olive/white; none in gold.
+    # Dropping colour alone keeps size=7 & brand=Loomsy instead of destroying size first.
+    fin = ag.finish()
+    hits_gold_dropped = tools.search("", {"brand": "Loomsy", "category": "sneakers", "size": "7", "max_price": 4500}, k=10)
+    assert fin in {h["product_id"] for h in hits_gold_dropped}
+
+    # Hindi/Hinglish oblique colour inflections & everyday nouns
+    for htxt, hwant in [
+        ("Mujhe hare rang mein joote chahiye mera size 10 hai do hazaar ke andar", {"colour": "green", "category": "sneakers", "size": "10", "max_price": 2000}),
+        ("मुझे हरे रंग में जूते चाहिए मेरा साइज 10 है दो हजार के अंदर", {"colour": "green", "category": "sneakers", "size": "10", "max_price": 2000}),
+        ("neele rang ki ghadi chahiye", {"colour": "blue", "category": "watches"}),
+        ("peele kurte size M", {"colour": "yellow", "category": "kurtas", "size": "M"}),
+        ("bhoore batua do hazaar tak", {"colour": "brown", "category": "wallets", "max_price": 2000}),
+    ]:
+        hw = htxt.split()
+        hsl, hmeta = agent_core.parse(hw)
+        assert hsl == hwant
+        assert hmeta["unknown_tokens"] == []
+        assert explain_prefix(hw)["slots"] == hsl
 
 
 # ---------------------------------------------------------------------------
@@ -339,3 +424,80 @@ def test_demo_fastapi_endpoints():
 
     r_bench = client.get("/api/benchmark")
     assert r_bench.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Security & state-machine audit regressions (AUDIT/SECURITY_AND_STATE_AUDIT.md)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "text",
+    [
+        "black Strydo sneakers under " + "9" * 400,
+        "I wear " + "9" * 400,
+        "sneakers " + "9" * 400 + "-" + "9" * 400,
+        "sneakers under " + "9" * 306 + "k",
+    ],
+)
+def test_audit_b1_non_finite_numbers_do_not_crash(text):
+    slots, _ = agent_core.parse(text.split())
+    assert "max_price" not in slots and "min_price" not in slots and "size" not in slots
+    tools = E.Tools()
+    agent = MA.Agent(tools)
+    agent.start("overflow")
+    for w in text.split():
+        agent.observe(w)
+    agent.finish()
+
+
+@pytest.mark.parametrize(
+    "text, slot, expected",
+    [
+        ("black Strydo sandals size 9 made of jute under 3000 thanks", "category", "sandals"),
+        ("Northweft backpack in jute grey under 3000 thanks", "category", "backpacks"),
+        ("white hoodie with soft pile lining Urbanyx size M under 2500 thanks", "colour", "white"),
+        ("black Urbanyx hoodie size M price lower than 2500", "category", "hoodies"),
+        ("black Urbanyx hoodie size M, watch the budget, under 2500", "category", "hoodies"),
+        ("I want a watch for my dad under 3000", "category", "watches"),
+        ("black lower 1500 size M", "category", "track pants"),
+    ],
+)
+def test_audit_b2_b3_homographs_do_not_overwrite_slots(text, slot, expected):
+    slots, _ = agent_core.parse(text.split())
+    assert slots.get(slot) == expected
+
+
+def test_audit_b2_jute_does_not_flip_correct_final_answer():
+    text = "black Strydo sandals size 9 made of jute under 3000 thanks"
+    tools = E.Tools()
+    agent = MA.Agent(tools)
+    agent.start("jute")
+    commits = [o["commit"] for o in (agent.observe(w) for w in text.split()) if o.get("commit")]
+    final = agent.finish()
+    assert all(c == final for c in commits)
+
+
+def test_audit_b4_clearing_price_clears_min_and_max():
+    slots, _ = agent_core.parse("Strydo sneakers 1000-3000 forget the price".split())
+    assert "min_price" not in slots and "max_price" not in slots
+
+
+def test_audit_b5_devanagari_danda_is_punctuation():
+    slots, meta = agent_core.parse("मुझे काले जूते चाहिए साइज 9 है।".split())
+    assert meta["unknown_tokens"] == []
+    assert slots == {"colour": "black", "category": "sneakers", "size": "9"}
+
+
+def test_audit_s5_generic_env_names_do_not_change_policy(monkeypatch):
+    import importlib
+
+    monkeypatch.setenv("DELAY", "0")
+    monkeypatch.setenv("MIN_SLOTS", "1")
+    monkeypatch.setenv("SHELFWARD_MAX_WASTED_SEARCHES", "not-a-number")
+    mod = importlib.reload(MA)
+    try:
+        assert (mod.DELAY, mod.MIN_SLOTS, mod.MAX_WASTED_SEARCHES) == (1, 4, 4)
+    finally:
+        monkeypatch.delenv("DELAY")
+        monkeypatch.delenv("MIN_SLOTS")
+        monkeypatch.delenv("SHELFWARD_MAX_WASTED_SEARCHES")
+        importlib.reload(MA)

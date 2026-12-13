@@ -6,6 +6,7 @@ or:
     python -m uvicorn demo.app:app --host 127.0.0.1 --port 8000
 """
 import json
+import os
 from pathlib import Path
 import random
 import re
@@ -17,7 +18,8 @@ import uuid
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES_DIR = ROOT / "files"
@@ -33,15 +35,53 @@ from demo.traced_agent import get_catalogue, run_baseline, run_traced_request  #
 
 STATIC_HTML = Path(__file__).with_name("static") / "index.html"
 
+# --- Abuse limits: parse() re-reads every prefix (O(n^2)), so request size must be bounded ---
+MAX_TEXT_CHARS = 2000
+MAX_WORDS = 200
+MAX_FUNNEL_STEPS = 500
+MAX_EVAL_JOBS_KEPT = 20
+
+
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "0").lower() in ("1", "true", "yes")
+
+
 app = FastAPI(title="AgentX Anticipatory Commerce Demo")
+
+# DNS-rebinding guard: only answer to local Host headers unless extra hosts are opted in
+# (e.g. SHELFWARD_ALLOWED_HOSTS="192.168.1.20,demo.local" for a LAN demo).
+_ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver"] + [
+    h.strip() for h in os.environ.get("SHELFWARD_ALLOWED_HOSTS", "").split(",") if h.strip()
+]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=_ALLOWED_HOSTS)
+
+
+def _check_word_cap(text: str) -> str:
+    if len(text.split()) > MAX_WORDS:
+        raise ValueError(f"request too long: at most {MAX_WORDS} words")
+    return text
+
+
+def _require_semantic_allowed(flag: bool) -> None:
+    """The semantic fallback writes a disk cache (and may call remote APIs); never let clients toggle it freely."""
+    if flag and not _env_flag("SHELFWARD_DEMO_ALLOW_SEMANTIC"):
+        raise HTTPException(
+            status_code=403,
+            detail="use_semantic_fallback is disabled on this server (set SHELFWARD_DEMO_ALLOW_SEMANTIC=1 to enable).",
+        )
 
 
 class StreamRequest(BaseModel):
-    text: str
+    text: str = Field(..., max_length=MAX_TEXT_CHARS)
     delay: int = 1
     min_slots: int = 4
     max_wasted_searches: int = 4
     use_semantic_fallback: bool = False
+
+    @field_validator("text")
+    @classmethod
+    def check_word_cap(cls, v: str) -> str:
+        return _check_word_cap(v)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -52,6 +92,7 @@ def index():
 @app.post("/api/simulate")
 def simulate(req: StreamRequest):
     """Run the real Agent word-by-word over `req.text` and return full step trace."""
+    _require_semantic_allowed(req.use_semantic_fallback)
     words: List[str] = [w for w in req.text.strip().split() if w]
     if not words:
         return {
@@ -110,11 +151,7 @@ def simulate(req: StreamRequest):
     final_product = None
     if final_pid:
         # Look up product metadata for display card only (after agent decision is complete)
-        hits = S.search("", {}, k=2000)
-        for p in hits:
-            if p["product_id"] == final_pid:
-                final_product = p
-                break
+        final_product = next((dict(p) for p in _get_catalogue_rows() if p["product_id"] == final_pid), None)
 
     early_words = (len(words) - committed_idx) if (committed_idx and final_pid == committed_pid) else 0
     return {
@@ -142,7 +179,17 @@ def _get_catalogue_rows():
 
 
 class FunnelRequest(BaseModel):
-    filter_steps: List[Dict[str, Any]]
+    filter_steps: List[Dict[str, Any]] = Field(..., max_length=MAX_FUNNEL_STEPS)
+
+
+def _price_bound(filters: Dict[str, Any], key: str) -> Optional[float]:
+    v = filters.get(key)
+    if v is None:
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422, detail=f"{key} must be numeric")
 
 
 @app.post("/api/funnel")
@@ -156,12 +203,15 @@ def candidate_funnel(req: FunnelRequest):
             for k in S.FILTER_FIELDS
             if filters.get(k) is not None
         }
-        max_price = filters.get("max_price")
+        max_price = _price_bound(filters, "max_price")
+        min_price = _price_bound(filters, "min_price")
         cnt = 0
         for p in rows:
             if any(p[k].lower() != v for k, v in want.items()):
                 continue
             if max_price is not None and p["price"] > max_price:
+                continue
+            if min_price is not None and p["price"] < min_price:
                 continue
             cnt += 1
         counts.append(cnt)
@@ -209,12 +259,18 @@ class TraceRequest(StreamRequest):
 
 
 class BaselineRequest(BaseModel):
-    text: str
+    text: str = Field(..., max_length=MAX_TEXT_CHARS)
+
+    @field_validator("text")
+    @classmethod
+    def check_word_cap(cls, v: str) -> str:
+        return _check_word_cap(v)
 
 
 @app.post("/api/trace")
 def trace_stream(req: TraceRequest):
     """Run the real Agent + read-only tracer word-by-word and return rich inspection frames."""
+    _require_semantic_allowed(req.use_semantic_fallback)
     return run_traced_request(
         text=req.text,
         delay=req.delay,
@@ -292,8 +348,8 @@ def catalogue_summary():
 
 
 class MutateRequest(BaseModel):
-    text: str
-    mutation: str = "typo"
+    text: str = Field(..., max_length=MAX_TEXT_CHARS)
+    mutation: str = Field("typo", max_length=40)
 
 
 _MUTATE_SYNONYMS = {
@@ -481,6 +537,11 @@ def start_eval_run(req: EvalRunRequest):
     path, label = _resolve_dataset_path(req.dataset)
     job_id = uuid.uuid4().hex[:10]
     with _EVAL_LOCK:
+        if any(j.get("status") == "running" for j in _EVAL_JOBS.values()):
+            raise HTTPException(status_code=409, detail="An evaluation run is already in progress.")
+        # Bounded job history: evict the oldest finished jobs
+        while len(_EVAL_JOBS) >= MAX_EVAL_JOBS_KEPT:
+            _EVAL_JOBS.pop(next(iter(_EVAL_JOBS)))
         _EVAL_JOBS[job_id] = {
             "job_id": job_id,
             "status": "running",

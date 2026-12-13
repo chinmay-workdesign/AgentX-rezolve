@@ -151,3 +151,51 @@ def test_mutate_and_live_eval_endpoints():
     assert final_job["summary"]["requests"] > 0
     assert final_job["baseline_summary"]["requests"] == final_job["summary"]["requests"]
     assert len(final_job["by_tag"]) >= 1
+
+
+# ---------------------------------------------------------------------------
+# Security audit regressions (AUDIT/SECURITY_AND_STATE_AUDIT.md S1-S6)
+# ---------------------------------------------------------------------------
+def test_audit_s1_oversized_requests_rejected():
+    too_many_words = " ".join(["black"] * 201)
+    for path in ("/api/simulate", "/api/trace", "/api/baseline"):
+        assert client.post(path, json={"text": too_many_words}).status_code == 422
+        assert client.post(path, json={"text": "x" * 2001}).status_code == 422
+    assert client.post("/api/funnel", json={"filter_steps": [{}] * 501}).status_code == 422
+
+
+def test_audit_s3_semantic_fallback_not_client_toggleable(monkeypatch):
+    monkeypatch.delenv("SHELFWARD_DEMO_ALLOW_SEMANTIC", raising=False)
+    body = {"text": "black sneakers", "use_semantic_fallback": True}
+    assert client.post("/api/simulate", json=body).status_code == 403
+    assert client.post("/api/trace", json=body).status_code == 403
+
+
+def test_audit_s4_untrusted_host_rejected():
+    assert client.get("/api/benchmark", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_audit_s6_funnel_honours_min_price():
+    res = client.post(
+        "/api/funnel",
+        json={"filter_steps": [{"category": "sneakers"}, {"category": "sneakers", "min_price": 3000}]},
+    )
+    assert res.status_code == 200
+    all_cnt, min_cnt = res.json()["counts"]
+    from demo.traced_agent import matching_catalogue_indices
+
+    assert min_cnt == len(matching_catalogue_indices({"category": "sneakers", "min_price": 3000}))
+    assert min_cnt < all_cnt
+    assert client.post("/api/funnel", json={"filter_steps": [{"max_price": "abc"}]}).status_code == 422
+
+
+def test_audit_s1_single_concurrent_eval_run(monkeypatch):
+    import demo.app as A
+
+    with A._EVAL_LOCK:
+        A._EVAL_JOBS["busy"] = {"job_id": "busy", "status": "running"}
+    try:
+        assert client.post("/api/eval_run", json={"dataset": "dev"}).status_code == 409
+    finally:
+        with A._EVAL_LOCK:
+            A._EVAL_JOBS.pop("busy", None)

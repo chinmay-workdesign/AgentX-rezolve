@@ -1,0 +1,292 @@
+{
+  "component_latency_dev": {
+    "preprocess_ms": {
+      "n": 3987,
+      "mean": 0.1126,
+      "p50": 0.1015,
+      "p95": 0.227,
+      "p99": 0.2978
+    },
+    "parse_ms": {
+      "n": 3987,
+      "mean": 0.4798,
+      "p50": 0.4387,
+      "p95": 0.9474,
+      "p99": 1.2739
+    },
+    "observe_no_search_ms": {
+      "n": 3563,
+      "mean": 0.4596,
+      "p50": 0.4064,
+      "p95": 0.9375,
+      "p99": 1.2806
+    },
+    "observe_with_search_ms": {
+      "n": 424,
+      "mean": 3.717,
+      "p50": 3.6029,
+      "p95": 4.2056,
+      "p99": 5.0841
+    },
+    "catalogue_search_ms": {
+      "n": 464,
+      "mean": 3.0638,
+      "p50": 2.9314,
+      "p95": 3.4592,
+      "p99": 4.3926
+    },
+    "finish_ms": {
+      "n": 300,
+      "mean": 1.1922,
+      "p50": 0.8313,
+      "p95": 3.6774,
+      "p99": 3.9889
+    },
+    "e2e_request_ms": {
+      "n": 300,
+      "mean": 19.857,
+      "p50": 18.7776,
+      "p95": 34.0135,
+      "p99": 44.6251
+    },
+    "memory_kb": {
+      "current": 2600.97,
+      "peak": 2605.0
+    }
+  },
+  "component_latency_round2_val": {
+    "preprocess_ms": {
+      "n": 3347,
+      "mean": 0.1125,
+      "p50": 0.106,
+      "p95": 0.226,
+      "p99": 0.2924
+    },
+    "parse_ms": {
+      "n": 3347,
+      "mean": 0.5296,
+      "p50": 0.4363,
+      "p95": 1.3385,
+      "p99": 1.9239
+    },
+    "observe_no_search_ms": {
+      "n": 2891,
+      "mean": 0.5028,
+      "p50": 0.3854,
+      "p95": 1.3061,
+      "p99": 1.924
+    },
+    "observe_with_search_ms": {
+      "n": 456,
+      "mean": 3.7128,
+      "p50": 3.5208,
+      "p95": 5.005,
+      "p99": 5.844
+    },
+    "catalogue_search_ms": {
+      "n": 490,
+      "mean": 3.0479,
+      "p50": 2.8824,
+      "p95": 4.1477,
+      "p99": 5.0075
+    },
+    "finish_ms": {
+      "n": 240,
+      "mean": 1.4071,
+      "p50": 0.8359,
+      "p95": 4.6688,
+      "p99": 5.3468
+    },
+    "e2e_request_ms": {
+      "n": 240,
+      "mean": 23.5647,
+      "p50": 21.8865,
+      "p95": 41.3687,
+      "p99": 50.289
+    },
+    "memory_kb": {
+      "current": 355.25,
+      "peak": 359.91
+    }
+  },
+  "extreme_workloads": {
+    "long_100w": {
+      "total_ms": 36.662,
+      "per_token_ms": {
+        "n": 101,
+        "mean": 0.3561,
+        "p50": 0.3105,
+        "p95": 0.7191,
+        "p99": 1.5203
+      },
+      "final_pid": "P0086"
+    },
+    "adversarial_correction_burst": {
+      "total_ms": 3.777,
+      "per_token_ms": {
+        "n": 21,
+        "mean": 0.1729,
+        "p50": 0.0676,
+        "p95": 0.7356,
+        "p99": 0.7356
+      }
+    }
+  },
+  "concurrency_dev": {
+    "workers_1": {
+      "requests": 200,
+      "wall_sec": 0.323,
+      "req_per_sec": 619.5,
+      "tokens_per_sec": 8354.0,
+      "e2e_ms": {
+        "n": 200,
+        "mean": 1.6123,
+        "p50": 1.482,
+        "p95": 2.8316,
+        "p99": 3.5025
+      }
+    },
+    "workers_8": {
+      "requests": 200,
+      "wall_sec": 0.341,
+      "req_per_sec": 585.7,
+      "tokens_per_sec": 7897.9,
+      "e2e_ms": {
+        "n": 200,
+        "mean": 6.6085,
+        "p50": 1.5967,
+        "p95": 33.3269,
+        "p99": 125.0554
+      }
+    },
+    "workers_16": {
+      "requests": 200,
+      "wall_sec": 0.439,
+      "req_per_sec": 456.0,
+      "tokens_per_sec": 6149.4,
+      "e2e_ms": {
+        "n": 200,
+        "mean": 3.3679,
+        "p50": 1.9729,
+        "p95": 3.8992,
+        "p99": 51.4517
+      }
+    }
+  },
+  "anticipation_vs_baseline": {
+    "dev": {
+      "dataset": "dev",
+      "requests": 300,
+      "shelfward_acc": 1.0,
+      "baseline_acc": 0.5267,
+      "shelfward_score": 41.53,
+      "baseline_score": 20.0,
+      "anticipation_advantage_pts": 21.53,
+      "accuracy_gain_pts": 47.3,
+      "wrong_commits": 0,
+      "early_share": 0.0437,
+      "useful_anticipation_rate": 0.36,
+      "search_precision": 1.0,
+      "wasted_search_rate": 0.3534,
+      "correction_recovery_rate": 1.0,
+      "constraint_satisfaction_rate": 1.0,
+      "decision_regret_vs_oracle": 8.24,
+      "search_efficiency": 0.6466
+    },
+    "heldout_synth": {
+      "dataset": "heldout_synth",
+      "requests": 350,
+      "shelfward_acc": 1.0,
+      "baseline_acc": 0.2857,
+      "shelfward_score": 40.85,
+      "baseline_score": 10.82,
+      "anticipation_advantage_pts": 30.02,
+      "accuracy_gain_pts": 71.4,
+      "wrong_commits": 0,
+      "early_share": 0.04,
+      "useful_anticipation_rate": 0.4171,
+      "search_precision": 0.9116,
+      "wasted_search_rate": 0.4373,
+      "correction_recovery_rate": 1.0,
+      "constraint_satisfaction_rate": 1.0,
+      "decision_regret_vs_oracle": 8.86,
+      "search_efficiency": 0.5627
+    },
+    "heldout_llm_tune": {
+      "dataset": "heldout_llm_tune",
+      "requests": 200,
+      "shelfward_acc": 0.985,
+      "baseline_acc": 0.355,
+      "shelfward_score": 41.13,
+      "baseline_score": 13.26,
+      "anticipation_advantage_pts": 27.87,
+      "accuracy_gain_pts": 63.0,
+      "wrong_commits": 0,
+      "early_share": 0.0404,
+      "useful_anticipation_rate": 0.3,
+      "search_precision": 0.9368,
+      "wasted_search_rate": 0.2565,
+      "correction_recovery_rate": 0.9714,
+      "constraint_satisfaction_rate": 0.985,
+      "decision_regret_vs_oracle": 7.74,
+      "search_efficiency": 0.7323
+    },
+    "mutation": {
+      "dataset": "mutation",
+      "requests": 600,
+      "shelfward_acc": 1.0,
+      "baseline_acc": 0.4317,
+      "shelfward_score": 42.02,
+      "baseline_score": 16.16,
+      "anticipation_advantage_pts": 25.86,
+      "accuracy_gain_pts": 56.8,
+      "wrong_commits": 0,
+      "early_share": 0.0521,
+      "useful_anticipation_rate": 0.3983,
+      "search_precision": 0.9957,
+      "wasted_search_rate": 0.3555,
+      "correction_recovery_rate": 1.0,
+      "constraint_satisfaction_rate": 0.9867,
+      "decision_regret_vs_oracle": -2.02,
+      "search_efficiency": 0.6445
+    },
+    "round2_dev": {
+      "dataset": "round2_dev",
+      "requests": 240,
+      "shelfward_acc": 1.0,
+      "baseline_acc": 0.3125,
+      "shelfward_score": 39.47,
+      "baseline_score": 10.32,
+      "anticipation_advantage_pts": 29.14,
+      "accuracy_gain_pts": 68.8,
+      "wrong_commits": 0,
+      "early_share": 0.0215,
+      "useful_anticipation_rate": 0.175,
+      "search_precision": 0.902,
+      "wasted_search_rate": 0.4771,
+      "correction_recovery_rate": 1.0,
+      "constraint_satisfaction_rate": 1.0,
+      "decision_regret_vs_oracle": 5.16,
+      "search_efficiency": 0.5229
+    },
+    "round2_val": {
+      "dataset": "round2_val",
+      "requests": 240,
+      "shelfward_acc": 1.0,
+      "baseline_acc": 0.2708,
+      "shelfward_score": 38.98,
+      "baseline_score": 8.96,
+      "anticipation_advantage_pts": 30.02,
+      "accuracy_gain_pts": 72.9,
+      "wrong_commits": 0,
+      "early_share": 0.0177,
+      "useful_anticipation_rate": 0.1833,
+      "search_precision": 0.9163,
+      "wasted_search_rate": 0.5102,
+      "correction_recovery_rate": 1.0,
+      "constraint_satisfaction_rate": 1.0,
+      "decision_regret_vs_oracle": 5.37,
+      "search_efficiency": 0.4898
+    }
+  }
+}

@@ -1,23 +1,31 @@
 """Optional cached semantic/embedding fallback for out-of-lexicon tokens (OFF by default).
 
-Enabled only when AGENT_SEMANTIC_FALLBACK=1 or Agent(..., use_semantic_fallback=True).
+Enabled only when SHELFWARD_SEMANTIC_FALLBACK=1 or Agent(..., use_semantic_fallback=True).
 Priority chain:
   1. Cached result in memory / semantic_cache.json (O(1) lookup).
-  2. Local cached fastembed ONNX embedding (BAAI/bge-small-en-v1.5, local_files_only=True)
-     if pre-cached on disk, else optional Gemini API (if GEMINI_API_KEY is set).
-  3. Zero-dependency character n-gram + catalogue-prototype TF-IDF cosine matcher built
+  2. Local fastembed ONNX embedding (BAAI/bge-small-en-v1.5, local_files_only=True) if the
+     model is already cached on disk (never downloads at runtime).
+  3. Optional remote Gemini mapping, ONLY when SHELFWARD_ALLOW_REMOTE_LLM=1 is set explicitly
+     in addition to GEMINI_API_KEY / GOOGLE_API_KEY (a key alone never triggers network calls).
+  4. Zero-dependency character n-gram + catalogue-prototype TF-IDF cosine matcher built
      from catalogue.csv category/colour vocabularies and synonym clusters (always available offline).
+
+The on-disk cache is written atomically under a lock and capped at MAX_CACHE_ENTRIES.
 """
 from collections import Counter
 import json
 import math
 import os
 from pathlib import Path
+import tempfile
+import threading
 from typing import Dict, Optional, Tuple
+import warnings
 
 from lex import CATEGORIES, CAT_SYN, COLOURS, COLOUR_SYN
 
 DEFAULT_CACHE_PATH = Path(__file__).with_name("semantic_cache.json")
+MAX_CACHE_ENTRIES = 5000
 
 
 def _char_ngrams(text: str) -> Counter:
@@ -57,13 +65,15 @@ class SemanticMapper:
         self._embed_checked = False
         self._targets_dense = None
         self._prototypes_sparse = self._build_sparse_prototypes()
+        self._lock = threading.Lock()
 
         if cache_path and cache_path.exists():
             try:
                 raw = json.loads(cache_path.read_text(encoding="utf-8"))
                 for k, v in raw.items():
                     self._cache[k] = tuple(v) if v is not None else None
-            except Exception:
+            except Exception as exc:
+                warnings.warn(f"Failed to load semantic cache {cache_path}: {exc}", RuntimeWarning)
                 self._cache = {}
 
     @staticmethod
@@ -91,7 +101,7 @@ class SemanticMapper:
         try:
             from fastembed import TextEmbedding
 
-            self._embedder = TextEmbedding("BAAI/bge-small-en-v1.5")
+            self._embedder = TextEmbedding("BAAI/bge-small-en-v1.5", local_files_only=True)
             labels = list(CATEGORIES) + list(COLOURS)
             meta = [("category", c) for c in CATEGORIES] + [("colour", col) for col in COLOURS]
             vecs = list(self._embedder.embed(labels))
@@ -107,6 +117,8 @@ class SemanticMapper:
         return [float(x) / norm for x in vec]
 
     def _map_via_gemini(self, token: str) -> Optional[Tuple[str, str, float]]:
+        if os.environ.get("SHELFWARD_ALLOW_REMOTE_LLM", "0").lower() not in ("1", "true", "yes"):
+            return None
         api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
         if not api_key:
             return None
@@ -132,12 +144,12 @@ class SemanticMapper:
         key = token.strip().lower()
         if not key or len(key) < 4 or not key.isalpha():
             return None
-        if key in self._cache:
-            return self._cache[key]
+        with self._lock:
+            if key in self._cache:
+                return self._cache[key]
 
-        result = self._map_via_gemini(key)
-
-        if result is None and self._ensure_dense():
+        result = None
+        if self._ensure_dense():
             qvec = self._norm_dense(next(self._embedder.embed([key])))
             scored = []
             for slot, val, tvec in self._targets_dense:
@@ -148,6 +160,9 @@ class SemanticMapper:
             second_sim = scored[1][0] if len(scored) > 1 else 0.0
             if best_sim >= self.min_embed_score and (best_sim - second_sim) >= self.min_margin:
                 result = (best_slot, best_val, round(best_sim, 4))
+
+        if result is None:
+            result = self._map_via_gemini(key)
 
         if result is None:
             q_ng = _char_ngrams(key)
@@ -161,21 +176,40 @@ class SemanticMapper:
             if best_sim >= self.min_ngram_score and (best_sim - second_sim) >= self.min_margin:
                 result = (best_slot, best_val, round(best_sim, 4))
 
-        self._cache[key] = result
-        if self.cache_path is not None:
-            try:
-                serial = {k: list(v) if v is not None else None for k, v in self._cache.items()}
-                self.cache_path.write_text(json.dumps(serial, ensure_ascii=False, indent=2), encoding="utf-8")
-            except Exception:
-                pass
+        with self._lock:
+            if len(self._cache) >= MAX_CACHE_ENTRIES:
+                return result  # bounded: never grow memory/disk without limit from untrusted tokens
+            self._cache[key] = result
+            if self.cache_path is not None:
+                self._persist_locked()
         return result
+
+    def _persist_locked(self) -> None:
+        """Atomic write (temp file + os.replace) so concurrent callers never leave a torn JSON file."""
+        try:
+            serial = {k: list(v) if v is not None else None for k, v in self._cache.items()}
+            fd, tmp = tempfile.mkstemp(prefix=".semantic_cache.", suffix=".tmp", dir=str(self.cache_path.parent))
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    json.dump(serial, fh, ensure_ascii=False, indent=2)
+                os.replace(tmp, self.cache_path)
+            except BaseException:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                raise
+        except Exception as exc:
+            warnings.warn(f"Failed to persist semantic cache {self.cache_path}: {exc}", RuntimeWarning)
 
 
 _SHARED_MAPPER: Optional[SemanticMapper] = None
+_SHARED_LOCK = threading.Lock()
 
 
 def get_semantic_mapper() -> SemanticMapper:
     global _SHARED_MAPPER
-    if _SHARED_MAPPER is None:
-        _SHARED_MAPPER = SemanticMapper()
+    with _SHARED_LOCK:
+        if _SHARED_MAPPER is None:
+            _SHARED_MAPPER = SemanticMapper()
     return _SHARED_MAPPER

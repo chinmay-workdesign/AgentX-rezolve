@@ -6,6 +6,7 @@ match rules, fuzzy scores, number-expression breakdowns, and slot-change events
 so the UI can render honest word-by-word internals.
 """
 from difflib import SequenceMatcher
+import math
 from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional, Tuple
@@ -34,7 +35,7 @@ def _preprocess_with_origins(words: List[str]) -> Tuple[List[Dict[str, Any]], Li
             word_steps.append({"word_index": w_idx, "raw": raw, "cleaned": "", "expansions": []})
             continue
         stripped_trail = AC._strip_emojis(raw).rstrip('"\')')
-        ended_sent = stripped_trail.endswith((".", "!", "?"))
+        ended_sent = stripped_trail.endswith(AC.SENT_END)
         ended_comma = stripped_trail.endswith(",")
         c = AC.clean(raw)
         if not c:
@@ -71,6 +72,18 @@ def _preprocess_with_origins(words: List[str]) -> Tuple[List[Dict[str, Any]], Li
             expanded = [
                 ("waist", "waist", False, False, rule),
                 (m_wsuf.group(1), m_wsuf.group(1), ended_sent, ended_comma, rule),
+            ]
+        elif (m_winch := AC.WAIST_INCH_RE.match(cl)):
+            rule = "split_waist_inch"
+            expanded = [
+                ("waist", "waist", False, False, rule),
+                (m_winch.group(1), m_winch.group(1), ended_sent, ended_comma, rule),
+            ]
+        elif (AC._strip_emojis(raw).rstrip(",.;:!?").startswith("(") and AC._strip_emojis(raw).rstrip(",.;:!?").endswith(")") and cl in ("xs", "s", "m", "l", "xl", "xxl")):
+            rule = "split_paren_size"
+            expanded = [
+                ("size", "size", False, False, rule),
+                (cl.upper(), cl, ended_sent, ended_comma, rule),
             ]
         elif (m_wshort := AC.WAIST_SHORT_RE.match(cl)):
             rule = "split_waist_prefix"
@@ -172,6 +185,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
 
     marker_idx: Optional[int] = None
     last_marker_raw_idx: Optional[int] = None
+    compound_col: Optional[Tuple[int, str, bool]] = None
     i = 0
 
     semantic_mapper = None
@@ -192,9 +206,32 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
             note["span_len"] = span_len if k == start_i else 0
 
     def _record(idx: int, slot: str, val: Any, kind: str, rule: str, span_end: int, score: Optional[float] = None):
+        nonlocal marker_idx, last_marker_raw_idx
         negated = idx > 0 and low[idx - 1] == "not"
         if negated:
-            _mark_span(idx, span_end, "negated", slot, val, f"negated_by_not:{rule}", score)
+            if slots.get(slot) == val:
+                prev_val = slots.pop(slot, None)
+                marker_idx = idx
+                last_marker_raw_idx = items[idx]["raw_word_index"]
+                _mark_span(idx, span_end, "clear", slot, None, f"negated_retract:{rule}", score)
+                events.append(
+                    {
+                        "event_idx": len(events),
+                        "token_idx": idx,
+                        "raw_word_index": items[idx]["raw_word_index"],
+                        "raw_word_end": items[min(span_end - 1, n - 1)]["raw_word_index"],
+                        "slot": slot,
+                        "value": None,
+                        "prev_value": prev_val,
+                        "kind": "clear",
+                        "rule": f"negated_retract:{rule}",
+                        "score": score,
+                        "is_correction": True,
+                        "marker_word_index": last_marker_raw_idx,
+                    }
+                )
+            else:
+                _mark_span(idx, span_end, "negated", slot, val, f"negated_by_not:{rule}", score)
             return
         prev_val = slots.get(slot)
         prev_marker = marker_idx
@@ -224,30 +261,73 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
     while i < n:
         t, l = toks[i], low[i]
 
-        # Explicit slot clearing
-        if l in ("any", "no") and i + 1 < n and low[i + 1] in ("brand", "colour", "color", "size", "budget", "price"):
-            target_slot = {"color": "colour", "budget": "max_price", "price": "max_price"}.get(low[i + 1], low[i + 1])
-            prev_val = slots.pop(target_slot, None)
-            raw_events.append((i, target_slot, None))
-            _mark_span(i, i + 2, "clear", target_slot, None, "explicit_slot_clear")
-            events.append(
-                {
-                    "event_idx": len(events),
-                    "token_idx": i,
-                    "raw_word_index": items[i]["raw_word_index"],
-                    "raw_word_end": items[i + 1]["raw_word_index"],
-                    "slot": target_slot,
-                    "value": None,
-                    "prev_value": prev_val,
-                    "kind": "clear",
-                    "rule": "explicit_slot_clear",
-                    "score": None,
-                    "is_correction": prev_val is not None,
-                    "marker_word_index": last_marker_raw_idx,
-                }
-            )
+        # Conversation restart cues
+        if i + 1 < n and ((l == "start" and low[i + 1] == "over") or (l == "scratch" and low[i + 1] == "everything")):
+            slots.clear()
+            raw_events.clear()
+            marker_idx = i + 1
+            last_marker_raw_idx = items[i + 1]["raw_word_index"]
+            compound_col = None
+            _mark_span(i, i + 2, "marker", None, None, "conversation_restart")
             i += 2
             continue
+
+        # Explicit retraction phrasing without named slot
+        if (l == "not" and i + 2 < n and low[i + 1] == "that" and low[i + 2] == "one") or (l == "wrong" and i + 1 < n and low[i + 1] == "one"):
+            span_l = 3 if l == "not" else 2
+            marker_idx = i + span_l - 1
+            last_marker_raw_idx = items[marker_idx]["raw_word_index"]
+            _mark_span(i, i + span_l, "marker", None, None, "retraction_phrase")
+            i += span_l
+            continue
+
+        # Explicit slot clearing
+        if l in ("any", "no", "skip", "drop", "remove", "clear", "without", "forget") and i + 1 < n:
+            off = 2 if (low[i + 1] == "the" and i + 2 < n) else 1
+            if i + off < n and low[i + off] in ("brand", "colour", "color", "size", "budget", "price"):
+                target_slot = {"color": "colour", "budget": "max_price", "price": "max_price"}.get(low[i + off], low[i + off])
+                prev_val = slots.pop(target_slot, None)
+                raw_events.append((i, target_slot, None))
+                prev_min = None
+                if target_slot == "max_price" and "min_price" in slots:
+                    prev_min = slots.pop("min_price", None)
+                    raw_events.append((i, "min_price", None))
+                _mark_span(i, i + off + 1, "clear", target_slot, None, "explicit_slot_clear")
+                events.append(
+                    {
+                        "event_idx": len(events),
+                        "token_idx": i,
+                        "raw_word_index": items[i]["raw_word_index"],
+                        "raw_word_end": items[i + off]["raw_word_index"],
+                        "slot": target_slot,
+                        "value": None,
+                        "prev_value": prev_val,
+                        "kind": "clear",
+                        "rule": "explicit_slot_clear",
+                        "score": None,
+                        "is_correction": prev_val is not None,
+                        "marker_word_index": last_marker_raw_idx,
+                    }
+                )
+                if prev_min is not None:
+                    events.append(
+                        {
+                            "event_idx": len(events),
+                            "token_idx": i,
+                            "raw_word_index": items[i]["raw_word_index"],
+                            "raw_word_end": items[i + off]["raw_word_index"],
+                            "slot": "min_price",
+                            "value": None,
+                            "prev_value": prev_min,
+                            "kind": "clear",
+                            "rule": "explicit_slot_clear",
+                            "score": None,
+                            "is_correction": True,
+                            "marker_word_index": last_marker_raw_idx,
+                        }
+                    )
+                i += off + 1
+                continue
 
         # Correction markers
         if l in AC.MARKERS:
@@ -292,15 +372,37 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         if matched:
             continue
 
-        # 2. Single-word lookups
+        # 2. Compound colour closure + Single-word lookups
+        if (
+            compound_col is not None
+            and (compound_col[1], l) in AC._COMPOUND_COLOUR_PAIRS
+            and i - compound_col[0] <= 4
+            and not (i > 0 and low[i - 1] == "not")
+            and (marker_idx is None or marker_idx < compound_col[0])
+            and not any(ended_sent[k] or ended_comma[k] for k in range(compound_col[0], i))
+        ):
+            resolved_c = AC._COMPOUND_COLOUR_PAIRS[(compound_col[1], l)]
+            if resolved_c != slots.get("colour"):
+                _record(compound_col[0], "colour", resolved_c, "phrase", f"compound_colour:{compound_col[1]}+{l}", i + 1, 1.0)
+            else:
+                _mark_span(i, i + 1, "modifier", "colour", slots.get("colour"), "compound_colour_tail")
+            compound_col = None
+            i += 1
+            continue
         if l in L.SIZE_PHRASES:
             val = L.SIZE_PHRASES[l]
             _record(i, "size", val, _classify_single_hit("size", val, l), f"size_phrase:{l}", i + 1, 1.0)
+            compound_col = None
+            i += 1
+            continue
+        if l in L.CAT_SYN and AC._is_verbal_homograph(low, i, ended_sent[i] or ended_comma[i]):
+            _mark_span(i, i + 1, "filler", None, None, "verbal_homograph")
             i += 1
             continue
         if l in L.CAT_SYN:
             val = L.CAT_SYN[l]
             _record(i, "category", val, _classify_single_hit("category", val, l), f"category:{l}->{val}", i + 1, 1.0)
+            compound_col = None
             i += 1
             continue
         if l == "kesar" or (
@@ -310,6 +412,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         ):
             if i + 1 < n and SequenceMatcher(None, low[i + 1], "loom").ratio() >= 0.75:
                 _record(i, "brand", "Kesar Loom", "phrase", "brand_kesar_loom", i + 2, 1.0)
+                compound_col = None
                 i += 2
                 continue
             _mark_span(i, i + 1, "pending", "brand", None, "partial_kesar_loom")
@@ -318,56 +421,85 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         if l in L.BRAND_SYN:
             val = L.BRAND_SYN[l]
             _record(i, "brand", val, _classify_single_hit("brand", val, l), f"brand:{l}->{val}", i + 1, 1.0)
+            compound_col = None
             i += 1
             continue
         if l in L.COLOUR_SYN:
             val = L.COLOUR_SYN[l]
+            if l in AC._COMPOUND_COL_HEADS:
+                compound_col = (i, l, False)
+            else:
+                compound_col = None
             end_i = i + 2 if (l in ("navy", "olive") and i + 1 < n and low[i + 1] in ("blue", "green")) else i + 1
+            if end_i == i + 2:
+                compound_col = None
             _record(i, "colour", val, _classify_single_hit("colour", val, l), f"colour:{l}->{val}", end_i, 1.0)
             i = end_i
             continue
 
-        # 3. Explicit size keyword
-        if l in ("size", "uk", "waist", "numero"):
-            if i + 1 < n:
-                nx, nxl = toks[i + 1], low[i + 1]
-                if nxl in ("size", "uk", "waist", "number"):
+        # 3. Explicit size keyword + statement bridges ('my size is 9', 'waist is around 32')
+        if l in ("size", "uk", "waist", "numero") or (
+            l == "number"
+            and i + 1 < n
+            and (low[i + 1] in L.NUMW or (AC.NUMRE.match(low[i + 1]) and not AC.NUMRE.match(low[i + 1]).group(2)))
+        ):
+            k = i + 1
+            if l in ("size", "uk", "waist", "numero"):
+                if k < n and low[k] in ("size", "uk", "waist", "number"):
+                    if l in ("size", "uk", "waist") and low[k] == "number" and k + 1 < n:
+                        m_num = AC.NUMRE.match(low[k + 1])
+                        if m_num and not m_num.group(2):
+                            nv = float(m_num.group(1).replace(",", ""))
+                            if nv < 100 and nv == int(nv):
+                                _record(i, "size", str(int(nv)), "number", f"explicit_size_num:{int(nv)}", k + 2, 1.0)
+                                i = k + 2
+                                continue
                     _mark_span(i, i + 1, "modifier", "size", None, "duplicate_size_kw")
                     i += 1
                     continue
+                bridge_steps = 0
+                while k < n and bridge_steps < 4 and not ended_sent[k - 1] and low[k] in AC.SIZE_BRIDGE_WORDS:
+                    if l == "uk" and low[k] == "in" and bridge_steps == 0 and not (
+                        k + 1 < n and (low[k + 1] in L.SIZE_WORDS or low[k + 1] in L.SIZE_PHRASES or AC.NUMRE.match(low[k + 1]))
+                    ):
+                        break
+                    k += 1
+                    bridge_steps += 1
+            if k < n:
+                nx, nxl = toks[k], low[k]
                 if nxl in L.SIZE_PHRASES:
-                    _record(i, "size", L.SIZE_PHRASES[nxl], "synonym", f"explicit_size_phrase:{nxl}", i + 2, 1.0)
-                    i += 2
+                    _record(k, "size", L.SIZE_PHRASES[nxl], "synonym", f"explicit_size_phrase:{nxl}", k + 1, 1.0)
+                    i = k + 1
                     continue
-                if i + 2 < n and f"{nxl} {low[i + 2]}" in L.SIZE_PHRASES:
-                    _record(i, "size", L.SIZE_PHRASES[f"{nxl} {low[i + 2]}"], "phrase", "explicit_size_phrase_2", i + 3, 1.0)
-                    i += 3
+                if k + 1 < n and f"{nxl} {low[k + 1]}" in L.SIZE_PHRASES:
+                    _record(k, "size", L.SIZE_PHRASES[f"{nxl} {low[k + 1]}"], "phrase", "explicit_size_phrase_2", k + 2, 1.0)
+                    i = k + 2
                     continue
                 if nxl in L.SIZE_WORDS and (l in ("size", "uk") or nxl not in ("s", "m", "l") or nx in ("S", "M", "L")):
-                    _record(i, "size", L.SIZE_WORDS[nxl], "synonym", f"explicit_size_word:{nxl}", i + 2, 1.0)
-                    i += 2
+                    _record(k, "size", L.SIZE_WORDS[nxl], "synonym", f"explicit_size_word:{nxl}", k + 1, 1.0)
+                    i = k + 1
                     continue
                 if nxl in ("extra", "double", "triple", "xx"):
-                    _mark_span(i, i + 1, "modifier", "size", None, "size_prefix_kw")
-                    i += 1
+                    _mark_span(i, k, "modifier", "size", None, "size_prefix_kw")
+                    i = k
                     continue
                 m = AC.NUMRE.match(nxl)
                 if m and not m.group(2):
                     num_v = float(m.group(1).replace(",", ""))
-                    if num_v < 100 and num_v == int(num_v):
-                        end_i = i + 3 if (i + 2 < n and low[i + 2] in ("uk", "waist", "number")) else i + 2
-                        _record(i, "size", str(int(num_v)), "number", f"explicit_size_num:{int(num_v)}", end_i, 1.0)
+                    if num_v < 100 and num_v == int(num_v) and not (k + 1 < n and (low[k + 1] in AC.NON_SIZE_NEXT_WORDS or low[k + 1] in L.SCALE)):
+                        end_i = k + 2 if (k + 1 < n and low[k + 1] in ("uk", "waist", "number")) else k + 1
+                        _record(k, "size", str(int(num_v)), "number", f"explicit_size_num:{int(num_v)}", end_i, 1.0)
                         i = end_i
                         continue
                 if nxl in L.NUMW:
-                    j = i + 1
+                    j = k
                     cur_s = 0.0
                     parts = []
                     while j < n and low[j] in L.NUMW and AC._can_continue_number(cur_s, low[j], False):
                         parts.append({"token": toks[j], "role": "add", "value": L.NUMW[low[j]]})
                         cur_s += L.NUMW[low[j]]
                         j += 1
-                    if 0 < cur_s < 100 and cur_s == int(cur_s):
+                    if 0 < cur_s < 100 and cur_s == int(cur_s) and not (j < n and (low[j] in AC.NON_SIZE_NEXT_WORDS or low[j] in L.SCALE)):
                         end_i = j + 1 if (j < n and low[j] in ("uk", "waist", "number")) else j
                         numbers.append(
                             {
@@ -382,10 +514,49 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                                 "mapped_value": str(int(cur_s)),
                             }
                         )
-                        _record(i, "size", str(int(cur_s)), "number", "explicit_size_words", end_i, 1.0)
+                        _record(k, "size", str(int(cur_s)), "number", "explicit_size_words", end_i, 1.0)
                         i = end_i
                         continue
             _mark_span(i, i + 1, "modifier", "size", None, "awaiting_size_value")
+            i += 1
+            continue
+
+        # 3b. Statement-style wear/fit cues ('I wear 9', 'I usually wear M', 'normally take 10')
+        if (
+            l in ("wear", "wears", "wearing", "take")
+            and i > 0
+            and low[i - 1] in AC.WEAR_SUBJECT_WORDS
+            and low[i - 1] not in AC.WEAR_NON_VERB_PREV
+        ):
+            k = i + 1
+            bsteps = 0
+            while k < n and bsteps < 2 and not ended_sent[k - 1] and low[k] in ("a", "an", "size", "uk", "waist", "around", "about"):
+                k += 1
+                bsteps += 1
+            if k < n:
+                nx, nxl = toks[k], low[k]
+                if k + 1 < n and f"{nxl} {low[k + 1]}" in L.SIZE_PHRASES:
+                    _record(k, "size", L.SIZE_PHRASES[f"{nxl} {low[k + 1]}"], "phrase", "wear_size_phrase_2", k + 2, 1.0)
+                    i = k + 2
+                    continue
+                if nxl in L.SIZE_PHRASES:
+                    _record(k, "size", L.SIZE_PHRASES[nxl], "synonym", f"wear_size_phrase:{nxl}", k + 1, 1.0)
+                    i = k + 1
+                    continue
+                if nxl in L.SIZE_WORDS:
+                    _record(k, "size", L.SIZE_WORDS[nxl], "synonym", f"wear_size_word:{nxl}", k + 1, 1.0)
+                    i = k + 1
+                    continue
+                m = AC.NUMRE.match(nxl)
+                if m and not m.group(2):
+                    num_v = float(m.group(1).replace(",", ""))
+                    sval = str(int(num_v)) if math.isfinite(num_v) and num_v == int(num_v) else ""
+                    if sval in L.NUMERIC_SIZES and not (k + 1 < n and (low[k + 1] in AC.NON_SIZE_NEXT_WORDS or low[k + 1] in L.SCALE)):
+                        end_i = k + 2 if (k + 1 < n and low[k + 1] in ("uk", "waist", "number")) else k + 1
+                        _record(k, "size", sval, "number", f"wear_size_num:{sval}", end_i, 1.0)
+                        i = end_i
+                        continue
+            _mark_span(i, i + 1, "modifier", "size", None, "awaiting_wear_size")
             i += 1
             continue
 
@@ -412,7 +583,13 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
             continue
 
         # 5. Standalone alpha size tokens
-        if t in ("XS", "S", "M", "L", "XL", "XXL") or l in ("xs", "xl", "xxl", "2xl", "3xl", "xxxl", "small", "medium", "med", "large"):
+        if (
+            t in ("XS", "S", "M", "L", "XL", "XXL")
+            or l in ("xs", "xl", "xxl", "2xl", "3xl", "xxxl", "small", "medium", "med", "large")
+            or (l in ("s", "m", "l") and i + 1 < n and low[i + 1] == "size")
+            or (l in ("s", "m", "l") and i > 0 and low[i - 1] == "in" and slots.get("category") in L.APPAREL_CATEGORIES)
+            or (l in ("s", "m", "l") and i >= 2 and low[i - 1] == "or" and raw_events and raw_events[-1][1] == "size" and raw_events[-1][0] >= i - 4)
+        ):
             val = L.SIZE_WORDS[l]
             end_i = i + 2 if (i + 1 < n and low[i + 1] == "size") else i + 1
             _record(i, "size", val, _classify_single_hit("size", val, l), f"standalone_size:{l}->{val}", end_i, 1.0)
@@ -424,7 +601,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         if mr:
             lo = float(mr.group(1).replace(",", "")) * (1000 if mr.group(2) else 1)
             hi = float(mr.group(3).replace(",", "")) * (1000 if mr.group(4) else 1)
-            if lo >= 100 and hi >= lo:
+            if lo >= 100 and hi >= lo and math.isfinite(hi):
                 numbers.append(
                     {
                         "start_token_idx": i,
@@ -551,6 +728,11 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                     cur = max(0.25, (cur or 1) - 0.25)
                 val = total + cur
 
+            if not math.isfinite(val):
+                _mark_span(i, max(j, i + 1), "skipped", None, None, "non_finite_number")
+                i = max(j, i + 1)
+                continue
+
             span_end = max(j, i + 1)
             assigned_slot: Optional[str] = None
             assigned_val: Any = None
@@ -634,13 +816,24 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                     _record(i, mslot, mval, "semantic", f"semantic:{l}->{mval}", i + 1, round(float(mscore), 3))
                 else:
                     _mark_span(i, i + 1, "unknown", None, None, "out_of_vocab")
+                    if l in AC._COMPOUND_COL_HEADS:
+                        compound_col = (i, l, True)
         elif l in AC.TAIL_HAZARD_WORDS or l in AC.KNOWN_FILLERS or l in ("<", "<=", "≤"):
             _mark_span(i, i + 1, "filler", None, None, "known_filler")
 
         i += 1
 
-    if slots.get("category") in L.NON_SIZED_CATEGORIES:
+    cat_now = slots.get("category")
+    sz_now = slots.get("size")
+    if cat_now in L.NON_SIZED_CATEGORIES:
         slots.pop("size", None)
+    elif cat_now and sz_now:
+        if cat_now in L.FOOTWEAR_CATEGORIES and sz_now not in L.CATEGORY_VALID_SIZES[cat_now]:
+            slots.pop("size", None)
+        elif cat_now in L.WAIST_CATEGORIES and sz_now not in L.CATEGORY_VALID_SIZES[cat_now]:
+            slots.pop("size", None)
+        elif cat_now in L.APPAREL_CATEGORIES and sz_now.isdigit():
+            slots.pop("size", None)
 
     return {
         "slots": gold_slots,

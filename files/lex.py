@@ -14,55 +14,67 @@ SIZES = sorted({p["size"] for p in _CAT if p["size"]})
 NUMERIC_SIZES = {s for s in SIZES if s.isdigit()}
 ALPHA_SIZES = {s for s in SIZES if not s.isdigit()}
 NON_SIZED_CATEGORIES = sorted({p["category"] for p in _CAT if not p["size"]})
+CATEGORY_VALID_SIZES = {cat: {p["size"] for p in _CAT if p["category"] == cat and p["size"]} for cat in CATEGORIES}
+APPAREL_CATEGORIES = {cat for cat, szs in CATEGORY_VALID_SIZES.items() if szs and all(not s.isdigit() for s in szs)}
+FOOTWEAR_CATEGORIES = {cat for cat, szs in CATEGORY_VALID_SIZES.items() if szs and all(s.isdigit() and int(s) < 20 for s in szs)}
+WAIST_CATEGORIES = {cat for cat, szs in CATEGORY_VALID_SIZES.items() if szs and all(s.isdigit() and int(s) >= 20 for s in szs)}
 del _CAT
 
-COLOUR_SYN = {}
-for _c in COLOURS:
-    COLOUR_SYN[_c] = _c
+_COLOURS_SET = set(COLOURS)
+_CATS_SET = set(CATEGORIES)
+
+COLOUR_SYN = {_c: _c for _c in COLOURS}
+
 
 def _add_col(target, *phrases):
+    if target not in _COLOURS_SET:
+        return
     for p in phrases:
-        COLOUR_SYN[p] = target
+        COLOUR_SYN.setdefault(p, target)
 
-_add_col("grey", "gray", "charcoal", "charcoal grey", "charcoal gray", "ash", "ash grey", "ash gray", "slate", "slate grey", "slate gray", "dark grey", "dark gray", "light grey", "light gray", "smoke")
-_add_col("white", "off white", "off-white", "chalk white", "snow white", "pure white", "crisp white", "safed", "safaid")
+_add_col("grey", "gray", "charcoal", "charcoal grey", "charcoal gray", "charcoal-grey", "charcoal-gray", "ash", "ash grey", "ash gray", "ash-grey", "slate", "slate grey", "slate gray", "slate-grey", "dark grey", "dark gray", "dark-grey", "light grey", "light gray", "light-grey", "smoke")
+_add_col("white", "off white", "off-white", "chalk white", "chalk-white", "snow white", "snow-white", "pure white", "pure-white", "crisp white", "crisp-white", "safed", "safaid")
 _add_col("beige", "cream", "ivory", "sand", "sand beige", "ecru", "oatmeal", "champagne", "badami")
-_add_col("gold", "golden", "sunehri", "sunehra")
-_add_col("red", "crimson", "scarlet", "cherry", "ruby", "bright red", "blood red", "laal", "lal")
-_add_col("maroon", "wine", "wine red", "burgundy", "oxblood", "dark red")
-_add_col("green", "emerald", "forest green", "forest", "leaf green", "mint", "mint green", "dark green", "lime", "hara", "hari")
-_add_col("olive", "olive green", "moss green", "moss", "army green", "sage")
-_add_col("blue", "sky blue", "cobalt", "cobalt blue", "royal blue", "light blue", "denim blue", "neela", "neeli", "nila", "nili")
-_add_col("navy", "navy blue", "dark blue", "midnight blue", "deep blue", "midnight")
-_add_col("black", "jet black", "pitch black", "matte black", "blk", "kaala", "kala", "kaale", "kaali", "kali")
-_add_col("brown", "chocolate", "coffee", "coffee brown", "dark brown", "chestnut", "espresso", "bhura", "bhoora", "bhuri")
+# NOTE: English homographs ("jute" material, "pile" fabric) are intentionally NOT mapped;
+# they silently overwrote correct category/colour slots (see AUDIT/SECURITY_AND_STATE_AUDIT.md B2).
+_add_col("gold", "golden", "sunehri", "sunehra", "sunehre")
+_add_col("red", "crimson", "scarlet", "cherry", "ruby", "bright red", "bright-red", "blood red", "blood-red", "laal", "lal")
+_add_col("maroon", "wine", "wine red", "wine-red", "burgundy", "oxblood", "dark red", "dark-red")
+_add_col("green", "emerald", "forest green", "forest-green", "forest", "leaf green", "leaf-green", "mint", "mint green", "mint-green", "dark green", "dark-green", "lime", "hara", "hari", "hare")
+_add_col("olive", "olive green", "olive-green", "moss green", "moss-green", "moss", "army green", "army-green", "sage")
+_add_col("blue", "sky blue", "sky-blue", "cobalt", "cobalt blue", "cobalt-blue", "royal blue", "royal-blue", "light blue", "light-blue", "denim blue", "denim-blue", "neela", "neeli", "neele", "nila", "nili", "nile")
+_add_col("navy", "navy blue", "navy-blue", "dark blue", "dark-blue", "midnight blue", "midnight-blue", "deep blue", "deep-blue", "midnight")
+_add_col("black", "jet black", "jet-black", "pitch black", "pitch-black", "matte black", "matte-black", "blk", "kaala", "kala", "kaale", "kale", "kaali", "kali")
+_add_col("brown", "chocolate", "coffee", "coffee brown", "coffee-brown", "dark brown", "dark-brown", "chestnut", "espresso", "bhura", "bhoora", "bhuri", "bhoori", "bhure", "bhoore")
 _add_col("tan", "camel", "khaki", "khakhi", "fawn", "caramel")
-_add_col("pink", "rose", "rose pink", "blush", "blush pink", "pastel pink", "magenta", "gulabi")
-_add_col("silver", "metallic", "chrome", "chrome silver", "steel", "chandi", "chaandi")
-_add_col("yellow", "mustard", "mustard yellow", "lemon", "lemon yellow", "amber", "peela", "pila", "peeli", "pili")
+_add_col("pink", "rose", "rose pink", "rose-pink", "blush", "blush pink", "blush-pink", "pastel pink", "pastel-pink", "magenta", "gulabi")
+_add_col("silver", "metallic", "chrome", "chrome silver", "chrome-silver", "steel", "chandi", "chaandi")
+_add_col("yellow", "mustard", "mustard yellow", "mustard-yellow", "lemon", "lemon yellow", "lemon-yellow", "amber", "peela", "pila", "peeli", "pili", "peele")
 
 CAT_SYN = {}
 
 def addc(cat, *ws):
+    if cat not in _CATS_SET:
+        return
     for w in ws:
-        CAT_SYN[w] = cat
+        CAT_SYN.setdefault(w, cat)
 
-addc("sneakers", "sneakers", "sneaker", "casual shoes", "casual shoe", "casual sneakers", "casual sneaker", "casual kicks", "street shoes", "street shoe", "everyday shoes", "trainers", "trainer", "kicks", "canvas shoes", "skate shoes", "tennis shoes", "court shoes", "plimsolls")
-addc("running shoes", "running shoes", "running shoe", "runners", "runner", "running sneakers", "running sneaker", "running kicks", "jogging shoes", "jogging shoe", "jogging kicks", "marathon shoes", "marathon shoe", "athletic shoes", "sports shoes", "sport shoes", "track shoes")
-addc("sandals", "sandals", "sandal", "strap sandals", "slides", "slide", "sliders", "slider", "floaters", "floater", "chappals", "chappal", "flip flops", "flip flop", "flip-flops", "flip-flop", "slippers", "slipper", "open-toe footwear")
+addc("sneakers", "sneakers", "sneaker", "casual shoes", "casual shoe", "casual sneakers", "casual sneaker", "casual kicks", "street shoes", "street shoe", "street kicks", "everyday shoes", "everyday kicks", "low-tops", "low tops", "low-top", "low top", "trainers", "trainer", "kicks", "canvas shoes", "canvas kicks", "skate shoes", "tennis shoes", "court shoes", "plimsolls", "joote", "joota", "jootey", "juta")
+addc("running shoes", "running shoes", "running shoe", "runners", "runner", "running sneakers", "running sneaker", "running kicks", "jogging shoes", "jogging shoe", "jogging kicks", "marathon shoes", "marathon shoe", "athletic shoes", "sports shoes", "sport shoes", "track shoes", "daudne wale joote", "sports joote", "running joote")
+addc("sandals", "sandals", "sandal", "strap sandals", "slides", "slide", "sliders", "slider", "floaters", "floater", "chappals", "chappal", "chappalein", "chapal", "flip flops", "flip flop", "flip-flops", "flip-flop", "slippers", "slipper", "open-toe footwear")
 addc("hoodies", "hoodies", "hoodie", "hooded sweatshirt", "hooded sweatshirts", "hooded pullover", "sweatshirt with hood", "pullover hoodie", "pullover", "pullovers", "sweatshirt", "sweatshirts", "fleece hoodie")
-addc("track pants", "track pants", "track pant", "trackpants", "trackpant", "track bottoms", "track bottom", "sweatpants", "sweatpant", "sweat pants", "joggers", "jogger", "athleisure joggers", "lower", "lowers", "training pants")
+addc("track pants", "track pants", "track pant", "trackpants", "trackpant", "track bottoms", "track bottom", "sweatpants", "sweatpant", "sweat pants", "gym pants", "gym bottoms", "joggers", "jogger", "athleisure joggers", "lower", "lowers", "training pants")
 addc("t-shirts", "t-shirts", "t-shirt", "tshirt", "tshirts", "t shirt", "t shirts", "tee", "tees", "tee shirt", "tee shirts", "tee-shirt", "tee-shirts", "polo tee", "round neck tee", "round-neck tee", "graphic tee")
-addc("kurtas", "kurtas", "kurta", "kurti", "kurtis", "kurta set", "ethnic kurta", "festive kurta")
+addc("kurtas", "kurtas", "kurta", "kurti", "kurtis", "kurte", "kurta set", "ethnic kurta", "festive kurta")
 addc("jackets", "jackets", "jacket", "outerwear", "windbreaker", "windbreakers", "bomber jacket", "bomber", "denim jacket", "puffer jacket", "coat")
-addc("shirts", "shirts", "shirt", "casual shirt", "casual shirts", "button down shirt", "button-down shirt", "button down", "button-down", "button-downs", "formal shirt", "collar shirt")
+addc("shirts", "shirts", "shirt", "casual shirt", "casual shirts", "button down shirt", "button-down shirt", "button down", "button-down", "button-downs", "formal shirt", "collar shirt", "kameez", "kameej", "qameez")
 addc("dresses", "dresses", "dress", "frock", "frocks", "maxi dress", "midi dress", "sundress", "one piece", "one-piece", "party dress")
 addc("jeans", "jeans", "jean", "denims", "denim", "denim pants", "denim jeans")
 addc("backpacks", "backpacks", "backpack", "bag pack", "bagpack", "bag", "bags", "anti-theft bag", "rucksack", "rucksacks", "daypack", "daypacks", "college bag", "school bag", "laptop bag")
-addc("caps", "caps", "cap", "baseball cap", "baseball caps", "hat", "hats", "snapback")
+addc("caps", "caps", "cap", "baseball cap", "baseball caps", "hat", "hats", "snapback", "topi")
 addc("headphones", "headphones", "headphone", "headset", "headsets", "wireless headset", "earphones", "earphone", "earbuds", "earbud", "buds", "tws")
-addc("watches", "watches", "watch", "wristwatch", "wristwatches", "wrist watch", "wrist watches", "timepiece", "timepieces", "analog watch")
-addc("wallets", "wallets", "wallet", "billfold", "billfolds", "pocket wallet", "card wallet", "cardholder", "purse")
+addc("watches", "watches", "watch", "wristwatch", "wristwatches", "wrist watch", "wrist watches", "timepiece", "timepieces", "analog watch", "ghadi", "ghari")
+addc("wallets", "wallets", "wallet", "billfold", "billfolds", "pocket wallet", "card wallet", "cardholder", "purse", "batua", "batuwa")
 
 BRAND_SYN = {b.lower(): b for b in BRANDS}
 
@@ -96,10 +108,14 @@ DEVANAGARI_MAP = {
     "सफेद": "safed", "सफ़ेद": "safed",
     "लाल": "laal",
     "नीला": "neela", "नीले": "neele",
-    "हरा": "hara", "हरी": "hari",
+    "हरा": "hara", "हरे": "hare", "हरी": "hari",
     "पीला": "peela", "पीले": "peele",
     "गुलाबी": "gulabi",
-    "भूरा": "bhura", "भूरी": "bhuri",
+    "भूरा": "bhura", "भूरे": "bhure", "भूरी": "bhuri",
+    "रंग": "rang",
+    "जूते": "joote", "जूता": "joota", "चप्पल": "chappal", "घड़ी": "ghadi", "टोपी": "topi", "बटुआ": "batua",
+    "मेरा": "mera", "मेरी": "meri", "मेरे": "mere", "मुझे": "mujhe", "में": "mein", "साइज": "size", "साइज़": "size", "है": "hai",
+    "एक": "ek", "दो": "do", "तीन": "teen", "चार": "char", "पांच": "paanch", "पाँच": "paanch", "छह": "chhe", "सात": "saat", "आठ": "aath", "नौ": "nau", "दस": "das",
     "हज़ार": "hazaar", "हजार": "hazaar", "सौ": "sau",
     "के": "ke", "अंदर": "andar", "से": "se", "कम": "kam", "तक": "tak",
     "चाहिए": "chahiye", "दिखाओ": "dikhao", "नहीं": "nahi",

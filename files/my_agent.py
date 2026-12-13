@@ -3,10 +3,20 @@ import os
 
 from agent_core import parse
 
-DELAY = int(os.environ.get("DELAY", "1"))
-MIN_SLOTS = int(os.environ.get("MIN_SLOTS", "4"))
-MAX_WASTED_SEARCHES = int(os.environ.get("MAX_WASTED_SEARCHES", "4"))
-USE_SEMANTIC_FALLBACK = os.environ.get("AGENT_SEMANTIC_FALLBACK", "0").lower() in ("1", "true", "yes")
+
+
+def _env_int(name: str, default: int) -> int:
+    """Namespaced, crash-proof config: generic names like DELAY in a grader env must not alter policy."""
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+DELAY = _env_int("SHELFWARD_DELAY", 1)
+MIN_SLOTS = _env_int("SHELFWARD_MIN_SLOTS", 4)
+MAX_WASTED_SEARCHES = _env_int("SHELFWARD_MAX_WASTED_SEARCHES", 4)
+USE_SEMANTIC_FALLBACK = os.environ.get("SHELFWARD_SEMANTIC_FALLBACK", "0").lower() in ("1", "true", "yes")
 
 
 class Agent:
@@ -37,6 +47,7 @@ class Agent:
         self.cache = {}
         self.searches_used = 0
         self.would_be_contradictions = 0
+        self.committed_contradicted = False
         self.last_trace = None
 
     def _lookup(self, slots):
@@ -76,6 +87,7 @@ class Agent:
                 c_hits, _ = self._lookup(slots)
                 if c_hits is not None and not any(h["product_id"] == self.committed for h in c_hits):
                     self.would_be_contradictions += 1
+                    self.committed_contradicted = True
             return out
 
         if len(slots) < self.min_slots:
@@ -109,21 +121,44 @@ class Agent:
         f = dict(slots)
         query = " ".join(self.words)
 
-        # Confidence-aware backoff order: if low_confidence, drop noisier/narrower constraints safely
-        drop_order = (None, "min_price", "max_price", "size", "brand", "colour", "category")
-        for drop in drop_order:
-            if drop is not None and drop not in f:
-                continue
-            f.pop(drop, None)
-            key = tuple(sorted(f.items()))
-            if drop is None and key in self.cache:
+        # First try full filter match (with cache reuse)
+        tried_keys = set()
+
+        def _try_search(cand):
+            key = tuple(sorted(cand.items()))
+            if key in tried_keys:
+                return None
+            tried_keys.add(key)
+            if key in self.cache:
                 cached = self.cache[key]
-                if len(cached) == 1:
+                if len(cached) == 1 and (len(cand) == len(slots) or not self.committed_contradicted):
                     return cached[0]["product_id"]
                 if len(cached) == 0:
-                    continue
+                    return None
             self.searches_used += 1
-            hits = self.tools.search(query, f, k=1)
-            if hits:
-                return hits[0]["product_id"]
+            hits = self.tools.search(query, cand, k=1)
+            return hits[0]["product_id"] if hits else None
+
+        hit = _try_search(f)
+        if hit:
+            return hit
+
+        # Single-slot drop-one relaxations preserve size/brand/category before cumulative backoff
+        for drop in ("min_price", "max_price", "colour", "brand", "size"):
+            if drop not in f:
+                continue
+            cand = dict(f)
+            cand.pop(drop, None)
+            hit = _try_search(cand)
+            if hit:
+                return hit
+
+        # Cumulative confidence-aware backoff when 2+ slots conflict
+        for drop in ("min_price", "max_price", "colour", "size", "brand", "category"):
+            if drop not in f:
+                continue
+            f.pop(drop, None)
+            hit = _try_search(f)
+            if hit:
+                return hit
         return self.committed

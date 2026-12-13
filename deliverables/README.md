@@ -40,7 +40,7 @@ To measure generalisation honestly without overfitting to `dev.jsonl`, an indepe
   - `DELAY=1, MIN_SLOTS=4`: `dev` `41.33` (`0` wrong), `heldout_llm_tune` `40.51` (`0` wrong), `mutation` `41.46` (`0` wrong).
   - `DELAY=2, MIN_SLOTS=4`: `dev` `39.89` (`0` wrong), `heldout_llm_tune` `39.54` (`0` wrong), `mutation` `39.97` (`0` wrong).
   - `DELAY=1, MIN_SLOTS=5`: `dev` `41.05` (`0` wrong), `heldout_llm_tune` `39.94` (`0` wrong), `mutation` `40.99` (`0` wrong).
-- **Optional Embedding Fallback (`AGENT_SEMANTIC_FALLBACK=1`, OFF by default)**: Dropped `heldout_llm_tune` accuracy from `0.985 -> 0.970` (`40.51 -> 39.85`) and increased latency from `0.291 -> 1.331 ms/word`; kept disabled by default.
+- **Optional Embedding Fallback (`SHELFWARD_SEMANTIC_FALLBACK=1`, OFF by default)**: Dropped `heldout_llm_tune` accuracy from `0.985 -> 0.970` (`40.51 -> 39.85`) and increased latency from `0.291 -> 1.331 ms/word`; kept disabled by default.
 
 ## Audit & Repository Artifacts
 

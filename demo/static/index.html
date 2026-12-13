@@ -38,6 +38,25 @@
       --font-ui: "Hanken Grotesk", "Helvetica Neue", sans-serif;
       --font-mono: "JetBrains Mono", "Consolas", monospace;
       --font-hi: "Mukta", "Hanken Grotesk", sans-serif;
+      /* Aliases used by the Under-the-hood styles (previously undefined) */
+      --font-serif: var(--font-display);
+      --font-sans: var(--font-ui);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      /* Sticky chrome offsets, measured in JS */
+      --topbar-h: 0px;
+      --dock-h: 0px;
+      --plank: #CFC5B4;
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    html {
+      scrollbar-color: #CFC5B4 var(--paper);
+      scroll-padding-top: calc(var(--topbar-h) + var(--dock-h) + 12px);
     }
 
     *,
@@ -98,12 +117,62 @@
       border: 0;
     }
 
-    /* 1. Slim Top Bar */
+    /* 1. Slim Top Bar (sticky from tablet up so live status stays in view) */
     .topbar {
       border-bottom: 1px solid var(--line);
       background: var(--paper);
       position: relative;
       z-index: 30;
+    }
+
+    @media (min-width: 761px) {
+      .topbar {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    .live-stat {
+      display: none;
+      align-items: center;
+      gap: 7px;
+    }
+
+    body.stage-offscreen .live-stat {
+      display: inline-flex;
+      animation: fadeIn 200ms var(--ease-out) both;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .live-stat.is-hold .live-dot {
+      background: var(--saffron);
+    }
+
+    .live-stat.is-corr .live-dot {
+      background: var(--plum);
+    }
+
+    .live-stat.is-commit .live-dot {
+      background: var(--pine);
+    }
+
+    @media (max-width: 760px) {
+      body.stage-offscreen .live-stat {
+        display: none;
+      }
+    }
+
+    @media (min-width: 761px) and (max-width: 1180px) {
+      body.stage-offscreen #statLatency {
+        display: none;
+      }
     }
 
     .topbar-inner {
@@ -265,15 +334,6 @@
       padding: 8px 0 22px;
       border-bottom: 1px solid var(--line);
       animation: riseIn 320ms var(--ease-out) both;
-    }
-
-    .hero-kicker {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--ink-2);
-      margin: 0 0 10px;
     }
 
     .hero h1 {
@@ -516,7 +576,7 @@
       grid-template-columns: 1.28fr 0.92fr;
       gap: 24px;
       margin-top: 24px;
-      align-items: start;
+      align-items: stretch;
       animation: riseIn 360ms 220ms var(--ease-out) both;
     }
 
@@ -526,10 +586,75 @@
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: var(--shadow-warm);
-      min-height: 380px;
       min-width: 0;
       display: flex;
       flex-direction: column;
+    }
+
+    .stage-sentence {
+      min-height: 380px;
+    }
+
+    .stage-sentence .sentence-canvas {
+      flex: 0 0 auto;
+    }
+
+    .stage-sentence .tokens-flow {
+      min-height: 120px;
+    }
+
+    /* Where the pulled product lands: an outlined, empty tag until a commit */
+    .pull-slot {
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    /* Same footprint as the price tag, so the stage never jumps when the product lands */
+    .pull-placeholder {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-height: 186px;
+      padding: 16px 18px 16px 24px;
+      border: 1px dashed #D3CABA;
+      border-radius: 2px 14px 14px 2px;
+      color: var(--ink-2);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .pull-placeholder::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 18px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px dashed #BDB3A2;
+    }
+
+    .pull-placeholder p {
+      margin: 0;
+      max-width: 50ch;
+    }
+
+    .pull-placeholder .pull-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .pull-slot.has-product .pull-placeholder,
+    .pull-slot.is-idle .pull-placeholder {
+      display: none;
+    }
+
+    .pull-slot .shelf-product {
+      margin-top: 0;
     }
 
     .stage-head {
@@ -591,12 +716,16 @@
       display: inline-flex;
       align-items: baseline;
       font-family: var(--font-display);
-      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-      line-height: 1.35;
+      font-size: clamp(1.4rem, 2.45vw, 2rem);
+      line-height: 1.32;
       color: var(--ink);
       padding-bottom: 3px;
       border-bottom: 2.5px solid transparent;
       animation: tokenEnter 220ms var(--ease-out) both;
+    }
+
+    .tokens-flow .word-tok.is-settled {
+      animation: none;
     }
 
     .word-tok.tok-num {
@@ -697,6 +826,11 @@
       transform: translateY(4px);
       transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
       z-index: 15;
+    }
+
+    .tok-tip.is-flip {
+      left: auto;
+      right: 0;
     }
 
     .word-tok.tok-hazard:hover .tok-tip,
@@ -826,7 +960,45 @@
     /* Right: The Shelf (Garment Label Tags + Funnel + Pulled Price Tag) */
     .tags-list {
       display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .tags-list #tag-category {
+      grid-column: 1 / -1;
+    }
+
+    .tags-list .garment-tag:not(#tag-category) {
+      grid-template-columns: 60px minmax(0, 1fr);
+      gap: 8px;
+      padding-right: 10px;
+    }
+
+    .tags-list .tag-val {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Narrow shelf panel (tablet two-column stage): one tag per row so values don't wrap */
+    .stage-shelf {
+      container-type: inline-size;
+    }
+
+    @container (max-width: 440px) {
+      .tags-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .tags-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .tags-list .garment-tag:not(#tag-category) {
+        grid-template-columns: 78px 1fr;
+        gap: 12px;
+      }
     }
 
     .garment-tag {
@@ -913,27 +1085,71 @@
       flex-shrink: 0;
     }
 
-    /* Candidate Funnel */
+    /* Candidate Funnel: big count + mini planogram of the 1,074 products */
     .funnel-box {
-      margin-top: 16px;
-      padding: 12px 14px;
+      margin-top: 18px;
+      padding-top: 16px;
       border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
     }
 
-    .funnel-head {
+    .funnel-figure {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
-    .funnel-count {
-      font-family: var(--font-mono);
-      font-size: 1.05rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
+    .funnel-num {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 4.4vw, 3.6rem);
+      font-weight: 500;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      font-variation-settings: "opsz" 96, "SOFT" 30;
+      font-variant-numeric: lining-nums proportional-nums;
       color: var(--ink);
+      transition: color 240ms var(--ease-out);
+    }
+
+    .funnel-num.is-unique {
+      color: var(--pine);
+    }
+
+    .funnel-num.is-empty {
+      color: var(--plum);
+    }
+
+    .funnel-caption {
+      font-size: 0.92rem;
+      color: var(--ink-2);
+      line-height: 1.3;
+    }
+
+    .funnel-caption strong {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .mini-shelf {
+      display: none;
+      position: relative;
+    }
+
+    .funnel-box.has-mini .mini-shelf {
+      display: block;
+    }
+
+    .funnel-box.has-mini .funnel-track {
+      display: none;
+    }
+
+    #miniShelfCanvas {
+      display: block;
+      width: 100%;
+      height: 158px;
+      cursor: crosshair;
     }
 
     .funnel-track {
@@ -970,6 +1186,35 @@
     .shelf-product.visible {
       display: block;
       animation: tagPull 360ms var(--ease-spring) both;
+    }
+
+    /* While the committed dot is travelling from the shelf, hold the tag back */
+    .shelf-product.visible.is-awaiting {
+      animation-delay: 430ms;
+      min-height: 186px;
+    }
+
+    .shelf-product.is-awaiting .pine-stamp {
+      animation-delay: 600ms;
+    }
+
+    .shelf-product.is-awaiting .verify-row.verified .verify-check path {
+      animation-delay: 760ms;
+    }
+
+    .commit-flyer {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
+      border-radius: 50%;
+      background: var(--pine);
+      box-shadow: 0 0 0 2px var(--card), 0 6px 14px rgba(20, 112, 91, 0.28);
+      pointer-events: none;
+      z-index: 70;
+      will-change: transform, opacity;
     }
 
     @keyframes tagPull {
@@ -1079,13 +1324,13 @@
       }
     }
 
-    /* 4. THE TIMELINE */
+    /* 4. THE TIMELINE: candidate descent chart (1,074 -> 1, word by word) */
     .timeline-card {
       margin-top: 20px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 16px 22px 20px;
+      padding: 20px 24px 18px;
       box-shadow: var(--shadow-warm);
       min-width: 0;
       max-width: 100%;
@@ -1094,52 +1339,261 @@
     .timeline-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 4px;
+      gap: 6px 18px;
       flex-wrap: wrap;
+    }
+
+    .descent-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2vw, 1.6rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      font-variation-settings: "opsz" 48, "SOFT" 40;
+      margin: 0;
+    }
+
+    .descent-summary {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-2);
+    }
+
+    .descent-summary strong {
+      color: var(--pine);
+      font-weight: 600;
     }
 
     .timeline-scroll {
       overflow-x: auto;
-      padding: 18px 8px 10px;
+      padding: 4px 0 2px;
       position: relative;
       max-width: 100%;
+      scrollbar-width: thin;
     }
 
     .timeline-track {
       position: relative;
-      display: inline-flex;
-      align-items: center;
       min-width: 100%;
-      gap: 0;
+      min-height: 120px;
     }
 
-    .timeline-track::before {
-      content: "";
-      position: absolute;
-      left: 22px;
-      right: 22px;
-      top: 50%;
-      height: 1px;
-      background: var(--line);
-      z-index: 0;
+    .descent-svg {
+      position: relative;
+      z-index: 1;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Pinned y-axis: only when the chart is wider than its card and scrolls sideways */
+    .d-yaxis {
+      display: none;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      width: 0;
+      height: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .timeline-scroll.is-scrollable .d-yaxis {
+      display: block;
+    }
+
+    .d-yaxis svg {
+      display: block;
+      overflow: visible;
+    }
+
+    .d-yaxis .d-axis-bg {
+      fill: var(--card);
+    }
+
+    .d-yaxis .d-axis-edge {
+      stroke: var(--line);
+      stroke-width: 1;
+      opacity: 0;
+      transition: opacity 160ms var(--ease-out);
+    }
+
+    .timeline-scroll.is-scrolled .d-yaxis .d-axis-edge {
+      opacity: 1;
+    }
+
+    .d-grid {
+      stroke: #EEE8DC;
+      stroke-width: 1;
+    }
+
+    .d-axis {
+      stroke: #DDD5C7;
+      stroke-width: 1;
+    }
+
+    .d-tick,
+    .d-rowlbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      fill: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .d-path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .d-path.is-post {
+      stroke: var(--pine);
+    }
+
+    .d-path.is-ghost {
+      stroke: #D9D1C3;
+    }
+
+    .d-path.is-new {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: dDraw 300ms var(--ease-out) forwards;
+    }
+
+    @keyframes dDraw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .d-band {
+      fill: var(--pine);
+      opacity: 0.07;
+    }
+
+    .d-commit-rule {
+      stroke: var(--pine);
+      stroke-width: 1.5;
+    }
+
+    .d-end-rule {
+      stroke: var(--ink);
+      stroke-width: 1.5;
+    }
+
+    .d-commit-lbl {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      fill: var(--pine);
+    }
+
+    .d-end-lbl {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      fill: var(--ink);
+    }
+
+    .d-early {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 17px;
+      fill: var(--pine);
+    }
+
+    .d-hold {
+      stroke: var(--saffron);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 0.1 5;
+    }
+
+    .d-corr {
+      stroke: var(--plum);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .d-search {
+      fill: var(--accent-ink);
+      stroke: var(--card);
+      stroke-width: 2;
+    }
+
+    .d-conf {
+      fill: #D6CDBE;
+    }
+
+    .d-conf.is-cur {
+      fill: var(--ink-2);
+    }
+
+    .d-word {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      fill: var(--ink-2);
+    }
+
+    .d-word.is-cur {
+      fill: var(--ink);
+      font-weight: 600;
+    }
+
+    .d-word.is-struck {
+      text-decoration: line-through;
+      fill: var(--plum);
+    }
+
+    .d-future {
+      stroke: #DDD5C7;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+
+    .d-curlbl {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: var(--ink);
+      paint-order: stroke;
+      stroke: var(--card);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .d-curlbl.is-unique {
+      fill: var(--pine);
     }
 
     .tl-node {
-      position: relative;
-      z-index: 1;
-      flex: 1 0 46px;
-      min-width: 46px;
-      min-height: 44px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      width: 44px;
+      height: 44px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       background: transparent;
       border: none;
+      border-radius: 50%;
       padding: 0;
       cursor: pointer;
+      transition: transform 260ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .tl-node.is-future {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .tl-dot {
@@ -1147,7 +1601,8 @@
       height: 12px;
       border-radius: 50%;
       background: var(--card);
-      border: 2px solid var(--line);
+      border: 2px solid #C9C0B0;
+      box-shadow: 0 0 0 2px var(--card);
       transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), background 160ms var(--ease-out);
     }
 
@@ -1157,7 +1612,7 @@
     }
 
     .tl-node.is-active .tl-dot {
-      box-shadow: 0 0 0 4px var(--accent-glow);
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 5px var(--accent-glow);
       border-color: var(--accent);
     }
 
@@ -1210,20 +1665,22 @@
 
     .tl-playhead {
       position: absolute;
-      top: 0;
+      top: 14px;
+      bottom: 0;
       left: 0;
       width: 2px;
-      height: 100%;
-      background: var(--accent);
+      margin-left: -1px;
+      background: var(--accent-soft);
       pointer-events: none;
       opacity: 0;
-      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+      z-index: 0;
+      transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out);
     }
 
     .tl-playhead::before {
       content: "";
       position: absolute;
-      top: -5px;
+      top: -6px;
       left: -4px;
       border-left: 5px solid transparent;
       border-right: 5px solid transparent;
@@ -1231,7 +1688,9 @@
     }
 
     .tl-inspect {
-      margin-top: 6px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--ink-2);
@@ -1371,27 +1830,373 @@
       animation: riseIn 240ms var(--ease-out) both;
     }
 
-    .bench-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 16px;
-      margin: 18px 0;
-      padding: 16px 0;
-      border-top: 1px solid var(--line);
+    .bench-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px 20px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--line);
     }
 
-    .bench-kpi-num {
+    .bench-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      font-variation-settings: "opsz" 72, "SOFT" 40;
+      margin: 0;
+      line-height: 1.05;
+    }
+
+    .bench-head p {
+      margin: 6px 0 0;
+      color: var(--ink-2);
+      font-size: 0.94rem;
+      max-width: 68ch;
+    }
+
+    .score-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+      gap: 24px 36px;
+      align-items: start;
+      margin: 22px 0 26px;
+    }
+
+    @media (max-width: 900px) {
+      .score-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* The receipt: evaluate.py's score itemised line by line */
+    .score-receipt {
+      position: relative;
+      background: #FBF8F1;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 18px 18px 16px;
       font-family: var(--font-mono);
-      font-size: 1.55rem;
-      font-weight: 600;
+      font-size: 12px;
+      color: var(--ink);
+      -webkit-mask: radial-gradient(circle 5px at 50% 0, transparent 98%, #000) 50% 0 / 14px 100% repeat-x;
+      mask: radial-gradient(circle 5px at 50% 0, transparent 98%, #000) 50% 0 / 14px 100% repeat-x;
+    }
+
+    .rcpt-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 10.5px;
+      color: var(--ink-2);
+      padding: 6px 0 10px;
+      border-bottom: 1px dashed #D3CABA;
+    }
+
+    .rcpt-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px 76px;
+      column-gap: 8px;
+      align-items: baseline;
+    }
+
+    .rcpt-cols {
+      padding: 10px 0 4px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+    }
+
+    .rcpt-cols span:not(:first-child),
+    .rcpt-val {
+      text-align: right;
       font-variant-numeric: tabular-nums;
+    }
+
+    .rcpt-line {
+      padding: 7px 0;
+      border-bottom: 1px dotted #DDD5C7;
+      animation: printIn 280ms var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+
+    .rcpt-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rcpt-item small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-2);
+      margin-top: 1px;
+    }
+
+    .rcpt-key {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      transform: translateY(1px);
+    }
+
+    .k-correct {
+      background: var(--accent);
+    }
+
+    .k-early {
+      background: var(--pine);
+    }
+
+    .k-wrong {
+      background: var(--plum);
+    }
+
+    .k-waste {
+      background: var(--price);
+    }
+
+    .k-cap {
+      background: transparent;
+      border: 1px solid var(--ink-2);
+    }
+
+    .rcpt-val.is-base {
+      color: var(--ink-2);
+    }
+
+    .rcpt-total {
+      padding: 12px 0 4px;
+      animation: printIn 280ms var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+
+    .rcpt-total .rcpt-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .rcpt-total .rcpt-val {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: lining-nums proportional-nums;
+    }
+
+    .rcpt-total .rcpt-val.is-base {
+      font-size: 1.25rem;
+    }
+
+    .rcpt-foot {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #D3CABA;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    @keyframes printIn {
+      from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(-3px);
+      }
+
+      to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translateY(0);
+      }
+    }
+
+    .chart-block h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .chart-block p {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      color: var(--ink-2);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.8rem;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Score waterfall: HTML bars so labels keep their size at every width */
+    .sw {
+      display: grid;
+      row-gap: 12px;
+      margin-top: 8px;
+    }
+
+    .sw-row {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      align-items: center;
+      column-gap: 12px;
+      padding-right: 52px;
+    }
+
+    .sw-name {
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      font-weight: 600;
       color: var(--ink);
     }
 
-    .bench-kpi-lbl {
-      font-size: 0.82rem;
+    .sw-track {
+      position: relative;
+      height: 34px;
+    }
+
+    .sw-grid {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 1px;
+      background: #EEE8DC;
+    }
+
+    .sw-seg {
+      position: absolute;
+      top: 8px;
+      height: 18px;
+      border-radius: 3px;
+    }
+
+    .sw-seg.is-giveback {
+      top: 9px;
+      height: 16px;
+      background: var(--card);
+      border: 1.5px solid;
+      border-radius: 2px;
+    }
+
+    .sw-rule {
+      position: absolute;
+      top: 3px;
+      height: 28px;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--ink);
+    }
+
+    .sw-val {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .sw-axis .sw-track {
+      height: 16px;
+    }
+
+    .sw-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
       color: var(--ink-2);
+    }
+
+    @media (max-width: 600px) {
+      .sw-row {
+        grid-template-columns: 68px minmax(0, 1fr);
+        column-gap: 8px;
+        padding-right: 44px;
+      }
+
+      .sw-name {
+        font-size: 0.84rem;
+      }
+    }
+
+    .bench-runner {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .bench-runner-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .bench-runner-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 500;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .bench-runner-head p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-2);
+    }
+
+    .score-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .score-bar {
+      width: 90px;
+      height: 6px;
+      border-radius: 3px;
+      background: #EFEAE0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .score-bar span {
+      display: block;
+      height: 100%;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+    }
+
+    .bench-table-wrap {
+      overflow-x: auto;
     }
 
     table.bench-table {
@@ -1416,6 +2221,36 @@
       border-bottom: 1px solid var(--line);
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
+    }
+
+    table.bench-table th:not(:first-child),
+    table.bench-table td:not(:first-child) {
+      text-align: right;
+    }
+
+    table.bench-table td:first-child {
+      font-family: var(--font-ui);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      table.bench-table {
+        font-size: 0.8rem;
+      }
+
+      table.bench-table th,
+      table.bench-table td {
+        padding: 9px 4px;
+      }
+
+      table.bench-table th {
+        font-size: 9.5px;
+        letter-spacing: 0.04em;
+      }
+
+      table.bench-table .score-bar {
+        display: none;
+      }
     }
 
     /* Developer View Toggle */
@@ -1535,6 +2370,28 @@
         max-width: 220px;
         white-space: normal;
       }
+
+      .pull-placeholder {
+        min-height: 150px;
+        padding: 14px 14px 14px 24px;
+        font-size: 0.86rem;
+      }
+
+      .aisle-head {
+        gap: 4px 12px;
+      }
+
+      .score-receipt {
+        padding: 16px 12px 14px;
+      }
+
+      .rcpt-grid {
+        grid-template-columns: minmax(0, 1fr) 64px 60px;
+      }
+
+      .bench-panel {
+        padding: 18px 14px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1543,8 +2400,15 @@
       *::before,
       *::after {
         animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+      }
+
+      /* Scroll-linked rail fill becomes a stepped indicator driven by the aisle in view */
+      .rail-progress span {
+        animation: none !important;
+        transform: scaleY(var(--aisle-step, 0)) !important;
       }
     }
 
@@ -1572,46 +2436,65 @@
     }
 
     .hood-section {
-      margin-top: 26px;
-      padding-top: 24px;
+      margin-top: 40px;
+      padding-top: 34px;
       border-top: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
     .hood-head {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px 24px;
       flex-wrap: wrap;
     }
 
     .hood-head h2 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
       font-weight: 500;
-      letter-spacing: -0.02em;
-      margin: 2px 0 0;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      font-variation-settings: "opsz" 96, "SOFT" 50;
+      margin: 0;
     }
 
     .hood-sub {
-      font-size: 0.9rem;
+      font-size: 0.98rem;
       color: var(--ink-2);
-      margin: 2px 0 0;
+      margin: 10px 0 0;
+      max-width: 62ch;
+    }
+
+    .hood-badge {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
     }
 
     .hood-controls {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 14px;
       flex-wrap: wrap;
+    }
+
+    @media (min-width: 761px) {
+      .hood-dock {
+        position: sticky;
+        top: var(--topbar-h);
+        z-index: 20;
+        box-shadow: 0 12px 22px -20px rgba(60, 40, 10, 0.45);
+      }
     }
 
     .hood-transport {
@@ -1621,11 +2504,19 @@
       flex-wrap: wrap;
     }
 
+    .transport-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--line);
+      margin: 0 4px;
+    }
+
     .hood-btn {
-      font-family: var(--font-sans);
+      font-family: var(--font-ui);
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 6px 11px;
+      min-height: 34px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--paper);
@@ -1634,11 +2525,16 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+      transition: background 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
     }
 
     .hood-btn:hover {
       border-color: var(--ink-2);
+    }
+
+    .hood-btn:disabled {
+      opacity: 0.55;
+      cursor: progress;
     }
 
     .hood-btn.is-primary {
@@ -1655,6 +2551,35 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent-ink);
+    }
+
+    /* Grouped controls: one hairline frame instead of a row of loose pills */
+    .btn-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+    }
+
+    .btn-group .hood-btn {
+      border-color: transparent;
+      background: transparent;
+      min-height: 32px;
+    }
+
+    .btn-group .hood-btn:hover {
+      background: var(--card);
+      border-color: var(--line);
+    }
+
+    .btn-group .hood-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--card);
     }
 
     .hood-scrub-wrap {
@@ -1676,62 +2601,201 @@
       font-size: 0.78rem;
       color: var(--ink-2);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
+    /* Plain-language reasoning: full hairline frame + leading state dot */
     .hood-reasoning {
+      position: relative;
       background: var(--card);
       border: 1px solid var(--line);
-      border-left: 4px solid var(--accent);
       border-radius: var(--radius-md);
-      padding: 12px 16px;
-      font-size: 0.94rem;
-      line-height: 1.48;
+      padding: 12px 14px 12px 34px;
+      font-size: 0.92rem;
+      line-height: 1.5;
       color: var(--ink);
-      transition: border-left-color 180ms ease;
+      transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .hood-reasoning::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 19px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
     }
 
     .hood-reasoning.state-commit {
-      border-left-color: var(--pine);
+      border-color: rgba(20, 112, 91, 0.35);
       background: #F4FBF8;
     }
 
+    .hood-reasoning.state-commit::before {
+      background: var(--pine);
+    }
+
     .hood-reasoning.state-corr {
-      border-left-color: var(--plum);
+      border-color: rgba(122, 62, 101, 0.35);
       background: #FBF6F9;
     }
 
+    .hood-reasoning.state-corr::before {
+      background: var(--plum);
+    }
+
     .hood-reasoning.state-hold {
-      border-left-color: var(--saffron);
+      border-color: rgba(233, 162, 28, 0.5);
       background: #FEF9EE;
     }
 
-    .hood-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
-      box-shadow: 0 1px 0 rgba(29, 27, 24, 0.03);
-    }
-
-    .hood-card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+    .hood-reasoning.state-hold::before {
+      background: var(--saffron);
     }
 
     .hood-grid-2 {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
-      gap: 16px;
+      gap: 20px 28px;
     }
 
     @media (max-width: 900px) {
       .hood-grid-2 {
         grid-template-columns: 1fr;
       }
+    }
+
+    /* ---- Walk the aisle: six pipeline stages laid out down the page ---- */
+    .aisle-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .aisle-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rail-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+    }
+
+    .aisles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .aisle {
+      padding: 26px 0 32px;
+      border-top: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .aisle-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .aisle-num {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4vw, 3.3rem);
+      font-weight: 400;
+      line-height: 0.82;
+      letter-spacing: -0.04em;
+      font-variation-settings: "opsz" 144, "SOFT" 100;
+      font-variant-numeric: lining-nums;
+      color: #D9D0C0;
+      transition: color 360ms var(--ease-out);
+    }
+
+    .aisle.is-here .aisle-num {
+      color: var(--accent);
+    }
+
+    .aisle-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      font-variation-settings: "opsz" 36, "SOFT" 40;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .aisle-desc {
+      margin: 5px 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-2);
+      max-width: 70ch;
+    }
+
+    .aisle-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .aisle-desc .aisle-readout::before {
+      content: "·";
+      margin: 0 8px;
+      color: #BDB3A2;
+    }
+
+    .aisle-backoffice .aisle-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .office-block+.office-block {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .office-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .office-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .office-note {
+      font-size: 0.86rem;
+      color: var(--ink-2);
+      margin: 2px 0 0;
+    }
+
+    .sub-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Shelf-rail pipeline */
@@ -1741,10 +2805,57 @@
       overflow-x: auto;
     }
 
+    .rail-progress {
+      display: none;
+      position: absolute;
+      left: 8px;
+      top: 22px;
+      bottom: 22px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .rail-progress span {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform-origin: top center;
+      transform: scaleY(var(--aisle-progress, 0));
+    }
+
+    @supports (animation-timeline: view()) {
+      .aisle-layout {
+        timeline-scope: --aisles;
+      }
+
+      .aisles {
+        view-timeline: --aisles block;
+      }
+
+      .rail-progress span {
+        animation: railFill linear both;
+        animation-timeline: --aisles;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+
+    @keyframes railFill {
+      from {
+        transform: scaleY(0);
+      }
+
+      to {
+        transform: scaleY(1);
+      }
+    }
+
     .rail-tag {
       position: absolute;
       top: 0;
       left: 0;
+      z-index: 2;
       transform: translateX(0);
       background: var(--accent);
       color: var(--on-accent);
@@ -1755,7 +2866,7 @@
       border-radius: 4px 8px 8px 4px;
       white-space: nowrap;
       pointer-events: none;
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+      transition: transform 260ms var(--ease-out), background 180ms var(--ease-out);
       box-shadow: 0 2px 6px rgba(43, 115, 214, 0.25);
     }
 
@@ -1797,12 +2908,13 @@
     .rail-station {
       position: relative;
       text-align: left;
+      font-family: var(--font-ui);
       padding: 10px 10px 9px;
       border-radius: var(--radius-md);
       border: 1px solid var(--line);
       background: var(--paper);
       cursor: pointer;
-      transition: border-color 150ms ease, background 150ms ease;
+      transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out);
     }
 
     .rail-station:hover,
@@ -1856,17 +2968,104 @@
     }
 
     .rail-popover {
-      margin-top: 10px;
       padding: 10px 12px;
       border-radius: var(--radius-md);
-      border: 1px dashed var(--line);
+      border: 1px dashed #D3CABA;
       background: var(--paper);
       font-size: 0.82rem;
+      line-height: 1.45;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 8px 12px;
       flex-wrap: wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* Wide screens: the rail becomes a sticky aisle directory on the left */
+    @media (min-width: 1100px) {
+      .aisle-layout {
+        display: grid;
+        grid-template-columns: 284px minmax(0, 1fr);
+        gap: 0 44px;
+        align-items: start;
+      }
+
+      .aisle-rail {
+        position: sticky;
+        top: calc(var(--topbar-h) + var(--dock-h) + 18px);
+        max-height: calc(100vh - var(--topbar-h) - var(--dock-h) - 30px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        padding: 2px 6px 6px 2px;
+      }
+
+      .aisles>.aisle:first-child {
+        border-top: none;
+        padding-top: 6px;
+      }
+
+      .rail-track-wrap {
+        padding: 14px 0 4px 26px;
+        overflow: visible;
+      }
+
+      .rail-progress {
+        display: block;
+      }
+
+      .rail-stations {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .rail-station {
+        padding: 10px 12px 9px;
+      }
+
+      .rail-st-note {
+        display: none;
+      }
+
+      .aisle-rail>.btn-group {
+        display: flex;
+        flex-wrap: nowrap;
+      }
+
+      .aisle-rail>.btn-group .hood-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        font-size: 0.76rem;
+        padding: 6px 8px;
+        white-space: nowrap;
+      }
+
+      .rail-station::before {
+        content: "";
+        position: absolute;
+        left: -22px;
+        top: 50%;
+        margin-top: -5px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--paper);
+        border: 2px solid var(--plank);
+        transition: background 220ms var(--ease-out), border-color 220ms var(--ease-out);
+      }
+
+      .rail-station.is-here::before {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .rail-tag {
+        left: auto;
+        right: 10px;
+        max-width: 132px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
     /* Safety Gatekeeper */
@@ -2010,17 +3209,17 @@
 
     #shelfFieldCanvas {
       width: 100%;
-      height: 270px;
+      height: 300px;
       display: block;
       border-radius: var(--radius-md);
-      background: var(--paper);
+      background: var(--card);
       border: 1px solid var(--line);
       cursor: crosshair;
     }
 
     @media (max-width: 640px) {
       #shelfFieldCanvas {
-        height: 360px;
+        height: 420px;
       }
     }
 
@@ -2318,6 +3517,8 @@
       <div class="topbar-right">
         <span class="mono-stat" id="statSearches">searches used: <strong>0</strong></span>
         <span class="mono-stat" id="statLatency">ms/word: <strong>0.00</strong></span>
+        <span class="mono-stat live-stat" id="statLive" aria-hidden="true"><span class="live-dot"></span><span
+            id="statLiveText">ready</span></span>
         <a href="#underTheHood" class="nav-link" id="hoodNavLink" style="text-decoration:none;">Under the hood</a>
         <button class="nav-link" id="benchBtn" type="button" aria-pressed="false">Benchmark</button>
         <button class="nav-link" id="tuneBtn" type="button" aria-expanded="false">Tune</button>
@@ -2356,9 +3557,9 @@
 
   <main class="page">
     <section class="hero" id="liveView">
-      <p class="hero-kicker">Anticipatory retail assistant</p>
       <h1>It's already <em>walking</em> to the shelf.</h1>
-      <p class="hero-sub">Word-by-word filter extraction, correction tracking, and cautious early commitment.</p>
+      <p class="hero-sub">An anticipatory retail assistant: word-by-word filter extraction, correction tracking, and
+        cautious early commitment.</p>
 
       <div class="composer">
         <label class="sr-only" for="inputText">Shopping request</label>
@@ -2403,8 +3604,8 @@
 
       <!-- 3. THE STAGE -->
       <section class="stage" aria-label="Live prediction stage">
-        <!-- LEFT: THE SENTENCE -->
-        <div class="stage-panel">
+        <!-- LEFT: THE SENTENCE (and the tag it ends up pulling) -->
+        <div class="stage-panel stage-sentence">
           <div class="stage-head">
             <span class="section-label">The sentence</span>
             <span class="stage-count" id="wordProgress">0 / 0 words</span>
@@ -2440,10 +3641,18 @@
               </div>
             </div>
           </div>
+
+          <div class="pull-slot is-idle" id="pullSlot">
+            <div class="pull-placeholder" id="pullPlaceholder">
+              <p class="pull-title">Nothing pulled from the shelf yet.</p>
+              <p>Shelfward shows a product only when a single match survives every safety check.</p>
+            </div>
+            <article class="shelf-product" id="productCard" aria-live="polite"></article>
+          </div>
         </div>
 
         <!-- RIGHT: THE SHELF -->
-        <div class="stage-panel">
+        <div class="stage-panel stage-shelf">
           <div class="stage-head">
             <span class="section-label">The shelf</span>
             <span class="stage-count" id="confidenceReadout">confidence 0%</span>
@@ -2472,30 +3681,32 @@
             </div>
           </div>
 
-          <div class="funnel-box">
-            <div class="funnel-head">
-              <span class="section-label">Candidate funnel</span>
-              <span class="funnel-count"><span id="funnelNum">1074</span> <span
-                  style="font-size:12px;color:var(--ink-2);font-weight:400;">of <span
-                    id="funnelTotal">1074</span></span></span>
+          <div class="funnel-box" id="funnelBox">
+            <div class="funnel-figure">
+              <span class="funnel-num" id="funnelNum">1,074</span>
+              <span class="funnel-caption">of <strong id="funnelTotal">1,074</strong> catalogue products still
+                match</span>
+            </div>
+            <div class="mini-shelf" id="miniShelf">
+              <canvas id="miniShelfCanvas" aria-hidden="true"></canvas>
             </div>
             <div class="funnel-track">
               <div class="funnel-fill" id="funnelBar"></div>
             </div>
           </div>
-
-          <article class="shelf-product" id="productCard" aria-live="polite"></article>
         </div>
       </section>
 
-      <!-- 4. THE TIMELINE -->
-      <section class="timeline-card" aria-label="Word-by-word timeline">
+      <!-- 4. CANDIDATE DESCENT (decision timeline) -->
+      <section class="timeline-card" aria-labelledby="descentTitle">
         <div class="timeline-head">
-          <span class="section-label">Decision timeline</span>
-          <span class="stage-count">Hover or tap any dot to inspect what changed</span>
+          <h2 class="descent-title" id="descentTitle">Candidate descent</h2>
+          <p class="descent-summary" id="descentSummary">Stream a request to watch 1,074 products narrow to one.</p>
         </div>
         <div class="timeline-scroll" id="timelineScroll">
           <div class="timeline-track" id="timelineTrack">
+            <div class="d-yaxis" aria-hidden="true"><svg id="descentAxis"></svg></div>
+            <svg class="descent-svg" id="descentSvg" role="img" aria-label="No request streamed yet"></svg>
             <div class="tl-playhead" id="tlPlayhead"></div>
           </div>
         </div>
@@ -2513,27 +3724,29 @@
       </div>
     </section>
 
-    <!-- 5. UNDER THE HOOD -->
-    <section id="underTheHood" class="hood-section" aria-label="Under the hood live inspection">
+    <!-- 5. UNDER THE HOOD: walk the six aisles every word passes through -->
+    <section id="underTheHood" class="hood-section" aria-labelledby="hoodTitle">
       <div class="hood-head">
         <div>
-          <span class="section-label">Word-by-word internals</span>
-          <h2>Under the hood</h2>
-          <p class="hood-sub">Real parser events, safety gates, search cost, and how 1,074 catalogue items narrow down.
-          </p>
+          <h2 id="hoodTitle">Under the hood</h2>
+          <p class="hood-sub">Every word walks the same six aisles. Scroll through them to see the real parser events,
+            safety gates, search cost, and how 1,074 catalogue items narrow down.</p>
         </div>
-        <span class="hood-readout" id="hoodSummaryBadge">Ready</span>
+        <span class="hood-readout hood-badge" id="hoodSummaryBadge">Ready</span>
       </div>
 
-      <!-- Scrubber & Playback Transport -->
-      <div class="hood-controls" role="region" aria-label="Trace playback controls">
+      <!-- Scrubber & playback transport (sticks under the top bar while you walk the aisles) -->
+      <div class="hood-controls hood-dock" id="hoodDock" role="region" aria-label="Trace playback controls">
         <div class="hood-transport">
           <button type="button" class="hood-btn is-primary" id="hoodPlayBtn">Play</button>
           <button type="button" class="hood-btn" id="hoodPrevBtn" aria-label="Step back one word">Back</button>
           <button type="button" class="hood-btn" id="hoodNextBtn" aria-label="Step forward one word">Next</button>
-          <button type="button" class="hood-btn" data-speed-mult="0.5">0.5x</button>
-          <button type="button" class="hood-btn active" data-speed-mult="1">1x</button>
-          <button type="button" class="hood-btn" data-speed-mult="2">2x</button>
+          <span class="transport-sep" aria-hidden="true"></span>
+          <div class="btn-group" role="group" aria-label="Playback speed">
+            <button type="button" class="hood-btn" data-speed-mult="0.5">0.5x</button>
+            <button type="button" class="hood-btn active" data-speed-mult="1">1x</button>
+            <button type="button" class="hood-btn" data-speed-mult="2">2x</button>
+          </div>
         </div>
         <div class="hood-scrub-wrap">
           <input type="range" id="hoodScrub" min="0" max="0" value="0" aria-label="Scrub word position" />
@@ -2541,197 +3754,241 @@
         </div>
       </div>
 
-      <!-- Live Plain-Language Reasoning Strip -->
-      <div class="hood-reasoning" id="hoodReasoning" role="status" aria-live="polite">
-        Stream a request above to step through what Shelfward noticed at each word.
-      </div>
-
-      <!-- Shelf-Rail Pipeline -->
-      <article class="hood-card" aria-label="6-stage Shelf-Rail pipeline">
-        <div class="hood-card-head">
-          <div>
+      <div class="aisle-layout" id="aisleLayout">
+        <!-- Shelf-rail pipeline: a sticky aisle directory on wide screens -->
+        <aside class="aisle-rail" aria-label="Six-stage shelf-rail pipeline">
+          <div class="rail-head">
             <span class="section-label">Shelf-rail pipeline</span>
-            <span class="stage-count" id="railTimingReadout" style="margin-left:8px;">0.0 µs this word</span>
+            <span class="stage-count" id="railTimingReadout">0.0 µs this word</span>
           </div>
-          <div class="hood-transport">
+          <div class="btn-group" role="group" aria-label="Pipeline view">
             <button type="button" class="hood-btn active" data-rail-mode="runtime">Runtime (per word)</button>
             <button type="button" class="hood-btn" data-rail-mode="offline">Built offline (once)</button>
           </div>
-        </div>
-
-        <div class="rail-track-wrap" id="railTrackWrap">
-          <div class="rail-tag" id="railTag">word</div>
-          <div class="rail-stations" id="railStations"></div>
-        </div>
-        <div class="rail-popover" id="railDetailPopover">
-          Click any stage above to inspect the exact inputs, matched rules, and timings for this word.
-        </div>
-      </article>
-
-      <!-- Gatekeeper + Counted Search Ledger -->
-      <div class="hood-grid-2">
-        <article class="hood-card" id="hoodGatesCard" aria-label="Commit safety gates">
-          <div class="hood-card-head">
-            <span class="section-label">Commit gatekeeper</span>
-            <span class="stage-count" id="gateVerdictReadout">7 checks</span>
+          <div class="rail-track-wrap" id="railTrackWrap">
+            <div class="rail-progress" aria-hidden="true"><span></span></div>
+            <div class="rail-tag" id="railTag">word</div>
+            <div class="rail-stations" id="railStations"></div>
           </div>
-          <div class="gates-layout">
-            <div class="turnstile-box">
-              <svg width="78" height="72" viewBox="0 0 78 72" fill="none" aria-hidden="true">
-                <rect x="16" y="42" width="18" height="24" rx="4" fill="#E4DDD0" stroke="#1D1B18" stroke-width="1.4" />
-                <circle cx="26" cy="52" r="4" fill="#1D1B18" />
-                <line x1="8" y1="66" x2="70" y2="66" stroke="#1D1B18" stroke-width="1.5" stroke-linecap="round" />
-                <line id="turnstileArm" class="turnstile-arm" x1="26" y1="52" x2="68" y2="52" stroke="#E9A21C"
-                  stroke-width="4" stroke-linecap="round" />
-              </svg>
-              <span class="turnstile-caption" id="turnstileCaption">HOLDING</span>
+          <div class="hood-reasoning" id="hoodReasoning" role="status" aria-live="polite">
+            Stream a request above to step through what Shelfward noticed at each word.
+          </div>
+          <div class="rail-popover" id="railDetailPopover">
+            Click any stage above to inspect the exact inputs, matched rules, and timings for this word.
+          </div>
+        </aside>
+
+        <div class="aisles">
+          <!-- Aisle 01 -->
+          <section class="aisle" data-aisle="0" aria-labelledby="aisleTitle0">
+            <header class="aisle-head">
+              <span class="aisle-num" aria-hidden="true">01</span>
+              <div>
+                <h3 id="aisleTitle0">Clean &amp; split</h3>
+                <p class="aisle-desc">Punctuation, Devanagari &amp; UK prefixes, then each token is tagged by what the
+                  lexicon recognised.<span class="aisle-readout" id="xrayCountReadout">0 tokens</span></p>
+              </div>
+            </header>
+            <div class="xray-chips" id="xrayChips"></div>
+          </section>
+
+          <!-- Aisle 02 -->
+          <section class="aisle" data-aisle="1" aria-labelledby="aisleTitle1">
+            <header class="aisle-head">
+              <span class="aisle-num" aria-hidden="true">02</span>
+              <div>
+                <h3 id="aisleTitle1">Lexicon &amp; numbers</h3>
+                <p class="aisle-desc">Categories, synonyms, Hindi &amp; prices: spoken numbers are assembled into the
+                  value they mean and routed to a slot.</p>
+              </div>
+            </header>
+            <div class="num-tree-list" id="numTreeList"></div>
+          </section>
+
+          <!-- Aisle 03 -->
+          <section class="aisle" data-aisle="2" aria-labelledby="aisleTitle2">
+            <header class="aisle-head">
+              <span class="aisle-num" aria-hidden="true">03</span>
+              <div>
+                <h3 id="aisleTitle2">Correction check</h3>
+                <p class="aisle-desc">Edits, retractions &amp; negation guards: every value a slot has held, and what
+                  overwrote it.<span class="aisle-readout" id="slotLedgerCount">0 active slots</span></p>
+              </div>
+            </header>
+            <div class="slot-ledger-rows" id="slotLedgerRows"></div>
+            <div class="corr-arcs-box" id="corrArcsBox" style="display:none;"></div>
+          </section>
+
+          <!-- Aisle 04 -->
+          <section class="aisle" data-aisle="3" aria-labelledby="aisleTitle3">
+            <header class="aisle-head">
+              <span class="aisle-num" aria-hidden="true">04</span>
+              <div>
+                <h3 id="aisleTitle3">Filter slots</h3>
+                <p class="aisle-desc">Live 5-slot query memory, applied to all 1,074 products on 16 category
+                  shelves.<span class="aisle-readout" id="shelfMatchingBadge">1074 / 1074 matching</span></p>
+              </div>
+            </header>
+            <div class="shelf-field-wrap">
+              <canvas id="shelfFieldCanvas" aria-label="Catalogue shelf field: 1,074 products across 16 categories"
+                role="img"></canvas>
             </div>
-            <div class="gates-list" id="hoodGatesList"></div>
-          </div>
-        </article>
+          </section>
 
-        <article class="hood-card" id="hoodLedgerCard" aria-label="Counted search ledger">
-          <div class="hood-card-head">
-            <span class="section-label">Counted search ledger</span>
-            <span class="stage-count" id="ledgerBudgetReadout">0 of 4 budget</span>
-          </div>
-          <div class="receipt-paper">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span>CATALOGUE QUERY RECEIPT</span>
-              <span id="ledgerPenaltyReadout">waste penalty: -0.00</span>
+          <!-- Aisle 05 -->
+          <section class="aisle" data-aisle="4" aria-labelledby="aisleTitle4">
+            <header class="aisle-head">
+              <span class="aisle-num" aria-hidden="true">05</span>
+              <div>
+                <h3 id="aisleTitle4">Counted search</h3>
+                <p class="aisle-desc">Cached catalogue check (-0.02 waste): every query beyond the first costs score,
+                  so the ledger is kept like a receipt.<span class="aisle-readout" id="ledgerBudgetReadout">0 of 4
+                    budget</span></p>
+              </div>
+            </header>
+            <div class="receipt-paper">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>CATALOGUE QUERY RECEIPT</span>
+                <span id="ledgerPenaltyReadout">waste penalty: -0.00</span>
+              </div>
+              <div class="budget-bar" id="ledgerBudgetBar"></div>
+              <div class="ledger-rows" id="ledgerRows">
+                <div style="color:var(--ink-2);">No catalogue searches executed yet.</div>
+              </div>
             </div>
-            <div class="budget-bar" id="ledgerBudgetBar"></div>
-            <div class="ledger-rows" id="ledgerRows">
-              <div style="color:var(--ink-2);">No catalogue searches executed yet.</div>
+          </section>
+
+          <!-- Aisle 06 -->
+          <section class="aisle" data-aisle="5" aria-labelledby="aisleTitle5">
+            <header class="aisle-head">
+              <span class="aisle-num" aria-hidden="true">06</span>
+              <div>
+                <h3 id="aisleTitle5">Commit gate</h3>
+                <p class="aisle-desc">7 safety checks before locking, and what that patience buys against an agent
+                  that waits for the full sentence.<span class="aisle-readout" id="gateVerdictReadout">7
+                    checks</span></p>
+              </div>
+            </header>
+            <div class="hood-grid-2">
+              <div aria-label="Commit safety gates">
+                <div class="gates-layout">
+                  <div class="turnstile-box">
+                    <svg width="78" height="72" viewBox="0 0 78 72" fill="none" aria-hidden="true">
+                      <rect x="16" y="42" width="18" height="24" rx="4" fill="#E4DDD0" stroke="#1D1B18"
+                        stroke-width="1.4" />
+                      <circle cx="26" cy="52" r="4" fill="#1D1B18" />
+                      <line x1="8" y1="66" x2="70" y2="66" stroke="#1D1B18" stroke-width="1.5"
+                        stroke-linecap="round" />
+                      <line id="turnstileArm" class="turnstile-arm" x1="26" y1="52" x2="68" y2="52" stroke="#E9A21C"
+                        stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                    <span class="turnstile-caption" id="turnstileCaption">HOLDING</span>
+                  </div>
+                  <div class="gates-list" id="hoodGatesList"></div>
+                </div>
+              </div>
+              <div aria-label="Shelfward versus BaselineAgent race">
+                <h4 class="sub-title"><span>Shelfward vs BaselineAgent</span><span class="aisle-readout"
+                    id="raceLeadReadout">Running live...</span></h4>
+                <div id="raceLanesBody"></div>
+              </div>
             </div>
-          </div>
-        </article>
+          </section>
+
+          <!-- Back office -->
+          <section class="aisle aisle-backoffice" data-aisle="6" aria-labelledby="aisleTitle6">
+            <header class="aisle-head">
+              <div>
+                <h3 id="aisleTitle6">Back office</h3>
+                <p class="aisle-desc">Timing, replay against the dev set, and stress tests for the same sentence.</p>
+              </div>
+            </header>
+
+            <div class="office-block" aria-label="Word-by-word microsecond latency waterfall">
+              <div class="office-head">
+                <h4 class="office-title">Latency waterfall</h4>
+                <span class="aisle-readout" id="wfTotalReadout">0.0 µs</span>
+              </div>
+              <div class="wf-stack" id="wfStack"></div>
+              <div style="display:flex;gap:12px;font-size:0.74rem;color:var(--ink-2);margin-bottom:8px;flex-wrap:wrap;"
+                id="wfLegend"></div>
+              <div class="wf-bars" id="wfBars"></div>
+            </div>
+
+            <div class="office-block" aria-label="Dev request replay and evaluation overlay">
+              <div class="office-head">
+                <div>
+                  <h4 class="office-title">Dev set replay (300 requests)</h4>
+                  <p class="office-note">Test unseen tags and compare against the oracle earliest word.</p>
+                </div>
+                <label
+                  style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:600;cursor:pointer;">
+                  <input type="checkbox" id="evalOverlayToggle" />
+                  <span>Evaluation overlay (off-agent)</span>
+                </label>
+              </div>
+              <div class="dev-replay-controls">
+                <div class="btn-group" role="group" aria-label="Filter dev requests by tag">
+                  <button type="button" class="hood-btn active" data-dev-tag="all">All (300)</button>
+                  <button type="button" class="hood-btn" data-dev-tag="plain">Plain</button>
+                  <button type="button" class="hood-btn" data-dev-tag="correction">Correction</button>
+                  <button type="button" class="hood-btn" data-dev-tag="late_constraint">Late constraint</button>
+                  <button type="button" class="hood-btn" data-dev-tag="code_mixed">Code-mixed</button>
+                </div>
+              </div>
+              <div class="dev-replay-controls" style="margin-top:8px;">
+                <button type="button" class="hood-btn" id="devPrevBtn">Prev</button>
+                <select id="devReplaySelect" class="dev-replay-select" aria-label="Choose a dev request"></select>
+                <button type="button" class="hood-btn" id="devNextBtn">Next</button>
+                <button type="button" class="hood-btn is-primary" id="devLoadBtn">Stream selected</button>
+              </div>
+              <div class="eval-overlay-band" id="evalOverlayBand" style="display:none;"></div>
+            </div>
+
+            <div class="office-block" aria-label="Robustness lab mutations">
+              <div class="office-head">
+                <div>
+                  <h4 class="office-title">Robustness lab</h4>
+                  <p class="office-note">Perturb the current sentence without changing intent.</p>
+                </div>
+                <button type="button" class="hood-btn" id="mutResetBtn" style="display:none;">Reset original</button>
+              </div>
+              <div class="dev-replay-controls" style="margin-bottom:10px;">
+                <div class="btn-group" role="group" aria-label="Perturbations">
+                  <button type="button" class="hood-btn" data-mut-kind="typo">Inject typo</button>
+                  <button type="button" class="hood-btn" data-mut-kind="synonym">Swap synonym</button>
+                  <button type="button" class="hood-btn" data-mut-kind="glued_size">Glue size token</button>
+                  <button type="button" class="hood-btn" data-mut-kind="trailing_edit">Add trailing edit</button>
+                  <button type="button" class="hood-btn" data-mut-kind="filler">Insert Hinglish filler</button>
+                  <button type="button" class="hood-btn" data-mut-kind="reorder">Reorder clauses</button>
+                </div>
+              </div>
+              <div id="mutResultNote" style="font-size:0.86rem;color:var(--ink-2);overflow-wrap:anywhere;">
+                Click any perturbation to test how Shelfward handles unseen wording, typos, glued sizes, or late
+                corrections live.
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
-
-      <!-- 1,074-item Catalogue Shelf Field -->
-      <article class="hood-card" id="hoodShelfFieldCard" aria-label="Catalogue shelf field across 16 categories">
-        <div class="hood-card-head">
-          <div>
-            <span class="section-label">Catalogue shelf field</span>
-            <span class="stage-count" style="margin-left:8px;">1,074 products arranged into 16 category shelves</span>
-          </div>
-          <span class="hood-readout" id="shelfMatchingBadge">1074 / 1074 matching</span>
-        </div>
-        <div class="shelf-field-wrap">
-          <canvas id="shelfFieldCanvas"></canvas>
-        </div>
-      </article>
-
-      <!-- Slot Memory Ledger + Number & Token X-ray -->
-      <div class="hood-grid-2">
-        <article class="hood-card" id="hoodSlotLedgerCard" aria-label="Slot memory ledger and correction arcs">
-          <div class="hood-card-head">
-            <span class="section-label">Slot memory &amp; edits</span>
-            <span class="stage-count" id="slotLedgerCount">0 active slots</span>
-          </div>
-          <div class="slot-ledger-rows" id="slotLedgerRows"></div>
-          <div class="corr-arcs-box" id="corrArcsBox" style="display:none;"></div>
-        </article>
-
-        <article class="hood-card" id="hoodXrayCard" aria-label="Token normalization and number parse tree">
-          <div class="hood-card-head">
-            <span class="section-label">Token &amp; number x-ray</span>
-            <span class="stage-count" id="xrayCountReadout">0 tokens</span>
-          </div>
-          <div class="xray-chips" id="xrayChips"></div>
-          <div class="num-tree-list" id="numTreeList"></div>
-        </article>
-      </div>
-
-      <!-- Shelfward vs Baseline Race + Latency Waterfall -->
-      <div class="hood-grid-2">
-        <article class="hood-card" id="hoodRaceCard" aria-label="Shelfward versus BaselineAgent race">
-          <div class="hood-card-head">
-            <span class="section-label">Shelfward vs BaselineAgent</span>
-            <span class="stage-count" id="raceLeadReadout">Running live...</span>
-          </div>
-          <div id="raceLanesBody"></div>
-        </article>
-
-        <article class="hood-card" id="hoodWaterfallCard" aria-label="Word-by-word microsecond latency waterfall">
-          <div class="hood-card-head">
-            <span class="section-label">Latency waterfall</span>
-            <span class="stage-count" id="wfTotalReadout">0.0 µs</span>
-          </div>
-          <div class="wf-stack" id="wfStack"></div>
-          <div style="display:flex;gap:12px;font-size:0.74rem;color:var(--ink-2);margin-bottom:8px;flex-wrap:wrap;"
-            id="wfLegend"></div>
-          <div class="wf-bars" id="wfBars"></div>
-        </article>
-      </div>
-
-      <!-- Dev Replay + Evaluation Overlay -->
-      <article class="hood-card" id="hoodDevReplayCard" aria-label="Dev request replay and evaluation overlay">
-        <div class="hood-card-head">
-          <div>
-            <span class="section-label">Dev set replay (300 requests)</span>
-            <span class="stage-count" style="margin-left:8px;">Test unseen tags and compare against oracle earliest
-              word</span>
-          </div>
-          <label
-            style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="evalOverlayToggle" />
-            <span>Evaluation overlay (off-agent)</span>
-          </label>
-        </div>
-        <div class="dev-replay-controls">
-          <button type="button" class="hood-btn active" data-dev-tag="all">All (300)</button>
-          <button type="button" class="hood-btn" data-dev-tag="plain">Plain</button>
-          <button type="button" class="hood-btn" data-dev-tag="correction">Correction</button>
-          <button type="button" class="hood-btn" data-dev-tag="late_constraint">Late constraint</button>
-          <button type="button" class="hood-btn" data-dev-tag="code_mixed">Code-mixed</button>
-          <button type="button" class="hood-btn" id="devPrevBtn">Prev</button>
-          <select id="devReplaySelect" class="dev-replay-select" aria-label="Choose a dev request"></select>
-          <button type="button" class="hood-btn" id="devNextBtn">Next</button>
-          <button type="button" class="hood-btn is-primary" id="devLoadBtn">Stream selected</button>
-        </div>
-        <div class="eval-overlay-band" id="evalOverlayBand" style="display:none;"></div>
-      </article>
-
-      <!-- Robustness Lab -->
-      <article class="hood-card" id="hoodRobustnessCard" aria-label="Robustness lab mutations">
-        <div class="hood-card-head">
-          <div>
-            <span class="section-label">Robustness lab</span>
-            <span class="stage-count" style="margin-left:8px;">Perturb the current sentence without changing
-              intent</span>
-          </div>
-          <button type="button" class="hood-btn" id="mutResetBtn" style="display:none;">Reset original</button>
-        </div>
-        <div class="dev-replay-controls" style="margin-bottom:8px;">
-          <button type="button" class="hood-btn" data-mut-kind="typo">Inject typo</button>
-          <button type="button" class="hood-btn" data-mut-kind="synonym">Swap synonym</button>
-          <button type="button" class="hood-btn" data-mut-kind="glued_size">Glue size token</button>
-          <button type="button" class="hood-btn" data-mut-kind="trailing_edit">Add trailing edit</button>
-          <button type="button" class="hood-btn" data-mut-kind="filler">Insert Hinglish filler</button>
-          <button type="button" class="hood-btn" data-mut-kind="reorder">Reorder clauses</button>
-        </div>
-        <div id="mutResultNote" style="font-size:0.82rem;color:var(--ink-2);">
-          Click any perturbation to test how Shelfward handles unseen wording, typos, glued sizes, or late corrections
-          live.
-        </div>
-      </article>
     </section>
 
 
     <!-- 7. Optional Benchmark Tab -->
-    <section class="bench-panel" id="benchPanel" aria-label="Benchmark evaluation summary">
-      <div class="stage-head">
-        <span class="section-label">Dev Benchmark Summary (evaluate.py)</span>
+    <section class="bench-panel" id="benchPanel" aria-labelledby="benchTitle">
+      <div class="bench-head">
+        <div>
+          <h2 id="benchTitle">Benchmark</h2>
+          <p>The dev-set score from <code>evaluate.py</code>, itemised the way the scorer adds it up.</p>
+        </div>
         <span class="stage-count" id="benchSource">loading...</span>
       </div>
       <div id="benchBody">Loading benchmark log...</div>
-      <div id="benchRunnerWrap" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);">
-        <div class="hood-card-head">
+      <div class="bench-runner" id="benchRunnerWrap">
+        <div class="bench-runner-head">
           <div>
-            <span class="section-label">Live evaluation runner &amp; charts</span>
-            <span class="stage-count" style="margin-left:8px;">Re-run real <code>evaluate.py</code> scoring against
-              development or held-out splits</span>
+            <h3>Live evaluation runner</h3>
+            <p>Re-run real <code>evaluate.py</code> scoring against development or held-out splits.</p>
           </div>
           <div class="hood-transport">
             <select id="evalDatasetSelect" class="dev-replay-select" style="min-width:210px;"
@@ -2744,9 +4001,9 @@
             <button type="button" class="hood-btn is-primary" id="runLiveEvalBtn">Run live evaluation</button>
           </div>
         </div>
-        <div id="liveEvalStatus" style="font-size:0.83rem;color:var(--ink-2);margin-top:6px;">
-          Click <strong>Run live evaluation</strong> to compute fresh accuracy, earliness, search count, and tag
-          breakdown charts.
+        <div id="liveEvalStatus" style="font-size:0.86rem;color:var(--ink-2);margin-top:6px;">
+          Click <strong>Run live evaluation</strong> to compute fresh accuracy, earliness, search count, and a
+          per-tag breakdown.
         </div>
         <div id="liveEvalCharts" style="margin-top:12px;"></div>
       </div>
@@ -2833,9 +4090,20 @@
     const funnelNum = document.getElementById("funnelNum");
     const funnelTotal = document.getElementById("funnelTotal");
     const funnelBar = document.getElementById("funnelBar");
+    const funnelBox = document.getElementById("funnelBox");
+    const miniShelfCanvas = document.getElementById("miniShelfCanvas");
+    const pullSlot = document.getElementById("pullSlot");
+    const descentSvg = document.getElementById("descentSvg");
+    const descentSummary = document.getElementById("descentSummary");
+    const statLive = document.getElementById("statLive");
+    const statLiveText = document.getElementById("statLiveText");
     const productCard = document.getElementById("productCard");
     const timelineTrack = document.getElementById("timelineTrack");
     const timelineScroll = document.getElementById("timelineScroll");
+    const descentAxis = document.getElementById("descentAxis");
+    timelineScroll.addEventListener("scroll", () => {
+      timelineScroll.classList.toggle("is-scrolled", timelineScroll.scrollLeft > 2);
+    }, { passive: true });
     const tlPlayhead = document.getElementById("tlPlayhead");
     const tlInspect = document.getElementById("tlInspect");
     const devToggle = document.getElementById("devToggle");
@@ -2866,6 +4134,22 @@
     let funnelRaf = null;
     let prevRenderedSlots = {};
     let activeJobId = 0;
+    let productCardKey = "";
+    let tokenRenderState = { sim: null, classes: [] };
+
+    // Word tooltips open to the left when the word sits near the right edge, so they never widen the page.
+    function fitTokenTips() {
+      const limit = document.documentElement.clientWidth - 8;
+      tokensFlow.querySelectorAll(".tok-tip").forEach(tip => {
+        tip.classList.remove("is-flip");
+        if (tip.getBoundingClientRect().right > limit) tip.classList.add("is-flip");
+      });
+    }
+    let lastStageView = { sim: null, idx: -1, shown: false };
+
+    const reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const prefersReducedMotion = () => reducedMotionMQ.matches;
+    const fmtInt = (v) => Number(v || 0).toLocaleString("en-US");
 
     // Topbar popovers & drawer
     const howBtn = document.getElementById("howBtn");
@@ -2914,6 +4198,143 @@
       }
     };
 
+    // BaselineAgent on dev.jsonl, as printed by `python evaluate.py --agent baseline --data dev.jsonl`.
+    // /api/benchmark only returns the logged Shelfward run, so the static view keeps this reference row.
+    const BASELINE_DEV = { requests: 300, accuracy: 0.527, early_share: 0, wrong_commits: 0, wasted: 0.53, score: 20.0 };
+
+    // evaluate.py: score = 100 * mean[(0.4 + 0.6 * early/n if correct) - 1.0 * wrong - 0.02 * min(wasted, 10)]
+    function scoreParts(s) {
+      const n = Math.max(1, s.requests || 1);
+      const parts = {
+        correct: 40 * (s.accuracy || 0),
+        early: 60 * (s.early_share || 0),
+        wrong: -100 * (s.wrong_commits || 0) / n,
+        waste: -2 * (s.wasted || 0),
+      };
+      const sum = parts.correct + parts.early + parts.wrong + parts.waste;
+      // Non-zero only when some request wasted more than the 10 searches the scorer caps at.
+      parts.cap = Math.abs((s.score || 0) - sum) >= 0.05 ? (s.score || 0) - sum : 0;
+      return parts;
+    }
+
+    const signed = (v) => `${v < 0 || Object.is(v, -0) ? "−" : "+"}${Math.abs(v).toFixed(2)}`;
+
+    function renderScoreReceipt(s, b, meta) {
+      const ps = scoreParts(s);
+      const pb = scoreParts(b);
+      const n = s.requests || 0;
+      const rows = [
+        { key: "k-correct", label: "Correct final answer", how: `40 × ${s.accuracy.toFixed(3)} accuracy`, a: ps.correct, z: pb.correct },
+        { key: "k-early", label: "Earliness", how: `60 × ${(s.early_share * 100).toFixed(1)}% of each request`, a: ps.early, z: pb.early },
+        { key: "k-wrong", label: "Wrong commits", how: `100 × ${s.wrong_commits} of ${n} requests`, a: ps.wrong, z: pb.wrong },
+        { key: "k-waste", label: "Wasted searches", how: `2 × ${(s.wasted || 0).toFixed(2)} per request`, a: ps.waste, z: pb.waste },
+      ];
+      if (ps.cap || pb.cap) {
+        rows.push({ key: "k-cap", label: "Search cap adjustment", how: "waste is capped at 10 per request", a: ps.cap, z: pb.cap });
+      }
+      const lines = rows.map((r, i) => `
+        <div class="rcpt-grid rcpt-line" style="--i:${i + 1}">
+          <span class="rcpt-item"><span class="rcpt-key ${r.key}" aria-hidden="true"></span><span>${escHtml(r.label)}<small>${escHtml(r.how)}</small></span></span>
+          <span class="rcpt-val">${signed(r.a)}</span>
+          <span class="rcpt-val is-base">${signed(r.z)}</span>
+        </div>`).join("");
+      const oracle = s.oracle_share != null ? ` (best possible ${(s.oracle_share * 100).toFixed(1)}%)` : "";
+      return `
+        <div class="score-receipt" aria-label="Score receipt">
+          <div class="rcpt-head"><span>${escHtml(meta.title)}</span><span>${n} requests</span></div>
+          <div class="rcpt-grid rcpt-cols"><span>Item</span><span>Shelfward</span><span>Baseline</span></div>
+          ${lines}
+          <div class="rcpt-grid rcpt-total" style="--i:${rows.length + 1}">
+            <span class="rcpt-label">Score</span>
+            <span class="rcpt-val">${s.score.toFixed(1)}</span>
+            <span class="rcpt-val is-base">${b.score.toFixed(1)}</span>
+          </div>
+          <div class="rcpt-foot">
+            Earliness ${(s.early_words || 0).toFixed(2)} words before the end, ${(s.early_share * 100).toFixed(1)}% of the request${oracle}.
+            ${(s.searches || 0).toFixed(2)} searches per request.${meta.note ? ` ${escHtml(meta.note)}` : ""}
+          </div>
+        </div>`;
+    }
+
+    function renderScoreWaterfall(s, b) {
+      const agents = [
+        { name: "Shelfward", p: scoreParts(s), score: s.score },
+        { name: "Baseline", p: scoreParts(b), score: b.score },
+      ];
+      const peak = Math.max(...agents.map(a => a.p.correct + a.p.early), ...agents.map(a => a.score), 10);
+      const xMax = Math.ceil(peak / 10) * 10;
+      const pct = v => ((Math.max(0, v) / xMax) * 100).toFixed(2) + "%";
+      const span = (lo, hi) => (((Math.max(0, hi) - Math.max(0, lo)) / xMax) * 100).toFixed(2) + "%";
+      const ticks = [];
+      for (let t = 0; t <= xMax; t += 10) ticks.push(t);
+      const grid = ticks.map(t => `<span class="sw-grid" style="left:${pct(t)}"></span>`).join("");
+      const rows = agents.map(a => {
+        const c1 = a.p.correct;
+        const c2 = c1 + a.p.early;
+        let segs = "";
+        if (c1 > 0) segs += `<span class="sw-seg" style="left:0;width:calc(${span(0, c1)} - ${a.p.early > 0.05 ? 2 : 0}px);background:#2B73D6" title="Correct final answer ${signed(a.p.correct)}"></span>`;
+        if (a.p.early > 0.05) segs += `<span class="sw-seg" style="left:${pct(c1)};width:max(2px, ${span(c1, c2)});background:#14705B" title="Earliness ${signed(a.p.early)}"></span>`;
+        // Give-backs: penalties eat into the bar from its right end (outlined, so the loss stays visible).
+        let end = c2;
+        [["wrong", "#7A3E65", "Wrong commits"], ["waste", "#9A6208", "Wasted searches"], ["cap", "#5E5A52", "Search cap adjustment"]].forEach(([k, col, lbl]) => {
+          const v = a.p[k];
+          if (!v) return;
+          const from = end + v;
+          const lo = Math.min(from, end), hi = Math.max(from, end);
+          if (hi - lo > 0.01) {
+            segs += `<span class="sw-seg is-giveback" style="left:${pct(lo)};width:max(3px, ${span(lo, hi)});border-color:${col}" title="${lbl} ${signed(v)}"></span>`;
+          }
+          end = from;
+        });
+        segs += `<span class="sw-rule" style="left:${pct(a.score)}"></span>`;
+        segs += `<span class="sw-val" style="left:calc(${pct(Math.max(a.score, c2))} + 8px)">${a.score.toFixed(1)}</span>`;
+        return `<div class="sw-row"><span class="sw-name">${a.name}</span><div class="sw-track">${grid}${segs}</div></div>`;
+      }).join("");
+      const axis = `<div class="sw-row sw-axis" aria-hidden="true"><span></span><div class="sw-track">${ticks.map(t => `<span class="sw-tick" style="left:${pct(t)}">${t}</span>`).join("")}</div></div>`;
+      return `
+        <div class="chart-block">
+          <h3>Where the points come from</h3>
+          <p>Each bar adds what the agent earned, then hands back what it lost; the black rule is the final score.</p>
+          <div class="chart-legend" aria-hidden="true">
+            <span><span class="rcpt-key k-correct"></span>correct answer</span>
+            <span><span class="rcpt-key k-early"></span>earliness</span>
+            <span><span class="rcpt-key k-wrong"></span>wrong commits</span>
+            <span><span class="rcpt-key k-waste"></span>wasted searches</span>
+          </div>
+          <div class="sw" role="img" aria-label="Score breakdown: Shelfward ${s.score.toFixed(1)}, baseline ${b.score.toFixed(1)}">${rows}${axis}</div>
+        </div>`;
+    }
+
+    function renderTagTable(byTag) {
+      if (!byTag || !byTag.length) return "";
+      const maxScore = Math.max(60, ...byTag.map(t => t.score || 0));
+      const rows = byTag.map(t => `
+        <tr>
+          <td>${escHtml(t.tag)}</td>
+          <td>${t.requests}</td>
+          <td>${t.accuracy.toFixed(3)}</td>
+          <td>${t.wrong_commits}</td>
+          <td>${(t.early_share * 100).toFixed(1)}%</td>
+          <td><span class="score-cell"><span class="score-bar" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, (t.score / maxScore) * 100)).toFixed(1)}%"></span></span>${t.score.toFixed(1)}</span></td>
+        </tr>`).join("");
+      return `
+        <div class="bench-table-wrap">
+          <table class="bench-table">
+            <thead><tr><th>Tag</th><th>n</th><th>Accuracy</th><th>Wrong</th><th>Earliness</th><th>Score</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderBenchBody(s, b, byTag, meta) {
+      return `
+        <div class="score-layout">
+          ${renderScoreReceipt(s, b, meta)}
+          ${renderScoreWaterfall(s, b)}
+        </div>
+        ${renderTagTable(byTag)}`;
+    }
+
     async function loadBenchmark() {
       const benchSource = document.getElementById("benchSource");
       const benchBody = document.getElementById("benchBody");
@@ -2927,29 +4348,10 @@
         }
         const s = data.summary;
         benchSource.textContent = `${s.requests} requests · ${data.source}`;
-        const tagRows = (data.by_tag || []).map(t => `
-          <tr>
-            <td>${t.tag}</td>
-            <td>${t.requests}</td>
-            <td>${t.accuracy.toFixed(3)}</td>
-            <td>${t.wrong_commits}</td>
-            <td>${(t.early_share * 100).toFixed(1)}%</td>
-            <td>${t.score.toFixed(1)}</td>
-          </tr>
-        `).join("");
-        benchBody.innerHTML = `
-          <div class="bench-grid">
-            <div><div class="bench-kpi-num">${s.accuracy.toFixed(3)}</div><div class="bench-kpi-lbl">Accuracy (baseline 0.527)</div></div>
-            <div><div class="bench-kpi-num">${s.wrong_commits}</div><div class="bench-kpi-lbl">Wrong commits</div></div>
-            <div><div class="bench-kpi-num">${(s.early_share * 100).toFixed(1)}%</div><div class="bench-kpi-lbl">Earliness (avg ${s.early_words.toFixed(2)}w)</div></div>
-            <div><div class="bench-kpi-num">${s.searches.toFixed(2)}</div><div class="bench-kpi-lbl">Searches / request</div></div>
-            <div><div class="bench-kpi-num">${s.score.toFixed(1)}</div><div class="bench-kpi-lbl">Score (baseline 20.0)</div></div>
-          </div>
-          <table class="bench-table">
-            <thead><tr><th>Tag</th><th>n</th><th>Accuracy</th><th>Wrong</th><th>Earliness</th><th>Score</th></tr></thead>
-            <tbody>${tagRows}</tbody>
-          </table>
-        `;
+        benchBody.innerHTML = renderBenchBody(s, BASELINE_DEV, data.by_tag || [], {
+          title: "evaluate.py · dev set",
+          note: "Baseline column: BaselineAgent on the same split.",
+        });
       } catch {
         benchSource.textContent = "n/a";
         benchBody.textContent = "Unable to load benchmark summary.";
@@ -2992,12 +4394,13 @@
       const startVal = currentFunnelDisplayed;
       const startTime = performance.now();
       const dur = 440;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) {
+      funnelNum.classList.toggle("is-unique", targetVal === 1);
+      funnelNum.classList.toggle("is-empty", targetVal === 0);
+      funnelBar.style.transform = `scaleX(${Math.max(0.015, targetVal / Math.max(1, totalVal))})`;
+      funnelBar.classList.toggle("is-unique", targetVal === 1);
+      if (prefersReducedMotion() || startVal === targetVal) {
         currentFunnelDisplayed = targetVal;
-        funnelNum.textContent = String(targetVal);
-        funnelBar.style.transform = `scaleX(${Math.max(0.015, targetVal / Math.max(1, totalVal))})`;
-        funnelBar.classList.toggle("is-unique", targetVal === 1);
+        funnelNum.textContent = fmtInt(targetVal);
         return;
       }
       function tick(now) {
@@ -3005,14 +4408,12 @@
         const eased = 1 - Math.pow(1 - t, 3);
         const val = Math.round(startVal + (targetVal - startVal) * eased);
         currentFunnelDisplayed = val;
-        funnelNum.textContent = String(val);
+        funnelNum.textContent = fmtInt(val);
         if (t < 1) {
           funnelRaf = requestAnimationFrame(tick);
         }
       }
       funnelRaf = requestAnimationFrame(tick);
-      funnelBar.style.transform = `scaleX(${Math.max(0.015, targetVal / Math.max(1, totalVal))})`;
-      funnelBar.classList.toggle("is-unique", targetVal === 1);
     }
 
     function analyzeTokenEvents(steps) {
@@ -3118,18 +4519,21 @@
 
     function buildTimeline(sim, tokenMeta) {
       timelineTrack.querySelectorAll(".tl-node").forEach(el => el.remove());
+      descentRevealMax = -1;
+      descentLastIdx = -1;
       const steps = sim.steps || [];
       if (!steps.length) {
         tlPlayhead.style.opacity = "0";
         tlInspect.textContent = "Stream a request to inspect word-level decisions.";
         return;
       }
-      tlInspect.textContent = "Hover or focus a dot to inspect word-level decisions.";
+      tlInspect.textContent = "Hover, focus or tap a point on the line to inspect what changed at that word.";
       steps.forEach((s, idx) => {
         const tm = tokenMeta[idx];
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "tl-node";
+        btn.className = "tl-node is-future";
+        btn.tabIndex = -1;
         if (idx === steps.length - 1 && !s.commit && tm.eventKind === "neutral") {
           btn.classList.add("ev-final");
         } else if (tm.eventKind !== "neutral") {
@@ -3146,11 +4550,13 @@
         const describe = () => {
           const prevF = idx > 0 ? steps[idx - 1].filters : {};
           const curF = s.filters || {};
-          const diffs = Object.keys(curF).filter(k => curF[k] !== prevF[k]).map(k => `${k}: ${curF[k]}`);
-          const parts = [`#${s.index} "${s.word}"`];
+          const diffs = Object.keys(curF).filter(k => curF[k] !== prevF[k]).map(k => `${escHtml(k)}: ${escHtml(curF[k])}`);
+          const parts = [`#${s.index} "${escHtml(s.word)}"`];
+          const cnt = currentFunnel.counts?.[idx];
+          if (cnt != null) parts.push(`${fmtInt(cnt)} ${cnt === 1 ? "match" : "products"} left`);
           if (diffs.length) parts.push(diffs.join(", "));
-          if (tm.hazardMsg) parts.push(tm.hazardMsg);
-          if (s.commit) parts.push(`Shown to shopper (${s.commit})`);
+          if (tm.hazardMsg) parts.push(escHtml(tm.hazardMsg));
+          if (s.commit) parts.push(`Shown to shopper (${escHtml(s.commit)})`);
           tlInspect.innerHTML = `<strong>${parts[0]}</strong>${parts.length > 1 ? " — " + parts.slice(1).join(" · ") : " — listening"}`;
         };
         btn.onmouseenter = describe;
@@ -3165,6 +4571,302 @@
       });
     }
 
+    // ---------------------------------------------------------------
+    // Candidate descent: products still matching after each word (log scale)
+    // ---------------------------------------------------------------
+    let descentRevealMax = -1;
+    let descentLastIdx = -1;
+    const SLOT_HEX = { category: "#2B73D6", brand: "#7A3E65", size: "#14705B", max_price: "#9A6208" };
+
+    function descentCounts() {
+      const steps = currentSim?.steps || [];
+      const total = currentFunnel.total || 1074;
+      return steps.map((_, i) => (currentFunnel.counts && currentFunnel.counts[i] != null) ? currentFunnel.counts[i] : total);
+    }
+
+    function drawDescent(stepIdx) {
+      const steps = currentSim?.steps || [];
+      const n = steps.length;
+      const total = currentFunnel.total || 1074;
+      if (!n) {
+        descentSvg.innerHTML = "";
+        descentSvg.removeAttribute("width");
+        descentSvg.removeAttribute("height");
+        descentSvg.setAttribute("aria-label", "No request streamed yet");
+        descentAxis.innerHTML = "";
+        timelineScroll.classList.remove("is-scrollable", "is-scrolled");
+        timelineTrack.style.width = "";
+        timelineTrack.style.height = "";
+        descentSummary.textContent = `Stream a request to watch ${fmtInt(total)} products narrow to one.`;
+        tlPlayhead.style.opacity = "0";
+        return;
+      }
+      const cur = Math.max(0, Math.min(n - 1, stepIdx));
+      const isForwardStep = cur === descentLastIdx + 1 && cur > descentRevealMax;
+      descentRevealMax = Math.max(descentRevealMax, cur);
+      const reveal = descentRevealMax;
+      const counts = descentCounts();
+      const tokenMeta = currentSim._tokenMeta || [];
+      const hasZero = counts.slice(0, reveal + 1).some(c => c === 0);
+
+      // Geometry: one column per word; minimum column width keeps labels legible on phones.
+      const padL = 78, padR = 22, top = 38, plotH = 150;
+      const avail = Math.max(280, timelineScroll.clientWidth);
+      const W = Math.max(avail, padL + padR + n * 54);
+      const cw = (W - padL - padR) / n;
+      const xc = i => padL + (i + 0.5) * cw;
+      const xl = i => padL + i * cw;
+      const plotBottom = top + plotH;
+      const logMax = Math.log10(Math.max(2, total));
+      const zeroY = plotBottom + 18;
+      const y = c => (c >= 1 ? top + plotH * (1 - Math.log10(c) / logMax) : zeroY);
+      const axisBottom = (hasZero ? zeroY : plotBottom) + 10;
+      const holdsY = axisBottom + 18;
+      const searchY = holdsY + 18;
+      const confY = searchY + 24;
+      const labelY = confY + 19;
+      const H = labelY + 12;
+      const right = W - padR;
+
+      let g = "";
+      // Axis labels are drawn twice: in the chart, and in the pinned overlay used when it scrolls sideways
+      let ax = `<rect class="d-axis-bg" x="0" y="0" width="${padL - 4}" height="${H}" /><line class="d-axis-edge" x1="${padL - 4.5}" x2="${padL - 4.5}" y1="${top - 26}" y2="${labelY - 14}" />`;
+      // Gridlines + ticks (log scale)
+      const ticks = [...new Set([total, 100, 10, 1].filter(t => t <= total && t >= 1))];
+      ticks.forEach(t => {
+        g += `<line class="d-grid" x1="${padL}" x2="${right}" y1="${y(t)}" y2="${y(t)}" />`;
+        const lbl = `<text class="d-tick" x="${padL - 10}" y="${y(t) + 3.5}" text-anchor="end">${fmtInt(t)}</text>`;
+        g += lbl;
+        ax += lbl;
+      });
+      if (hasZero) {
+        g += `<line class="d-grid" x1="${padL}" x2="${right}" y1="${zeroY}" y2="${zeroY}" />`;
+        const lbl = `<text class="d-tick" x="${padL - 10}" y="${zeroY + 3.5}" text-anchor="end">0</text>`;
+        g += lbl;
+        ax += lbl;
+      }
+      g += `<line class="d-axis" x1="${padL}" x2="${right}" y1="${axisBottom}" y2="${axisBottom}" />`;
+
+      // Commit region: the words that were still to come when the product was shown
+      const commitIdx = steps.findIndex(s => s.commit);
+      if (commitIdx >= 0 && commitIdx <= reveal) {
+        const early = (currentSim.total_words || n) - steps[commitIdx].index;
+        const bx = xc(commitIdx);
+        g += `<rect class="d-band" x="${bx}" y="${top - 26}" width="${Math.max(0, right - bx)}" height="${axisBottom - (top - 26)}" />`;
+        g += `<line class="d-commit-rule" x1="${bx}" x2="${bx}" y1="${top - 26}" y2="${axisBottom}" />`;
+        const lblRight = bx + 150 > right;
+        g += `<text class="d-commit-lbl" x="${lblRight ? bx - 7 : bx + 7}" y="${top - 14}" text-anchor="${lblRight ? "end" : "start"}">COMMITTED · ${escHtml(steps[commitIdx].commit)}</text>`;
+        if (early > 0) {
+          g += `<text class="d-early" x="${right - 8}" y="${top + 14}" text-anchor="end">${early} word${early === 1 ? "" : "s"} early</text>`;
+        }
+      } else if (reveal === n - 1 && currentSim.final_pid) {
+        const ex = xc(n - 1);
+        g += `<line class="d-end-rule" x1="${ex}" x2="${ex}" y1="${top - 26}" y2="${axisBottom}" />`;
+        g += `<text class="d-end-lbl" x="${ex - 7}" y="${top - 14}" text-anchor="end">SHOWN AT END · ${escHtml(currentSim.final_pid)}</text>`;
+      }
+
+      // Step line: the count changes at each word's column centre
+      const segPath = (from, to) => {
+        if (to < from) return "";
+        let d = `M ${from === 0 ? padL : xc(from - 1)} ${y(from === 0 ? total : counts[from - 1])}`;
+        for (let i = from; i <= to; i++) d += ` H ${xc(i)} V ${y(counts[i])}`;
+        return d;
+      };
+      const postFrom = commitIdx >= 0 ? commitIdx : Infinity;
+      const solidEnd = isForwardStep && cur > 0 ? cur - 1 : cur;
+      if (reveal > cur) {
+        g += `<path class="d-path is-ghost" d="${segPath(cur + 1, reveal)}" />`;
+      }
+      const preEnd = Math.min(solidEnd, postFrom - 1);
+      if (preEnd >= 0) g += `<path class="d-path" d="${segPath(0, preEnd)}" />`;
+      if (solidEnd >= postFrom) g += `<path class="d-path is-post" d="${segPath(postFrom, solidEnd)}" />`;
+      if (isForwardStep && cur > 0) {
+        g += `<path class="d-path is-new${cur >= postFrom ? " is-post" : ""}" pathLength="1" d="${segPath(cur, cur)}" />`;
+      } else if (isForwardStep && cur === 0) {
+        // first word: segment already included in the solid path
+      }
+
+      // Holds (saffron dots), open corrections (plum), counted searches, confidence
+      const rowLbls = `<text class="d-rowlbl" x="${padL - 10}" y="${holdsY + 3.5}" text-anchor="end">holds</text>`
+        + `<text class="d-rowlbl" x="${padL - 10}" y="${searchY + 3.5}" text-anchor="end">search</text>`
+        + `<text class="d-rowlbl" x="${padL - 10}" y="${confY - 2}" text-anchor="end">confidence</text>`;
+      g += rowLbls;
+      ax += rowLbls;
+      const barW = Math.min(12, cw * 0.28);
+      for (let i = 0; i <= reveal; i++) {
+        const f = steps[i].flags || {};
+        const x0 = xl(i) + 4, x1 = xl(i + 1) - 4;
+        if (f.open_corr) {
+          g += `<line class="d-corr" x1="${x0}" x2="${x1}" y1="${holdsY}" y2="${holdsY}" />`;
+        } else if (f.pending || f.tail_hazard || f.low_confidence) {
+          g += `<line class="d-hold" x1="${x0}" x2="${x1}" y1="${holdsY}" y2="${holdsY}" />`;
+        }
+        const prevS = i > 0 ? (steps[i - 1].searches_so_far || 0) : 0;
+        if ((steps[i].searches_so_far || 0) > prevS) {
+          g += `<circle class="d-search" cx="${xc(i)}" cy="${searchY}" r="4.5"><title>Counted search at word ${i + 1}</title></circle>`;
+        }
+        const h = Math.max(1, (steps[i].confidence || 0) * 14);
+        g += `<rect class="d-conf${i === cur ? " is-cur" : ""}" x="${xc(i) - barW / 2}" y="${confY - h}" width="${barW}" height="${h}" rx="1.5" />`;
+      }
+
+      // Word axis: spoken words only; words still to come are a short tick
+      const maxChars = Math.max(3, Math.floor((cw - 6) / 6.7));
+      for (let i = 0; i < n; i++) {
+        if (i > reveal) {
+          g += `<line class="d-future" x1="${xc(i)}" x2="${xc(i)}" y1="${labelY - 7}" y2="${labelY - 1}" />`;
+          continue;
+        }
+        const word = steps[i].word;
+        const label = word.length > maxChars ? word.slice(0, maxChars - 1) + "…" : word;
+        const tm = tokenMeta[i] || {};
+        const cls = `d-word${i === cur ? " is-cur" : ""}${tm.corrected ? " is-struck" : ""}`;
+        g += `<text class="${cls}" x="${xc(i)}" y="${labelY}" text-anchor="middle">${escHtml(label)}</text>`;
+        if (tm.slot && !tm.corrected) {
+          const col = tm.slot === "colour" ? (SWATCHES[steps[i].filters?.colour] || "#1D1B18") : (SLOT_HEX[tm.slot] || "#1D1B18");
+          const w = Math.min(cw - 10, label.length * 6.6);
+          g += `<line x1="${xc(i) - w / 2}" x2="${xc(i) + w / 2}" y1="${labelY + 5}" y2="${labelY + 5}" stroke="${col}" stroke-width="2" stroke-linecap="round" />`;
+        }
+      }
+
+      // Current count, labelled once beside the active point
+      const cc = counts[cur];
+      const ccy = y(cc);
+      const nearRight = xc(cur) + 90 > right;
+      g += `<text class="d-curlbl${cc === 1 ? " is-unique" : ""}" x="${nearRight ? xc(cur) - 11 : xc(cur) + 11}" y="${Math.max(top - 4, ccy - 9)}" text-anchor="${nearRight ? "end" : "start"}">${fmtInt(cc)} ${cc === 1 ? "match" : "left"}</text>`;
+
+      descentSvg.setAttribute("width", String(W));
+      descentSvg.setAttribute("height", String(H));
+      descentSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      descentSvg.innerHTML = g;
+      descentAxis.setAttribute("width", String(padL));
+      descentAxis.setAttribute("height", String(H));
+      descentAxis.setAttribute("viewBox", `0 0 ${padL} ${H}`);
+      descentAxis.innerHTML = ax;
+      timelineScroll.classList.toggle("is-scrollable", W > avail + 1);
+      timelineTrack.style.width = `${W}px`;
+      timelineTrack.style.height = `${H}px`;
+
+      // Clickable word markers sit on the line; unspoken words stay hidden
+      const nodes = timelineTrack.querySelectorAll(".tl-node");
+      nodes.forEach((node, i) => {
+        const firstPlacement = !node.dataset.placed;
+        if (firstPlacement) node.style.transition = "none";
+        node.style.transform = `translate(${xc(i) - 22}px, ${y(counts[i]) - 22}px)`;
+        if (firstPlacement) {
+          node.dataset.placed = "1";
+          void node.offsetWidth;
+          node.style.transition = "";
+        }
+        const future = i > reveal;
+        node.classList.toggle("is-future", future);
+        node.classList.toggle("is-active", i === cur);
+        node.tabIndex = future ? -1 : 0;
+      });
+
+      tlPlayhead.style.opacity = "1";
+      tlPlayhead.style.transform = `translateX(${xc(cur)}px)`;
+      if (timelineScroll.scrollWidth > timelineScroll.clientWidth + 2) {
+        timelineScroll.scrollTo({ left: Math.max(0, xc(cur) - timelineScroll.clientWidth / 2), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      }
+      descentLastIdx = cur;
+
+      // One-line summary (also the chart's accessible name)
+      const firstUnique = counts.findIndex(c => c === 1);
+      let summary;
+      if (commitIdx >= 0 && commitIdx <= reveal) {
+        const early = (currentSim.total_words || n) - steps[commitIdx].index;
+        summary = `${fmtInt(total)} → 1 by word ${firstUnique + 1} · committed at word ${commitIdx + 1} of ${n} · `;
+        descentSummary.innerHTML = `${escHtml(summary)}<strong>${early} word${early === 1 ? "" : "s"} early</strong>`;
+        summary += `${early} word${early === 1 ? "" : "s"} early`;
+      } else if (reveal < n - 1) {
+        summary = `${fmtInt(cc)} ${cc === 1 ? "match" : "left"} after word ${cur + 1} of ${n}`;
+        descentSummary.textContent = summary;
+      } else if (currentSim.final_pid) {
+        summary = `${fmtInt(total)} → ${fmtInt(counts[n - 1])} · resolved at the end of the request (${currentSim.final_pid})`;
+        descentSummary.textContent = summary;
+      } else {
+        summary = `${fmtInt(total)} → ${fmtInt(counts[n - 1])} · no single product matched`;
+        descentSummary.textContent = summary;
+      }
+      descentSvg.setAttribute("aria-label", `Candidate descent: ${summary}`);
+    }
+
+    function updateLiveStat(info) {
+      if (!statLive) return;
+      if (!info) {
+        statLive.className = "mono-stat live-stat";
+        statLiveText.textContent = "ready";
+        return;
+      }
+      const { stepIdx, steps, committed, flags, count } = info;
+      let state = "LISTENING";
+      let cls = "";
+      if (committed) {
+        state = "COMMITTED";
+        cls = " is-commit";
+      } else if (flags.open_corr) {
+        state = "EDIT";
+        cls = " is-corr";
+      } else if (flags.pending || flags.tail_hazard || flags.low_confidence) {
+        state = "HOLD";
+        cls = " is-hold";
+      } else if (stepIdx === steps.length - 1 && currentSim.final_pid) {
+        state = "SHOWN";
+        cls = " is-commit";
+      }
+      statLive.className = "mono-stat live-stat" + cls;
+      statLiveText.textContent = `w${stepIdx + 1}/${steps.length} · ${fmtInt(count)} left · ${state}`;
+    }
+
+    // ---------------------------------------------------------------
+    // Commit flight: the last remaining dot travels from the shelf to the tag
+    // ---------------------------------------------------------------
+    function inViewport(rect) {
+      return rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
+    }
+
+    function flyCommittedDot(pid) {
+      if (prefersReducedMotion()) return false;
+      const toRect = productCard.getBoundingClientRect();
+      let from = null;
+      if (funnelBox.classList.contains("has-mini") && miniShelf && catalogueSummary) {
+        const item = (catalogueSummary.items || []).find(it => it.id === pid);
+        const d = item ? miniShelf.layouts[item.idx] : null;
+        const cRect = miniShelfCanvas.getBoundingClientRect();
+        if (d && inViewport(cRect)) from = { x: cRect.left + d.x, y: cRect.top + d.y };
+      }
+      if (!from) {
+        const nRect = funnelNum.getBoundingClientRect();
+        if (inViewport(nRect)) from = { x: nRect.left + nRect.width / 2, y: nRect.top + nRect.height / 2 };
+      }
+      if (!from || !toRect.width || !inViewport(toRect)) return false;
+      const to = { x: toRect.left + 13, y: toRect.top + 22 };
+      const lift = Math.min(140, 50 + Math.abs(to.x - from.x) * 0.18);
+      const ctrl = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - lift };
+      const frames = [];
+      const N = 14;
+      for (let k = 0; k <= N; k++) {
+        const t = k / N;
+        const px = (1 - t) * (1 - t) * from.x + 2 * (1 - t) * t * ctrl.x + t * t * to.x;
+        const py = (1 - t) * (1 - t) * from.y + 2 * (1 - t) * t * ctrl.y + t * t * to.y;
+        const scale = k === 0 ? 0.6 : (k === N ? 0.75 : 1 + 0.35 * Math.sin(Math.PI * t));
+        frames.push({ transform: `translate(${px}px, ${py}px) scale(${scale.toFixed(3)})`, opacity: k === 0 ? 0 : 1, offset: t });
+      }
+      const flyer = document.createElement("div");
+      flyer.className = "commit-flyer";
+      flyer.setAttribute("aria-hidden", "true");
+      document.body.appendChild(flyer);
+      productCard.classList.add("is-awaiting");
+      const anim = flyer.animate(frames, { duration: 640, easing: "cubic-bezier(0.45, 0, 0.2, 1)", fill: "forwards" });
+      const done = () => {
+        flyer.remove();
+        setTimeout(() => productCard.classList.remove("is-awaiting"), 700);
+      };
+      anim.onfinish = done;
+      anim.oncancel = done;
+      return true;
+    }
+
     function renderStep(stepIdx) {
       if (!currentSim || !currentSim.steps || !currentSim.steps.length) {
         emptyState.style.display = "flex";
@@ -3176,10 +4878,15 @@
         statusPill.className = "status-pill";
         statusText.textContent = "Ready for request";
         updateSlots({});
-        funnelTotal.textContent = String(currentFunnel.total || 1074);
+        funnelTotal.textContent = fmtInt(currentFunnel.total || 1074);
         animateFunnelNumber(currentFunnel.total || 1074, currentFunnel.total || 1074);
         productCard.className = "shelf-product";
         productCard.innerHTML = "";
+        productCardKey = "";
+        pullSlot.className = "pull-slot is-idle";
+        lastStageView = { sim: currentSim, idx: -1, shown: false };
+        drawDescent(0);
+        updateLiveStat(null);
         devBox.textContent = "";
         if (VIZ_ENABLED && typeof renderHoodFrame === "function") {
           renderHoodFrame(0);
@@ -3199,7 +4906,9 @@
       statSearches.innerHTML = `searches used: <strong>${cur.searches_so_far}</strong>`;
       statLatency.innerHTML = `ms/word: <strong>${cur.latency_ms.toFixed(2)}</strong>`;
 
-      // Render word tokens up to stepIdx
+      // Render word tokens up to stepIdx (only words whose state changed animate again)
+      const prevTokenState = tokenRenderState.sim === currentSim ? tokenRenderState.classes : [];
+      const nextTokenState = [];
       tokensFlow.innerHTML = "";
       steps.slice(0, stepIdx + 1).forEach((s, i) => {
         const tm = tokenMeta[i];
@@ -3216,10 +4925,11 @@
           span.classList.add("tok-hazard");
           span.tabIndex = 0;
         }
-        if (VIZ_ENABLED && i === stepIdx) {
-          span.classList.add("tok-cursor");
-        }
         if (s.commit) span.classList.add("tok-commit");
+        const stateKey = span.className;
+        nextTokenState[i] = stateKey;
+        if (prevTokenState[i] === stateKey) span.classList.add("is-settled");
+        if (VIZ_ENABLED && i === stepIdx) span.classList.add("tok-cursor");
         span.textContent = s.word;
         if (tm.hazardMsg) {
           const tip = document.createElement("span");
@@ -3239,10 +4949,13 @@
         tokensFlow.appendChild(span);
       });
 
+      tokenRenderState = { sim: currentSim, classes: nextTokenState };
+
       const caret = document.createElement("span");
       caret.className = "caret";
       caret.setAttribute("aria-hidden", "true");
       tokensFlow.appendChild(caret);
+      fitTokenTips();
 
       // Plain-language status banner
       const committedSoFar = steps.slice(0, stepIdx + 1).find(s => s.commit);
@@ -3276,27 +4989,32 @@
       updateSlots(cur.filters || {});
       const fTotal = currentFunnel.total || 1074;
       const fCount = (currentFunnel.counts && currentFunnel.counts[stepIdx] !== undefined) ? currentFunnel.counts[stepIdx] : fTotal;
-      funnelTotal.textContent = String(fTotal);
+      funnelTotal.textContent = fmtInt(fTotal);
       animateFunnelNumber(fCount, fTotal);
 
       // Product card when committed OR at final word
       const isEnd = stepIdx === steps.length - 1;
-      if ((committedSoFar || isEnd) && currentSim.final_product) {
+      const showProduct = Boolean((committedSoFar || isEnd) && currentSim.final_product);
+      if (showProduct) {
         const p = currentSim.final_product;
         const early = committedSoFar ? (currentSim.total_words - committedSoFar.index) : 0;
         const unit = early === 1 ? "word" : "words";
         const stampText = committedSoFar ? `COMMITTED · ${early} ${unit} early` : `SHOWN AT END`;
         const verifiedClass = isEnd ? "verify-row verified" : "verify-row";
         const verifyLabel = isEnd ? "Matches the full request" : "Checking against remaining words...";
+        const cardKey = `${p.product_id}|${stampText}|${isEnd}`;
+        const sameCard = cardKey === productCardKey;
+        productCardKey = cardKey;
+        if (!sameCard) {
         productCard.className = "shelf-product visible";
         productCard.innerHTML = `
           <div class="stamp-row">
             <span class="pine-stamp ${committedSoFar ? "" : "at-end"}">${stampText}</span>
-            <span class="prod-price">₹${p.price}</span>
+            <span class="prod-price">₹${escHtml(p.price)}</span>
           </div>
-          <h3 class="prod-title">${p.title}</h3>
-          <div class="prod-meta">${p.product_id} · ${p.brand} · ${p.category} · ${p.colour}${p.size ? " · size " + p.size : ""}</div>
-          <p class="prod-desc">${p.description}</p>
+          <h3 class="prod-title">${escHtml(p.title)}</h3>
+          <div class="prod-meta">${escHtml(p.product_id)} · ${escHtml(p.brand)} · ${escHtml(p.category)} · ${escHtml(p.colour)}${p.size ? " · size " + escHtml(p.size) : ""}</div>
+          <p class="prod-desc">${escHtml(p.description)}</p>
           <div class="${verifiedClass}">
             <svg class="verify-check" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M4 10.5L8.2 14.5L16 6.5" stroke="#14705B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -3304,23 +5022,23 @@
             <span>${verifyLabel}</span>
           </div>
         `;
+        }
       } else {
         productCard.className = "shelf-product";
         productCard.innerHTML = "";
+        productCardKey = "";
+      }
+      pullSlot.className = "pull-slot" + (showProduct ? " has-product" : "");
+      const prevView = lastStageView;
+      lastStageView = { sim: currentSim, idx: stepIdx, shown: showProduct };
+      if (showProduct && !prevView.shown && prevView.sim === currentSim && stepIdx > prevView.idx) {
+        flyCommittedDot(committedSoFar ? committedSoFar.commit : currentSim.final_pid);
       }
 
-      // Update Timeline playhead
-      const nodes = timelineTrack.querySelectorAll(".tl-node");
-      nodes.forEach((n, idx) => n.classList.toggle("is-active", idx === stepIdx));
-      if (nodes[stepIdx]) {
-        const node = nodes[stepIdx];
-        const x = node.offsetLeft + node.offsetWidth / 2;
-        tlPlayhead.style.opacity = "1";
-        tlPlayhead.style.transform = `translateX(${x}px)`;
-        if (timelineScroll.scrollWidth > timelineScroll.clientWidth) {
-          node.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        }
-      }
+      // Candidate descent chart + compact live status for the sticky top bar
+      drawDescent(stepIdx);
+      updateLiveStat({ stepIdx, steps, committed: Boolean(committedSoFar), flags, count: fCount });
+      if (typeof applyLiveStatVisibility === "function") applyLiveStatVisibility();
 
       // Developer view raw state
       devBox.textContent = JSON.stringify({
@@ -3355,7 +5073,7 @@
           if (k === "colour") {
             const hex = SWATCHES[v] || "#1D1B18";
             tag.style.setProperty("--tag-accent", hex);
-            valEl.innerHTML = `<span class="swatch" style="background:${hex}"></span><span>${v}</span>`;
+            valEl.innerHTML = `<span class="swatch" style="background:${escHtml(hex)}"></span><span>${escHtml(v)}</span>`;
           } else if (k === "max_price") {
             valEl.textContent = `under ₹${v}`;
           } else {
@@ -3511,11 +5229,61 @@
     let hoodRailMode = "runtime";
     let hoodSelectedStage = 1;
     let catalogueSummary = null;
-    let shelfDotLayouts = [];
     let shelfCurrentSet = null;
     let shelfCurrentCommit = false;
-    let shelfAnimAlpha = null;
-    let shelfRafId = null;
+
+    // Walk-the-aisle: which aisle is in view, and where the travelling word tag sits
+    const railVerticalMQ = window.matchMedia("(min-width: 1100px)");
+    const aisleEls = Array.from(document.querySelectorAll(".aisle[data-aisle]"));
+    const aislesEl = document.querySelector(".aisles");
+    const aisleLayoutEl = document.getElementById("aisleLayout");
+    let hoodHereIdx = -1;
+    let railTagTargetIdx = 0;
+
+    function positionRailTag() {
+      const btn = railStationsEl && railStationsEl.children[railTagTargetIdx];
+      if (!btn) return;
+      if (railVerticalMQ.matches) {
+        railTagEl.style.transform = `translateY(${railStationsEl.offsetTop + btn.offsetTop - 10}px)`;
+      } else {
+        railTagEl.style.transform = `translateX(${railStationsEl.offsetLeft + btn.offsetLeft + Math.max(4, btn.offsetWidth * 0.15)}px)`;
+      }
+    }
+
+    function setHereAisle(idx) {
+      if (idx === hoodHereIdx) return;
+      hoodHereIdx = idx;
+      aisleEls.forEach(el => el.classList.toggle("is-here", Number(el.dataset.aisle) === idx));
+      Array.from(railStationsEl ? railStationsEl.children : []).forEach((b, i) => b.classList.toggle("is-here", i === idx));
+      if (aisleLayoutEl) aisleLayoutEl.style.setProperty("--aisle-step", String(Math.min(1, Math.max(0, (idx + 1) / aisleEls.length))));
+    }
+
+    if (VIZ_ENABLED && "IntersectionObserver" in window && aisleEls.length) {
+      const aisleIO = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) setHereAisle(Number(e.target.dataset.aisle));
+        });
+      }, { rootMargin: "-40% 0px -54% 0px" });
+      aisleEls.forEach(el => aisleIO.observe(el));
+    }
+
+    // Rail fill follows scroll through the aisles; CSS scroll timelines do this natively where supported
+    if (VIZ_ENABLED && aislesEl && aisleLayoutEl && !(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"))) {
+      let railTicking = false;
+      const updateRailProgress = () => {
+        railTicking = false;
+        const r = aislesEl.getBoundingClientRect();
+        const span = Math.max(1, r.height - window.innerHeight);
+        aisleLayoutEl.style.setProperty("--aisle-progress", Math.max(0, Math.min(1, -r.top / span)).toFixed(4));
+      };
+      window.addEventListener("scroll", () => {
+        if (!railTicking) {
+          railTicking = true;
+          requestAnimationFrame(updateRailProgress);
+        }
+      }, { passive: true });
+      updateRailProgress();
+    }
 
     const shelfDotTip = document.createElement("div");
     shelfDotTip.className = "shelf-dot-tip";
@@ -3683,12 +5451,12 @@
       } else if (stageId === 1) {
         const hits = (frame.tokens || []).filter(t => t.raw_word_index === frame.index - 1 && t.kind !== "filler" && t.kind !== "skipped");
         const desc = hits.length
-          ? hits.map(h => `<code>${escHtml(h.token)}</code> -> ${escHtml(h.kind)}${h.slot ? ` [${h.slot}=${h.value}]` : ""}${h.score != null && h.score < 1 ? ` (sim ${h.score})` : ""}`).join("; ")
+          ? hits.map(h => `<code>${escHtml(h.token)}</code> -> ${escHtml(h.kind)}${h.slot ? ` [${escHtml(h.slot)}=${escHtml(h.value)}]` : ""}${h.score != null && h.score < 1 ? ` (sim ${h.score})` : ""}`).join("; ")
           : `Token <code>${escHtml(frame.word)}</code> treated as benign filler/context.`;
         html = `<strong>Lexicon & numbers (${(frame.timing_us?.parse || 0).toFixed(1)} µs):</strong> ${desc}`;
       } else if (stageId === 2) {
         const corrs = (frame.events || []).filter(e => e.is_correction);
-        html = `<strong>Correction check:</strong> ${frame.flags?.open_corr ? "Open correction active — holding commits for new value." : (corrs.length ? `${corrs.length} edit(s) cleanly reconciled (${corrs.map(c => `${c.slot}: ${c.prev_value ?? "∅"} -> ${c.value ?? "∅"}`).join(", ")}).` : "No active correction or retraction.")}`;
+        html = `<strong>Correction check:</strong> ${frame.flags?.open_corr ? "Open correction active — holding commits for new value." : (corrs.length ? `${corrs.length} edit(s) cleanly reconciled (${corrs.map(c => `${escHtml(c.slot)}: ${escHtml(c.prev_value ?? "∅")} -> ${escHtml(c.value ?? "∅")}`).join(", ")}).` : "No active correction or retraction.")}`;
       } else if (stageId === 3) {
         const entries = Object.entries(frame.slots || {}).map(([k, v]) => `<code>${escHtml(k)}=${escHtml(v)}</code>`).join(" · ") || "none yet";
         html = `<strong>Filter slots:</strong> ${entries} -> matches <strong>${frame.candidate_count}</strong> of 1,074 products.`;
@@ -3702,194 +5470,300 @@
       railDetailPopover.innerHTML = `<div>${html}</div><span class="hood-readout">Word #${frame.index}</span>`;
     }
 
-    function computeShelfLayouts() {
-      if (!catalogueSummary || !shelfFieldCanvas) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const rect = shelfFieldCanvas.getBoundingClientRect();
-      const w = Math.max(300, Math.round(rect.width));
-      const h = Math.max(240, Math.round(rect.height));
-      if (shelfFieldCanvas.width !== w * dpr || shelfFieldCanvas.height !== h * dpr) {
-        shelfFieldCanvas.width = w * dpr;
-        shelfFieldCanvas.height = h * dpr;
-      }
-
-      const cats = catalogueSummary.categories || [];
-      const cols = w < 640 ? 2 : 4;
-      const rows = Math.ceil(cats.length / cols);
-      const padX = 12;
-      const padY = 10;
-      const cellW = (w - padX * 2) / cols;
-      const cellH = (h - padY * 2) / rows;
-
-      const byCat = {};
-      cats.forEach((c, ci) => { byCat[c.category] = { ci, c, items: [] }; });
-      (catalogueSummary.items || []).forEach(it => {
-        if (byCat[it.category]) byCat[it.category].items.push(it);
-      });
-
-      shelfDotLayouts = [];
-      shelfFieldCanvas._boards = [];
-
-      cats.forEach((c, ci) => {
-        const col = ci % cols;
-        const row = Math.floor(ci / cols);
-        const bx = padX + col * cellW + 4;
-        const by = padY + row * cellH + 4;
-        const bw = cellW - 8;
-        const bh = cellH - 8;
-        shelfFieldCanvas._boards.push({ category: c.category, total: c.count, x: bx, y: by, w: bw, h: bh });
-
-        const innerX = bx + 7;
-        const innerY = by + 18;
-        const innerW = bw - 14;
-        const innerH = Math.max(18, bh - 23);
-        const list = byCat[c.category].items;
-        const dotCols = Math.max(8, Math.floor(innerW / 6.2));
-        const dotRows = Math.max(1, Math.ceil(list.length / dotCols));
-        const stepX = innerW / dotCols;
-        const stepY = Math.min(6.4, innerH / dotRows);
-
-        list.forEach((item, k) => {
-          const dc = k % dotCols;
-          const dr = Math.floor(k / dotCols);
-          shelfDotLayouts[item.idx] = {
-            idx: item.idx,
-            item,
-            x: innerX + dc * stepX + stepX * 0.5,
-            y: innerY + dr * stepY + stepY * 0.5,
-          };
+    // ---------------------------------------------------------------
+    // Shelf renderer: 1,074 product dots standing on 16 category planks.
+    // One factory drives both the stage's mini planogram and the hood's full shelf field.
+    // ---------------------------------------------------------------
+    function catalogueByCategory() {
+      if (!catalogueSummary) return {};
+      if (!catalogueSummary._byCat) {
+        const byCat = {};
+        (catalogueSummary.categories || []).forEach(c => { byCat[c.category] = []; });
+        (catalogueSummary.items || []).forEach(it => {
+          if (byCat[it.category]) byCat[it.category].push(it);
         });
-      });
-
-      if (!shelfAnimAlpha || shelfAnimAlpha.length !== (catalogueSummary.items || []).length) {
-        shelfAnimAlpha = new Float32Array((catalogueSummary.items || []).length).fill(1);
+        catalogueSummary._byCat = byCat;
       }
+      return catalogueSummary._byCat;
     }
 
-    function drawShelfField(animateOnce = false) {
-      if (!catalogueSummary || !shelfFieldCanvas) return;
-      computeShelfLayouts();
-      const ctx = shelfFieldCanvas.getContext("2d");
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = shelfFieldCanvas.width / dpr;
-      const h = shelfFieldCanvas.height / dpr;
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
+    function fitLabel(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while (t.length > 2 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+      return t + "…";
+    }
 
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let needsMore = false;
-      const boards = shelfFieldCanvas._boards || [];
+    function createShelfRenderer(canvas, opts = {}) {
+      const r = {
+        canvas,
+        mini: Boolean(opts.mini),
+        layouts: [],
+        boards: [],
+        alpha: null,
+        raf: null,
+        restock: null,
+        awaitingRestock: false,
+        inView: true,
+        cssW: 0,
+        cssH: 0,
+      };
 
-      // Count active items per category
-      const catCounts = {};
-      if (shelfCurrentSet) {
-        shelfCurrentSet.forEach(idx => {
-          const d = shelfDotLayouts[idx];
-          if (d) catCounts[d.item.category] = (catCounts[d.item.category] || 0) + 1;
+      r.layout = () => {
+        if (!catalogueSummary || !canvas) return false;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        if (w < 60 || h < 60) return false;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        r.cssW = w;
+        r.cssH = h;
+        const cats = catalogueSummary.categories || [];
+        const byCat = catalogueByCategory();
+        const cols = r.mini ? 4 : (w < 640 ? 2 : 4);
+        const rows = Math.ceil(cats.length / cols);
+        const padX = r.mini ? 1 : 16;
+        const padY = r.mini ? 2 : 14;
+        const gapX = r.mini ? 10 : 20;
+        const gapY = r.mini ? 6 : 12;
+        const cellW = (w - padX * 2 - gapX * (cols - 1)) / cols;
+        const cellH = (h - padY * 2 - gapY * (rows - 1)) / rows;
+        const spacing = r.mini ? 3.7 : 6.4;
+        r.layouts = [];
+        r.boards = [];
+        cats.forEach((c, ci) => {
+          const col = ci % cols;
+          const row = Math.floor(ci / cols);
+          const bx = padX + col * (cellW + gapX);
+          const by = padY + row * (cellH + gapY);
+          const labelH = r.mini ? 11 : 15;
+          const plankY = r.mini ? by + cellH - labelH - 1 : by + cellH - 2;
+          const dotsTop = r.mini ? by + 2 : by + labelH + 4;
+          const dotsBottom = plankY - (r.mini ? 3 : 5);
+          const list = byCat[c.category] || [];
+          const dotCols = Math.max(6, Math.floor(cellW / spacing));
+          const dotRows = Math.max(1, Math.ceil(list.length / dotCols));
+          const stepX = cellW / dotCols;
+          const stepY = dotRows > 1 ? Math.min(spacing, (dotsBottom - dotsTop) / (dotRows - 1)) : spacing;
+          r.boards.push({ category: c.category, total: c.count, x: bx, y: by, w: cellW, h: cellH, plankY, ci });
+          list.forEach((item, k) => {
+            const dc = k % dotCols;
+            const dr = Math.floor(k / dotCols);
+            r.layouts[item.idx] = { idx: item.idx, item, board: ci, x: bx + dc * stepX + stepX / 2, y: dotsBottom - dr * stepY };
+          });
         });
-      }
+        const nItems = (catalogueSummary.items || []).length;
+        if (!r.alpha || r.alpha.length !== nItems) r.alpha = new Float32Array(nItems).fill(1);
+        return true;
+      };
 
-      // Draw shelf boards
-      boards.forEach(b => {
-        const activeN = shelfCurrentSet ? (catCounts[b.category] || 0) : b.total;
-        ctx.fillStyle = activeN > 0 ? "#FFFDF8" : "#F3EFE7";
-        ctx.strokeStyle = activeN > 0 && activeN <= 3 && shelfCurrentSet ? "#2B73D6" : "#E4DDD0";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(b.x, b.y, b.w, b.h, 6);
-        ctx.fill();
-        ctx.stroke();
+      r.draw = (instant = false) => {
+        if (r.raf) {
+          cancelAnimationFrame(r.raf);
+          r.raf = null;
+        }
+        if (!r.layout()) return;
+        const ctx = canvas.getContext("2d");
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, r.cssW, r.cssH);
+        const reduce = prefersReducedMotion();
+        const settleNow = instant || reduce || !r.inView;
+        const set = shelfCurrentSet;
+        const commit = shelfCurrentCommit;
+        const now = performance.now();
+        let needsMore = false;
 
-        ctx.fillStyle = activeN > 0 ? "#1D1B18" : "#9E978B";
-        ctx.font = "600 10px 'Hanken Grotesk', sans-serif";
-        const label = b.category.length > 13 ? b.category.slice(0, 12) + "…" : b.category;
-        ctx.fillText(label, b.x + 7, b.y + 12);
+        const catCounts = {};
+        if (set) {
+          set.forEach(idx => {
+            const d = r.layouts[idx];
+            if (d) catCounts[d.item.category] = (catCounts[d.item.category] || 0) + 1;
+          });
+        }
 
-        ctx.fillStyle = activeN === 1 ? "#14705B" : (activeN > 0 ? "#1E56A8" : "#A7A095");
-        ctx.font = "600 9.5px 'JetBrains Mono', monospace";
-        const cntText = String(activeN);
-        const tw = ctx.measureText(cntText).width;
-        ctx.fillText(cntText, b.x + b.w - tw - 7, b.y + 12);
-      });
+        // Planks, category names and live counts
+        r.boards.forEach(b => {
+          const activeN = set ? (catCounts[b.category] || 0) : b.total;
+          const few = Boolean(set) && activeN > 0 && activeN <= 3;
+          ctx.globalAlpha = 1;
+          ctx.lineCap = "round";
+          ctx.lineWidth = r.mini ? 1.5 : 2;
+          ctx.strokeStyle = few ? (activeN === 1 && commit ? "#14705B" : "#2B73D6") : (activeN > 0 ? "#CFC5B4" : "#ECE6DB");
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.plankY);
+          ctx.lineTo(b.x + b.w, b.plankY);
+          ctx.stroke();
 
-      // Draw all 1,074 product dots
-      for (let i = 0; i < shelfDotLayouts.length; i++) {
-        const d = shelfDotLayouts[i];
-        if (!d) continue;
-        const isMatch = !shelfCurrentSet || shelfCurrentSet.has(i);
-        const target = isMatch ? 1 : 0.14;
-        let a = shelfAnimAlpha[i];
-        if (reduceMotion || animateOnce) {
-          a = target;
-        } else {
-          const diff = target - a;
-          if (Math.abs(diff) > 0.02) {
-            a += diff * 0.25;
-            needsMore = true;
+          const labelY = r.mini ? b.plankY + 10 : b.y + 11;
+          const countText = String(activeN);
+          if (few && !r.mini) {
+            ctx.font = "500 18px 'Fraunces', Georgia, serif";
+            ctx.fillStyle = activeN === 1 && commit ? "#14705B" : "#1E56A8";
           } else {
-            a = target;
+            ctx.font = r.mini ? "600 8.5px 'JetBrains Mono', monospace" : "600 9.5px 'JetBrains Mono', monospace";
+            ctx.fillStyle = activeN === 1 ? "#14705B" : (activeN > 0 ? "#1E56A8" : "#A49C8F");
           }
-        }
-        shelfAnimAlpha[i] = a;
+          const cw = ctx.measureText(countText).width;
+          ctx.fillText(countText, b.x + b.w - cw, few && !r.mini ? labelY + 4 : labelY);
 
-        const r = isMatch ? (shelfCurrentCommit && shelfCurrentSet && shelfCurrentSet.size === 1 ? 3.5 : 2.15) : 1.5;
-        if (isMatch) {
-          ctx.fillStyle = shelfCurrentCommit ? "#14705B" : "#2B73D6";
-          ctx.globalAlpha = a;
-        } else {
-          ctx.fillStyle = "#B8B0A2";
-          ctx.globalAlpha = a;
-        }
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
+          ctx.font = r.mini ? "500 9px 'Hanken Grotesk', sans-serif" : "600 10.5px 'Hanken Grotesk', sans-serif";
+          ctx.fillStyle = activeN > 0 ? (r.mini ? "#5E5A52" : "#1D1B18") : "#A49C8F";
+          ctx.fillText(fitLabel(ctx, b.category, b.w - cw - 8), b.x, labelY);
+        });
 
-      if (needsMore && !reduceMotion) {
-        shelfRafId = requestAnimationFrame(() => drawShelfField(false));
-      } else {
-        shelfRafId = null;
+        // Product dots (held back until the restock runs the first time the shelf is seen)
+        if (!r.awaitingRestock) {
+          let restocking = false;
+          const single = commit && set && set.size === 1;
+          for (let i = 0; i < r.layouts.length; i++) {
+            const d = r.layouts[i];
+            if (!d) continue;
+            const isMatch = !set || set.has(i);
+            const target = isMatch ? 1 : (r.mini ? 0.2 : 0.15);
+            let a = r.alpha[i];
+            if (settleNow) {
+              a = target;
+            } else {
+              const diff = target - a;
+              if (Math.abs(diff) > 0.02) {
+                a += diff * 0.22;
+                needsMore = true;
+              } else {
+                a = target;
+              }
+            }
+            r.alpha[i] = a;
+            let dy = 0;
+            let k = 1;
+            if (r.restock) {
+              const p = Math.max(0, Math.min(1, (now - r.restock.start - d.board * 26) / 300));
+              const e = 1 - Math.pow(1 - p, 3);
+              dy = (1 - e) * -12;
+              k = e;
+              if (p < 1) restocking = true;
+            }
+            const focal = single && isMatch;
+            const rad = r.mini ? (focal ? 2.6 : (isMatch ? 1.2 : 0.95)) : (focal ? 3.6 : (isMatch ? 2.15 : 1.5));
+            ctx.globalAlpha = a * k;
+            ctx.fillStyle = isMatch ? (commit ? "#14705B" : "#2B73D6") : "#B8B0A2";
+            ctx.beginPath();
+            ctx.arc(d.x, d.y + dy, rad, 0, Math.PI * 2);
+            ctx.fill();
+            if (focal) {
+              ctx.globalAlpha = k;
+              ctx.strokeStyle = "#14705B";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.arc(d.x, d.y + dy, rad + (r.mini ? 2.4 : 3.4), 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+          if (r.restock && !restocking) r.restock = null;
+          if (restocking) needsMore = true;
+        }
+        ctx.globalAlpha = 1;
+
+        if (needsMore && !reduce && r.inView) {
+          r.raf = requestAnimationFrame(() => r.draw(false));
+        }
+      };
+
+      r.startRestock = () => {
+        r.awaitingRestock = false;
+        if (prefersReducedMotion()) {
+          r.restock = null;
+          r.draw(true);
+          return;
+        }
+        r.restock = { start: performance.now() };
+        r.draw(false);
+      };
+
+      // Hover: nearest product dot within a few pixels
+      if (canvas) {
+        canvas.addEventListener("mousemove", (e) => {
+          if (!r.layouts.length || r.awaitingRestock) return;
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          let best = null;
+          let bestD2 = r.mini ? 25 : 64;
+          for (let i = 0; i < r.layouts.length; i++) {
+            const d = r.layouts[i];
+            if (!d) continue;
+            const dx = d.x - mx;
+            const dy = d.y - my;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestD2) {
+              bestD2 = d2;
+              best = d;
+            }
+          }
+          if (best) {
+            const it = best.item;
+            const status = !shelfCurrentSet || shelfCurrentSet.has(best.idx) ? "Matching" : "Filtered out";
+            shelfDotTip.innerHTML = `<strong>${escHtml(it.title)}</strong><br>${escHtml(it.id)} · ${escHtml(it.brand)} · ${escHtml(it.colour)}${it.size ? ` · size ${escHtml(it.size)}` : ""} · ₹${escHtml(it.price)}<br><span style="opacity:.8">${status}</span>`;
+            shelfDotTip.style.display = "block";
+            shelfDotTip.style.left = Math.min(window.innerWidth - 255, e.clientX + 12) + "px";
+            shelfDotTip.style.top = Math.max(10, e.clientY - 12) + "px";
+          } else {
+            shelfDotTip.style.display = "none";
+          }
+        });
+        canvas.addEventListener("mouseleave", () => {
+          shelfDotTip.style.display = "none";
+        });
       }
+      return r;
     }
 
-    if (shelfFieldCanvas) {
-      shelfFieldCanvas.addEventListener("mousemove", (e) => {
-        if (!shelfDotLayouts.length) return;
-        const rect = shelfFieldCanvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        let best = null;
-        let bestD2 = 64;
-        for (let i = 0; i < shelfDotLayouts.length; i++) {
-          const d = shelfDotLayouts[i];
-          if (!d) continue;
-          const dx = d.x - mx;
-          const dy = d.y - my;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < bestD2) {
-            bestD2 = d2;
-            best = d;
+    const hoodShelf = createShelfRenderer(shelfFieldCanvas, { mini: false });
+    const miniShelf = createShelfRenderer(miniShelfCanvas, { mini: true });
+    let hoodShelfRestocked = false;
+    hoodShelf.awaitingRestock = !prefersReducedMotion();
+    hoodShelf.inView = false;
+
+    function syncMiniShelf(instant = false) {
+      const hasSteps = Boolean(currentSim?.steps?.length);
+      const hasFrames = Boolean(currentTrace?.frames?.length);
+      const useMini = VIZ_ENABLED && Boolean(catalogueSummary) && (hasFrames || !hasSteps);
+      funnelBox.classList.toggle("has-mini", useMini);
+      if (useMini) miniShelf.draw(instant);
+    }
+
+    function drawShelves(instant = false) {
+      hoodShelf.draw(instant);
+      syncMiniShelf(instant);
+    }
+
+    function maybeRestockHoodShelf() {
+      if (hoodShelfRestocked || !catalogueSummary || !hoodShelf.inView) return;
+      hoodShelfRestocked = true;
+      hoodShelf.startRestock();
+    }
+
+    if ("IntersectionObserver" in window && shelfFieldCanvas) {
+      const shelfIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.target === shelfFieldCanvas) {
+            hoodShelf.inView = entry.isIntersecting;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) maybeRestockHoodShelf();
+            else if (entry.isIntersecting) hoodShelf.draw(false);
+          } else if (entry.target === miniShelfCanvas) {
+            miniShelf.inView = entry.isIntersecting;
           }
-        }
-        if (best) {
-          const it = best.item;
-          const status = !shelfCurrentSet || shelfCurrentSet.has(best.idx) ? "Matching" : "Filtered out";
-          shelfDotTip.innerHTML = `<strong>${escHtml(it.title)}</strong><br>${escHtml(it.id)} · ${escHtml(it.brand)} · ${escHtml(it.colour)}${it.size ? ` · size ${escHtml(it.size)}` : ""} · ₹${it.price}<br><span style="opacity:.8">${status}</span>`;
-          shelfDotTip.style.display = "block";
-          shelfDotTip.style.left = Math.min(window.innerWidth - 255, e.clientX + 12) + "px";
-          shelfDotTip.style.top = Math.max(10, e.clientY - 12) + "px";
-        } else {
-          shelfDotTip.style.display = "none";
-        }
-      });
-      shelfFieldCanvas.addEventListener("mouseleave", () => {
-        shelfDotTip.style.display = "none";
-      });
-      window.addEventListener("resize", () => {
-        if (VIZ_ENABLED && catalogueSummary) drawShelfField(true);
-      });
+        });
+      }, { threshold: [0, 0.3] });
+      shelfIO.observe(shelfFieldCanvas);
+      if (miniShelfCanvas) shelfIO.observe(miniShelfCanvas);
+    } else {
+      hoodShelf.awaitingRestock = false;
+      hoodShelf.inView = true;
     }
 
     async function ensureCatalogueSummary() {
@@ -3898,9 +5772,10 @@
         const res = await fetch("/api/catalogue_summary");
         if (!res.ok) return;
         catalogueSummary = await res.json();
-        drawShelfField(true);
+        drawShelves(true);
+        maybeRestockHoodShelf();
       } catch {
-        // graceful fallback
+        // graceful fallback: the stage keeps the plain funnel bar
       }
     }
 
@@ -3922,7 +5797,7 @@
         if (railStationsEl) {
           const idleStages = hoodRailMode === "offline" ? OFFLINE_STAGES : RUNTIME_STAGES;
           railStationsEl.innerHTML = idleStages.map((st, idx) => `
-            <button type="button" class="rail-station" disabled>
+            <button type="button" class="rail-station${idx === hoodHereIdx ? " is-here" : ""}" disabled>
               <div class="rail-st-num"><span>0${idx + 1}</span><span class="rail-st-us">${hoodRailMode === "offline" ? "ONCE" : "—"}</span></div>
               <div class="rail-st-title">${escHtml(st.title)}</div>
               <div class="rail-st-note">${escHtml(st.desc)}</div>
@@ -3953,8 +5828,8 @@
         if (turnstileCaption) turnstileCaption.textContent = "HOLDING";
         shelfCurrentSet = null;
         shelfCurrentCommit = false;
-        shelfMatchingBadge.textContent = "1074 / 1074 matching";
-        drawShelfField(true);
+        shelfMatchingBadge.textContent = "1,074 / 1,074 matching";
+        drawShelves(true);
         return;
       }
 
@@ -3962,8 +5837,8 @@
       hoodSummaryBadge.textContent = frame.commit
         ? `Committed ${frame.commit} at word ${frame.index}`
         : (frame.committed_pid_so_far
-          ? `Committed ${frame.committed_pid_so_far} · ${currentTrace.early_words} words early`
-          : (currentTrace.final_pid && stepIdx === total - 1 ? `Resolved at end (${currentTrace.final_pid})` : `${frame.candidate_count} matching items`));
+          ? `Committed ${frame.committed_pid_so_far} · ${currentTrace.early_words} word${currentTrace.early_words === 1 ? "" : "s"} early`
+          : (currentTrace.final_pid && stepIdx === total - 1 ? `Resolved at end (${currentTrace.final_pid})` : `${fmtInt(frame.candidate_count)} matching item${frame.candidate_count === 1 ? "" : "s"}`));
       syncPlayBtnState();
 
       // Reasoning strip (plain English only)
@@ -3986,12 +5861,15 @@
       else if (Object.keys(frame.slots || {}).length) activeRailIdx = 3;
       else activeRailIdx = 1;
 
+      const focusedStation = Array.prototype.indexOf.call(railStationsEl.children, document.activeElement);
       railStationsEl.innerHTML = "";
       stages.forEach((st, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "rail-station";
         if (idx === hoodSelectedStage) btn.classList.add("is-selected");
+        if (idx === hoodHereIdx) btn.classList.add("is-here");
+        btn.setAttribute("aria-label", `Stage ${idx + 1}: ${st.title}. Show details${hoodRailMode === "runtime" ? " and go to its aisle" : ""}`);
         if (hoodRailMode === "runtime") {
           if (idx === activeRailIdx) btn.classList.add("is-active");
           if (idx === 5 && frame.decision === "hold") btn.classList.add("is-hold-loop");
@@ -4014,21 +5892,25 @@
         btn.addEventListener("click", () => {
           hoodSelectedStage = idx;
           renderHoodFrame(stepIdx);
+          railStationsEl.children[idx]?.focus({ preventScroll: true });
+          if (hoodRailMode === "runtime" && railVerticalMQ.matches && aisleEls[idx]) {
+            aisleEls[idx].scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+          }
         });
         railStationsEl.appendChild(btn);
       });
+      if (focusedStation >= 0) railStationsEl.children[focusedStation]?.focus({ preventScroll: true });
 
       // Position travelling word tag smoothly over active stage
-      const targetBtn = railStationsEl.children[hoodRailMode === "offline" ? 0 : activeRailIdx];
+      railTagTargetIdx = hoodRailMode === "offline" ? 0 : activeRailIdx;
       railTagEl.className = "rail-tag";
       if (hoodRailMode === "runtime") {
         if (frame.commit || frame.committed_pid_so_far) railTagEl.classList.add("is-commit");
         else if (frame.flags?.open_corr) railTagEl.classList.add("is-corr");
         else if (frame.decision === "hold") railTagEl.classList.add("is-hold");
         railTagEl.textContent = frame.word;
-        if (targetBtn) {
-          const offsetX = targetBtn.offsetLeft + Math.max(4, targetBtn.offsetWidth * 0.15);
-          railTagEl.style.transform = `translateX(${offsetX}px)`;
+        if (railStationsEl.children[railTagTargetIdx]) {
+          positionRailTag();
           railTagEl.style.opacity = "1";
         }
       } else {
@@ -4095,9 +5977,8 @@
       const matchArr = frame.matching_indices || [];
       shelfCurrentSet = new Set(matchArr);
       shelfCurrentCommit = Boolean(frame.commit || frame.committed_pid_so_far || (stepIdx === total - 1 && currentTrace.final_pid));
-      shelfMatchingBadge.textContent = `${frame.candidate_count} / ${currentTrace.catalogue_total || 1074} matching`;
-      if (shelfRafId) cancelAnimationFrame(shelfRafId);
-      drawShelfField(false);
+      shelfMatchingBadge.textContent = `${fmtInt(frame.candidate_count)} / ${fmtInt(currentTrace.catalogue_total || 1074)} matching`;
+      drawShelves(false);
 
       if (typeof renderDetailPanels === "function") {
         renderDetailPanels(stepIdx, frame);
@@ -4409,7 +6290,10 @@
       if (!VIZ_ENABLED) return;
       const tag = (document.activeElement?.tagName || "").toUpperCase();
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.code === "Space") {
+        // A focused button or link keeps its own Space activation.
+        if (tag === "BUTTON" || tag === "A" || tag === "SUMMARY") return;
         e.preventDefault();
         hoodPlayBtn?.click();
       } else if (e.code === "ArrowLeft") {
@@ -4473,35 +6357,6 @@
     const liveEvalStatus = document.getElementById("liveEvalStatus");
     const liveEvalCharts = document.getElementById("liveEvalCharts");
 
-    function renderSvgBarChart(title, rows, valueKey, maxVal, unit, colorFn) {
-      const barH = 22;
-      const gap = 8;
-      const labelW = 132;
-      const chartW = 360;
-      const h = rows.length * (barH + gap) + 26;
-      const svgRows = rows.map((r, i) => {
-        const y = 20 + i * (barH + gap);
-        const val = r[valueKey] || 0;
-        const w = Math.max(2, Math.round((Math.min(maxVal, val) / Math.max(0.01, maxVal)) * (chartW - labelW - 64)));
-        const col = colorFn(r, i);
-        const txt = `${val.toFixed(unit === "%" ? 1 : (unit === "pts" ? 1 : 3))}${unit}`;
-        return `
-          <text x="0" y="${y + 15}" font-size="11" fill="#1D1B18" font-family="Hanken Grotesk, sans-serif">${escHtml(r.label)}</text>
-          <rect x="${labelW}" y="${y + 3}" width="${chartW - labelW - 64}" height="15" rx="4" fill="#EFEAE0" />
-          <rect x="${labelW}" y="${y + 3}" width="${w}" height="15" rx="4" fill="${col}" />
-          <text x="${chartW - 56}" y="${y + 15}" font-size="11" font-weight="600" fill="#1D1B18" font-family="JetBrains Mono, monospace">${txt}</text>
-        `;
-      }).join("");
-      return `
-        <div class="hood-card" style="padding:12px 14px;">
-          <div style="font-size:0.78rem;font-weight:600;margin-bottom:4px;color:var(--ink);">${escHtml(title)}</div>
-          <svg viewBox="0 0 ${chartW} ${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="${escHtml(title)}">
-            ${svgRows}
-          </svg>
-        </div>
-      `;
-    }
-
     function renderLiveEvalResult(job) {
       const s = job.summary;
       const b = job.baseline_summary;
@@ -4512,25 +6367,10 @@
         Wrong commits <strong>${s.wrong_commits}</strong> ·
         p95 word latency <strong>${job.p95_word_ms.toFixed(3)} ms</strong>
       `;
-
-      const compareRows = [
-        { label: "Shelfward score", val: s.score, color: "#2B73D6" },
-        { label: "BaselineAgent score", val: b.score, color: "#5E5A52" },
-        { label: "Shelfward accuracy %", val: s.accuracy * 100, color: "#14705B" },
-        { label: "Baseline accuracy %", val: b.accuracy * 100, color: "#9E978B" },
-      ];
-      const tagChartRows = (job.by_tag || []).map(t => ({
-        label: `${t.tag} (n=${t.requests})`,
-        val: t.score,
-        acc: t.accuracy,
-      }));
-
-      liveEvalCharts.innerHTML = `
-        <div class="hood-grid-2">
-          ${renderSvgBarChart("Shelfward vs BaselineAgent", compareRows, "val", 100, "", r => r.color)}
-          ${renderSvgBarChart("Score by request tag (0–100 scale)", tagChartRows, "val", 60, "pts", () => "#2B73D6")}
-        </div>
-      `;
+      liveEvalCharts.innerHTML = renderBenchBody(s, b, job.by_tag || [], {
+        title: `Live run · ${String(job.label || "").replace(/\s*\([^)]*\)\s*$/, "")}`,
+        note: "Baseline column: BaselineAgent re-run on the same split.",
+      });
     }
 
     if (runLiveEvalBtn) {
@@ -4570,6 +6410,53 @@
         }
       });
     }
+
+    // ================================================================
+    // Sticky chrome, live status visibility, resize
+    // ================================================================
+    const topbarEl = document.querySelector(".topbar");
+    const hoodDockEl = document.getElementById("hoodDock");
+    const stageEl = document.querySelector(".stage");
+    let stageOnScreen = true;
+
+    function measureChrome() {
+      const root = document.documentElement;
+      const topSticky = topbarEl && getComputedStyle(topbarEl).position === "sticky";
+      root.style.setProperty("--topbar-h", topSticky ? `${topbarEl.offsetHeight}px` : "0px");
+      const dockSticky = hoodDockEl && hoodDockEl.offsetParent !== null && getComputedStyle(hoodDockEl).position === "sticky";
+      root.style.setProperty("--dock-h", dockSticky ? `${hoodDockEl.offsetHeight}px` : "0px");
+    }
+    measureChrome();
+    if ("ResizeObserver" in window) {
+      const chromeRO = new ResizeObserver(measureChrome);
+      if (topbarEl) chromeRO.observe(topbarEl);
+      if (hoodDockEl) chromeRO.observe(hoodDockEl);
+    }
+
+    function applyLiveStatVisibility() {
+      const benchOpen = benchBtn.getAttribute("aria-pressed") === "true";
+      const off = !stageOnScreen && !benchOpen && Boolean(currentSim?.steps?.length);
+      document.body.classList.toggle("stage-offscreen", off);
+    }
+    if ("IntersectionObserver" in window && stageEl) {
+      new IntersectionObserver(([entry]) => {
+        stageOnScreen = entry.isIntersecting;
+        applyLiveStatVisibility();
+      }, { rootMargin: "-90px 0px 0px 0px" }).observe(stageEl);
+    }
+    benchBtn.addEventListener("click", applyLiveStatVisibility);
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        measureChrome();
+        fitTokenTips();
+        if (currentSim?.steps?.length) drawDescent(currentViewIdx);
+        if (VIZ_ENABLED && catalogueSummary) drawShelves(true);
+        if (VIZ_ENABLED) positionRailTag();
+      }, 120);
+    });
 
     // Initial playback on load
     if (VIZ_ENABLED) {

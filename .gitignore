@@ -3,7 +3,6 @@ __pycache__/
 .pytest_cache/
 files/semantic_cache.json
 AUDIT/trace_dev.jsonl
-ANTIGRAVITY_PROMPT.md
 AgentX_LSYkPUe.docx_1_compressed.pdf
 seed/
 qa/

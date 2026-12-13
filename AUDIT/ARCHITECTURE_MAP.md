@@ -63,7 +63,7 @@ dev.jsonl / hidden.jsonl
 | `files/search.py` | Yes (builds `_index()`) | Exact filter matching + keyword overlap tie-break (`price` asc) |
 | `files/lex.py` | **Import time only** (`del _CAT` after extracting `CATEGORIES`, `BRANDS`, `COLOURS`, `SIZES`) | Static vocabulary sets + curated English/Hindi synonym & number tables |
 | `files/agent_core.py` | **No** | Pure stateless prefix parser `parse(words)` returning `(slots, meta)` |
-| `files/semantic_fallback.py` | **No** (uses `CATEGORIES`/`COLOURS` strings only) | Optional cached fallback (`AGENT_SEMANTIC_FALLBACK=1`, OFF by default) |
+| `files/semantic_fallback.py` | **No** (uses `CATEGORIES`/`COLOURS` strings only) | Optional cached fallback (`SHELFWARD_SEMANTIC_FALLBACK=1`, OFF by default) |
 | `files/my_agent.py` | **No** (`tools.search` only) | Stateful streaming agent (`Agent`), caching, budget cap, commit policy |
 | `demo/app.py` | Visualization endpoints only (`POST /api/funnel`, display lookup after `finish()`) | FastAPI backend invoking the exact same `files/my_agent.Agent` in `POST /api/simulate` |
 
