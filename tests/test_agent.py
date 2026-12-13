@@ -235,6 +235,20 @@ def test_lex_canonical_and_compound_colours_and_finish_drop_one():
     hits_gold_dropped = tools.search("", {"brand": "Loomsy", "category": "sneakers", "size": "7", "max_price": 4500}, k=10)
     assert fin in {h["product_id"] for h in hits_gold_dropped}
 
+    # Hindi/Hinglish oblique colour inflections & everyday nouns
+    for htxt, hwant in [
+        ("Mujhe hare rang mein joote chahiye mera size 10 hai do hazaar ke andar", {"colour": "green", "category": "sneakers", "size": "10", "max_price": 2000}),
+        ("मुझे हरे रंग में जूते चाहिए मेरा साइज 10 है दो हजार के अंदर", {"colour": "green", "category": "sneakers", "size": "10", "max_price": 2000}),
+        ("neele rang ki ghadi chahiye", {"colour": "blue", "category": "watches"}),
+        ("peele kurte size M", {"colour": "yellow", "category": "kurtas", "size": "M"}),
+        ("bhoore batua do hazaar tak", {"colour": "brown", "category": "wallets", "max_price": 2000}),
+    ]:
+        hw = htxt.split()
+        hsl, hmeta = agent_core.parse(hw)
+        assert hsl == hwant
+        assert hmeta["unknown_tokens"] == []
+        assert explain_prefix(hw)["slots"] == hsl
+
 
 # ---------------------------------------------------------------------------
 # 4. Pending, open correction, tail hazard, and unknown-token abstention

@@ -57,7 +57,7 @@ SIZE_BRIDGE_WORDS = {
     "around", "about", "approx", "approximately", "roughly",
     "probably", "possibly", "maybe", "perhaps", "usually", "normally", "actually",
     "like", "equals", "equal", "to", "as", "of", "a", "an", "the", "in",
-    "hai", "he", "toh", "honge", "hogi", "hoga",
+    "hai", "he", "toh", "honge", "hogi", "hoga", "mera", "meri", "mere",
 }
 WEAR_SUBJECT_WORDS = {
     "i", "i'm", "i've", "we", "you", "they",
@@ -118,15 +118,16 @@ KNOWN_FILLERS = {
     "start", "over", "sec", "moment", "minute", "hang", "notification", "battery", "mind", "never",
     "skip", "drop", "remove", "clear", "without", "else",
     # Hindi / Hinglish conversational words & postpositions
-    "mujhe", "mere", "meri", "mera", "liye", "hamare", "aapke", "apne",
-    "paas", "hai", "hain", "ho", "hoga", "milega", "milegi", "mil", "jayega", "sakta",
-    "chahiye", "chahie", "dikhao", "dikha", "batao", "bata", "dena", "dijiye",
-    "de", "karo", "kar", "lena", "bhaiya", "bhai", "dost", "yaar",
+    "mujhe", "mujhko", "mere", "meri", "mera", "liye", "hamare", "aapke", "apne", "hum", "main",
+    "ye", "yeh", "wo", "woh", "rang", "rango", "maap", "daam", "keemat", "kimat",
+    "paas", "hai", "hain", "ho", "hoga", "hogi", "milega", "milegi", "mil", "jayega", "sakta",
+    "chahiye", "chahie", "chaiye", "dikhao", "dikha", "dikhaiye", "batao", "bata", "bataiye", "dena", "dijiye",
+    "de", "karo", "kar", "lena", "kharidna", "chalega", "chalegi", "pasand", "bhaiya", "bhai", "dost", "yaar",
     "ji", "sir", "madam", "haan", "han", "kya", "kaun", "koi", "ek", "aur",
-    "baat", "wala", "wali", "wale", "mein", "me", "mai", "ka", "ki", "ke",
-    "ko", "se", "pe", "par", "tak", "andar", "neeche", "niche", "kam",
-    "jyada", "zyada", "rupaye", "rupaiye", "rupya", "arre", "are", "acha",
-    "accha", "theek", "thik", "bas", "toh", "to", "bhi", "jaldi", "bhejo",
+    "baat", "wala", "wali", "wale", "waala", "waali", "waale", "mein", "me", "mai", "ka", "ki", "ke",
+    "ko", "se", "pe", "par", "tak", "andar", "bhitar", "bheetar", "neeche", "niche", "kam",
+    "jyada", "zyada", "bahut", "bohot", "rupaye", "rupaiye", "rupya", "rupay", "rupiye",
+    "arre", "are", "acha", "accha", "theek", "thik", "bas", "toh", "to", "bhi", "jaldi", "bhejo",
     "dekhna", "tha",
 }
 
