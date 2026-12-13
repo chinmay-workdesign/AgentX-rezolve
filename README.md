@@ -59,7 +59,7 @@ flowchart LR
    - **Tail-pause clear**: that single match has survived one more word (`DELAY=1`) without a trailing hazard such as *"I mean…"*.
    - **Unlocked & safe**: nothing contradicts an earlier commit.
 
-When the request ends, `finish()` re-reads the full request and verifies the answer. It reuses cached lookups where it can, and otherwise relaxes constraints in a fixed order: `min_price → max_price → size → brand → colour → category`.
+When the request ends, `finish()` re-reads the full request and verifies the answer. It reuses cached lookups where it can. If the full filter set finds nothing, it first drops one slot at a time (`min_price`, `max_price`, `colour`, `brand`, `size`), then relaxes cumulatively in the order `min_price → max_price → colour → size → brand → category`.
 
 **Runtime rules:**
 
