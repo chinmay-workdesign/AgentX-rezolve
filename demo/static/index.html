@@ -3146,11 +3146,11 @@
         const describe = () => {
           const prevF = idx > 0 ? steps[idx - 1].filters : {};
           const curF = s.filters || {};
-          const diffs = Object.keys(curF).filter(k => curF[k] !== prevF[k]).map(k => `${k}: ${curF[k]}`);
-          const parts = [`#${s.index} "${s.word}"`];
+          const diffs = Object.keys(curF).filter(k => curF[k] !== prevF[k]).map(k => `${escHtml(k)}: ${escHtml(curF[k])}`);
+          const parts = [`#${s.index} "${escHtml(s.word)}"`];
           if (diffs.length) parts.push(diffs.join(", "));
-          if (tm.hazardMsg) parts.push(tm.hazardMsg);
-          if (s.commit) parts.push(`Shown to shopper (${s.commit})`);
+          if (tm.hazardMsg) parts.push(escHtml(tm.hazardMsg));
+          if (s.commit) parts.push(`Shown to shopper (${escHtml(s.commit)})`);
           tlInspect.innerHTML = `<strong>${parts[0]}</strong>${parts.length > 1 ? " — " + parts.slice(1).join(" · ") : " — listening"}`;
         };
         btn.onmouseenter = describe;
@@ -3292,11 +3292,11 @@
         productCard.innerHTML = `
           <div class="stamp-row">
             <span class="pine-stamp ${committedSoFar ? "" : "at-end"}">${stampText}</span>
-            <span class="prod-price">₹${p.price}</span>
+            <span class="prod-price">₹${escHtml(p.price)}</span>
           </div>
-          <h3 class="prod-title">${p.title}</h3>
-          <div class="prod-meta">${p.product_id} · ${p.brand} · ${p.category} · ${p.colour}${p.size ? " · size " + p.size : ""}</div>
-          <p class="prod-desc">${p.description}</p>
+          <h3 class="prod-title">${escHtml(p.title)}</h3>
+          <div class="prod-meta">${escHtml(p.product_id)} · ${escHtml(p.brand)} · ${escHtml(p.category)} · ${escHtml(p.colour)}${p.size ? " · size " + escHtml(p.size) : ""}</div>
+          <p class="prod-desc">${escHtml(p.description)}</p>
           <div class="${verifiedClass}">
             <svg class="verify-check" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M4 10.5L8.2 14.5L16 6.5" stroke="#14705B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -3355,7 +3355,7 @@
           if (k === "colour") {
             const hex = SWATCHES[v] || "#1D1B18";
             tag.style.setProperty("--tag-accent", hex);
-            valEl.innerHTML = `<span class="swatch" style="background:${hex}"></span><span>${v}</span>`;
+            valEl.innerHTML = `<span class="swatch" style="background:${escHtml(hex)}"></span><span>${escHtml(v)}</span>`;
           } else if (k === "max_price") {
             valEl.textContent = `under ₹${v}`;
           } else {
@@ -3683,12 +3683,12 @@
       } else if (stageId === 1) {
         const hits = (frame.tokens || []).filter(t => t.raw_word_index === frame.index - 1 && t.kind !== "filler" && t.kind !== "skipped");
         const desc = hits.length
-          ? hits.map(h => `<code>${escHtml(h.token)}</code> -> ${escHtml(h.kind)}${h.slot ? ` [${h.slot}=${h.value}]` : ""}${h.score != null && h.score < 1 ? ` (sim ${h.score})` : ""}`).join("; ")
+          ? hits.map(h => `<code>${escHtml(h.token)}</code> -> ${escHtml(h.kind)}${h.slot ? ` [${escHtml(h.slot)}=${escHtml(h.value)}]` : ""}${h.score != null && h.score < 1 ? ` (sim ${h.score})` : ""}`).join("; ")
           : `Token <code>${escHtml(frame.word)}</code> treated as benign filler/context.`;
         html = `<strong>Lexicon & numbers (${(frame.timing_us?.parse || 0).toFixed(1)} µs):</strong> ${desc}`;
       } else if (stageId === 2) {
         const corrs = (frame.events || []).filter(e => e.is_correction);
-        html = `<strong>Correction check:</strong> ${frame.flags?.open_corr ? "Open correction active — holding commits for new value." : (corrs.length ? `${corrs.length} edit(s) cleanly reconciled (${corrs.map(c => `${c.slot}: ${c.prev_value ?? "∅"} -> ${c.value ?? "∅"}`).join(", ")}).` : "No active correction or retraction.")}`;
+        html = `<strong>Correction check:</strong> ${frame.flags?.open_corr ? "Open correction active — holding commits for new value." : (corrs.length ? `${corrs.length} edit(s) cleanly reconciled (${corrs.map(c => `${escHtml(c.slot)}: ${escHtml(c.prev_value ?? "∅")} -> ${escHtml(c.value ?? "∅")}`).join(", ")}).` : "No active correction or retraction.")}`;
       } else if (stageId === 3) {
         const entries = Object.entries(frame.slots || {}).map(([k, v]) => `<code>${escHtml(k)}=${escHtml(v)}</code>`).join(" · ") || "none yet";
         html = `<strong>Filter slots:</strong> ${entries} -> matches <strong>${frame.candidate_count}</strong> of 1,074 products.`;
