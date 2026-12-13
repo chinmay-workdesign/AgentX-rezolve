@@ -6,6 +6,7 @@ match rules, fuzzy scores, number-expression breakdowns, and slot-change events
 so the UI can render honest word-by-word internals.
 """
 from difflib import SequenceMatcher
+import math
 from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional, Tuple
@@ -34,7 +35,7 @@ def _preprocess_with_origins(words: List[str]) -> Tuple[List[Dict[str, Any]], Li
             word_steps.append({"word_index": w_idx, "raw": raw, "cleaned": "", "expansions": []})
             continue
         stripped_trail = AC._strip_emojis(raw).rstrip('"\')')
-        ended_sent = stripped_trail.endswith((".", "!", "?"))
+        ended_sent = stripped_trail.endswith(AC.SENT_END)
         ended_comma = stripped_trail.endswith(",")
         c = AC.clean(raw)
         if not c:
@@ -287,6 +288,10 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                 target_slot = {"color": "colour", "budget": "max_price", "price": "max_price"}.get(low[i + off], low[i + off])
                 prev_val = slots.pop(target_slot, None)
                 raw_events.append((i, target_slot, None))
+                prev_min = None
+                if target_slot == "max_price" and "min_price" in slots:
+                    prev_min = slots.pop("min_price", None)
+                    raw_events.append((i, "min_price", None))
                 _mark_span(i, i + off + 1, "clear", target_slot, None, "explicit_slot_clear")
                 events.append(
                     {
@@ -304,6 +309,23 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                         "marker_word_index": last_marker_raw_idx,
                     }
                 )
+                if prev_min is not None:
+                    events.append(
+                        {
+                            "event_idx": len(events),
+                            "token_idx": i,
+                            "raw_word_index": items[i]["raw_word_index"],
+                            "raw_word_end": items[i + off]["raw_word_index"],
+                            "slot": "min_price",
+                            "value": None,
+                            "prev_value": prev_min,
+                            "kind": "clear",
+                            "rule": "explicit_slot_clear",
+                            "score": None,
+                            "is_correction": True,
+                            "marker_word_index": last_marker_raw_idx,
+                        }
+                    )
                 i += off + 1
                 continue
 
@@ -371,6 +393,10 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
             val = L.SIZE_PHRASES[l]
             _record(i, "size", val, _classify_single_hit("size", val, l), f"size_phrase:{l}", i + 1, 1.0)
             compound_col = None
+            i += 1
+            continue
+        if l in L.CAT_SYN and AC._is_verbal_homograph(low, i, ended_sent[i] or ended_comma[i]):
+            _mark_span(i, i + 1, "filler", None, None, "verbal_homograph")
             i += 1
             continue
         if l in L.CAT_SYN:
@@ -524,7 +550,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                 m = AC.NUMRE.match(nxl)
                 if m and not m.group(2):
                     num_v = float(m.group(1).replace(",", ""))
-                    sval = str(int(num_v)) if num_v == int(num_v) else ""
+                    sval = str(int(num_v)) if math.isfinite(num_v) and num_v == int(num_v) else ""
                     if sval in L.NUMERIC_SIZES and not (k + 1 < n and (low[k + 1] in AC.NON_SIZE_NEXT_WORDS or low[k + 1] in L.SCALE)):
                         end_i = k + 2 if (k + 1 < n and low[k + 1] in ("uk", "waist", "number")) else k + 1
                         _record(k, "size", sval, "number", f"wear_size_num:{sval}", end_i, 1.0)
@@ -575,7 +601,7 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
         if mr:
             lo = float(mr.group(1).replace(",", "")) * (1000 if mr.group(2) else 1)
             hi = float(mr.group(3).replace(",", "")) * (1000 if mr.group(4) else 1)
-            if lo >= 100 and hi >= lo:
+            if lo >= 100 and hi >= lo and math.isfinite(hi):
                 numbers.append(
                     {
                         "start_token_idx": i,
@@ -701,6 +727,11 @@ def explain_prefix(words: List[str], use_semantic_fallback: bool = False) -> Dic
                 if minus_quarter:
                     cur = max(0.25, (cur or 1) - 0.25)
                 val = total + cur
+
+            if not math.isfinite(val):
+                _mark_span(i, max(j, i + 1), "skipped", None, None, "non_finite_number")
+                i = max(j, i + 1)
+                continue
 
             span_end = max(j, i + 1)
             assigned_slot: Optional[str] = None

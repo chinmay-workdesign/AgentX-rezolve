@@ -35,6 +35,8 @@ def _add_col(target, *phrases):
 _add_col("grey", "gray", "charcoal", "charcoal grey", "charcoal gray", "charcoal-grey", "charcoal-gray", "ash", "ash grey", "ash gray", "ash-grey", "slate", "slate grey", "slate gray", "slate-grey", "dark grey", "dark gray", "dark-grey", "light grey", "light gray", "light-grey", "smoke")
 _add_col("white", "off white", "off-white", "chalk white", "chalk-white", "snow white", "snow-white", "pure white", "pure-white", "crisp white", "crisp-white", "safed", "safaid")
 _add_col("beige", "cream", "ivory", "sand", "sand beige", "ecru", "oatmeal", "champagne", "badami")
+# NOTE: English homographs ("jute" material, "pile" fabric) are intentionally NOT mapped;
+# they silently overwrote correct category/colour slots (see AUDIT/SECURITY_AND_STATE_AUDIT.md B2).
 _add_col("gold", "golden", "sunehri", "sunehra", "sunehre")
 _add_col("red", "crimson", "scarlet", "cherry", "ruby", "bright red", "bright-red", "blood red", "blood-red", "laal", "lal")
 _add_col("maroon", "wine", "wine red", "wine-red", "burgundy", "oxblood", "dark red", "dark-red")
@@ -47,7 +49,7 @@ _add_col("brown", "chocolate", "coffee", "coffee brown", "coffee-brown", "dark b
 _add_col("tan", "camel", "khaki", "khakhi", "fawn", "caramel")
 _add_col("pink", "rose", "rose pink", "rose-pink", "blush", "blush pink", "blush-pink", "pastel pink", "pastel-pink", "magenta", "gulabi")
 _add_col("silver", "metallic", "chrome", "chrome silver", "chrome-silver", "steel", "chandi", "chaandi")
-_add_col("yellow", "mustard", "mustard yellow", "mustard-yellow", "lemon", "lemon yellow", "lemon-yellow", "amber", "peela", "pila", "peeli", "pili", "peele", "pile")
+_add_col("yellow", "mustard", "mustard yellow", "mustard-yellow", "lemon", "lemon yellow", "lemon-yellow", "amber", "peela", "pila", "peeli", "pili", "peele")
 
 CAT_SYN = {}
 
@@ -57,7 +59,7 @@ def addc(cat, *ws):
     for w in ws:
         CAT_SYN.setdefault(w, cat)
 
-addc("sneakers", "sneakers", "sneaker", "casual shoes", "casual shoe", "casual sneakers", "casual sneaker", "casual kicks", "street shoes", "street shoe", "street kicks", "everyday shoes", "everyday kicks", "low-tops", "low tops", "low-top", "low top", "trainers", "trainer", "kicks", "canvas shoes", "canvas kicks", "skate shoes", "tennis shoes", "court shoes", "plimsolls", "joote", "joota", "jootey", "jute", "juta")
+addc("sneakers", "sneakers", "sneaker", "casual shoes", "casual shoe", "casual sneakers", "casual sneaker", "casual kicks", "street shoes", "street shoe", "street kicks", "everyday shoes", "everyday kicks", "low-tops", "low tops", "low-top", "low top", "trainers", "trainer", "kicks", "canvas shoes", "canvas kicks", "skate shoes", "tennis shoes", "court shoes", "plimsolls", "joote", "joota", "jootey", "juta")
 addc("running shoes", "running shoes", "running shoe", "runners", "runner", "running sneakers", "running sneaker", "running kicks", "jogging shoes", "jogging shoe", "jogging kicks", "marathon shoes", "marathon shoe", "athletic shoes", "sports shoes", "sport shoes", "track shoes", "daudne wale joote", "sports joote", "running joote")
 addc("sandals", "sandals", "sandal", "strap sandals", "slides", "slide", "sliders", "slider", "floaters", "floater", "chappals", "chappal", "chappalein", "chapal", "flip flops", "flip flop", "flip-flops", "flip-flop", "slippers", "slipper", "open-toe footwear")
 addc("hoodies", "hoodies", "hoodie", "hooded sweatshirt", "hooded sweatshirts", "hooded pullover", "sweatshirt with hood", "pullover hoodie", "pullover", "pullovers", "sweatshirt", "sweatshirts", "fleece hoodie")

@@ -424,3 +424,64 @@ def test_demo_fastapi_endpoints():
 
     r_bench = client.get("/api/benchmark")
     assert r_bench.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Security & state-machine audit regressions (AUDIT/SECURITY_AND_STATE_AUDIT.md)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "text",
+    [
+        "black Strydo sneakers under " + "9" * 400,
+        "I wear " + "9" * 400,
+        "sneakers " + "9" * 400 + "-" + "9" * 400,
+        "sneakers under " + "9" * 306 + "k",
+    ],
+)
+def test_audit_b1_non_finite_numbers_do_not_crash(text):
+    slots, _ = agent_core.parse(text.split())
+    assert "max_price" not in slots and "min_price" not in slots and "size" not in slots
+    tools = E.Tools()
+    agent = MA.Agent(tools)
+    agent.start("overflow")
+    for w in text.split():
+        agent.observe(w)
+    agent.finish()
+
+
+@pytest.mark.parametrize(
+    "text, slot, expected",
+    [
+        ("black Strydo sandals size 9 made of jute under 3000 thanks", "category", "sandals"),
+        ("Northweft backpack in jute grey under 3000 thanks", "category", "backpacks"),
+        ("white hoodie with soft pile lining Urbanyx size M under 2500 thanks", "colour", "white"),
+        ("black Urbanyx hoodie size M price lower than 2500", "category", "hoodies"),
+        ("black Urbanyx hoodie size M, watch the budget, under 2500", "category", "hoodies"),
+        ("I want a watch for my dad under 3000", "category", "watches"),
+        ("black lower 1500 size M", "category", "track pants"),
+    ],
+)
+def test_audit_b2_b3_homographs_do_not_overwrite_slots(text, slot, expected):
+    slots, _ = agent_core.parse(text.split())
+    assert slots.get(slot) == expected
+
+
+def test_audit_b2_jute_does_not_flip_correct_final_answer():
+    text = "black Strydo sandals size 9 made of jute under 3000 thanks"
+    tools = E.Tools()
+    agent = MA.Agent(tools)
+    agent.start("jute")
+    commits = [o["commit"] for o in (agent.observe(w) for w in text.split()) if o.get("commit")]
+    final = agent.finish()
+    assert all(c == final for c in commits)
+
+
+def test_audit_b4_clearing_price_clears_min_and_max():
+    slots, _ = agent_core.parse("Strydo sneakers 1000-3000 forget the price".split())
+    assert "min_price" not in slots and "max_price" not in slots
+
+
+def test_audit_b5_devanagari_danda_is_punctuation():
+    slots, meta = agent_core.parse("मुझे काले जूते चाहिए साइज 9 है।".split())
+    assert meta["unknown_tokens"] == []
+    assert slots == {"colour": "black", "category": "sneakers", "size": "9"}

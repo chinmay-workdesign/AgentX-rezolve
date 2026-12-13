@@ -7,6 +7,7 @@ while emitting safety flags (`pending`, `open_corr`, `tail_hazard`, `low_confide
 """
 from collections import Counter
 from difflib import SequenceMatcher
+import math
 import re
 
 from lex import (
@@ -26,7 +27,8 @@ from lex import (
     WAIST_CATEGORIES,
 )
 
-PUNCT = ',.;:!?()"\''
+PUNCT = ',.;:!?()"\'।॥'
+SENT_END = (".", "!", "?", "।", "॥")
 MARKERS = {
     "oops", "sorry", "wait", "actually", "rather", "meant", "mean",
     "nahi", "nahin", "instead", "no", "change", "make", "nope",
@@ -221,7 +223,7 @@ def _preprocess(words):
         if not raw or not raw.strip():
             continue
         stripped_trail = _strip_emojis(raw).rstrip('"\')')
-        ended_sent = stripped_trail.endswith((".", "!", "?"))
+        ended_sent = stripped_trail.endswith(SENT_END)
         ended_comma = stripped_trail.endswith(",")
         c = clean(raw)
         if not c:
@@ -286,11 +288,7 @@ def _preprocess(words):
             right_raw = c[m_inline.start(2) :]
             right_cl = right_raw.lower()
             out.append((left_orig, left_orig.lower(), False, False))
-            if right_cl in SIZE_PHRASES:
-                parts = SIZE_PHRASES[right_cl].split() if " " in SIZE_PHRASES[right_cl] else [right_raw]
-                out.append((right_raw, right_cl, ended_sent, ended_comma))
-            else:
-                out.append((right_raw, right_cl, ended_sent, ended_comma))
+            out.append((right_raw, right_cl, ended_sent, ended_comma))
             continue
 
         out.append((c, cl, ended_sent, ended_comma))
@@ -382,6 +380,27 @@ def _can_continue_number(cur: float, next_w: str, half: bool) -> bool:
     return False
 
 
+LOWER_PRICE_NEXT = {"than", "price", "prices", "priced", "budget", "cost", "costs"}
+WATCH_BUDGET_OBJ = {"budget", "price", "prices", "cost", "costs", "spend", "spending"}
+
+
+def _is_verbal_homograph(low, i, at_boundary: bool) -> bool:
+    """'lower than 2500' / 'watch the budget' / 'watch out' are not category mentions."""
+    if at_boundary:
+        return False
+    l = low[i]
+    n = len(low)
+    nxt = low[i + 1] if i + 1 < n else None
+    if l == "lower":
+        return nxt in LOWER_PRICE_NEXT
+    if l == "watch":
+        if nxt == "out":
+            return True
+        if nxt in ("the", "my", "your", "our") and i + 2 < n and low[i + 2] in WATCH_BUDGET_OBJ:
+            return True
+    return False
+
+
 def parse(words, use_semantic_fallback: bool = False):
     """Parse a prefix of words into slots and safety/confidence metadata."""
     items = _preprocess(words)
@@ -452,6 +471,9 @@ def parse(words, use_semantic_fallback: bool = False):
                 target_slot = {"color": "colour", "budget": "max_price", "price": "max_price"}.get(low[i + off], low[i + off])
                 slots.pop(target_slot, None)
                 events.append((i, target_slot, None))
+                if target_slot == "max_price" and "min_price" in slots:
+                    slots.pop("min_price", None)
+                    events.append((i, "min_price", None))
                 i += off + 1
                 continue
 
@@ -523,6 +545,9 @@ def parse(words, use_semantic_fallback: bool = False):
         if l in SIZE_PHRASES:
             _record(i, "size", SIZE_PHRASES[l])
             compound_col = None
+            i += 1
+            continue
+        if l in CAT_SYN and _is_verbal_homograph(low, i, ended_sent[i] or ended_comma[i]):
             i += 1
             continue
         if l in CAT_SYN:
@@ -667,7 +692,7 @@ def parse(words, use_semantic_fallback: bool = False):
                 m = NUMRE.match(nxl)
                 if m and not m.group(2):
                     num_v = float(m.group(1).replace(",", ""))
-                    sval = str(int(num_v)) if num_v == int(num_v) else ""
+                    sval = str(int(num_v)) if math.isfinite(num_v) and num_v == int(num_v) else ""
                     if sval in NUMERIC_SIZES and not (k + 1 < n and (low[k + 1] in NON_SIZE_NEXT_WORDS or low[k + 1] in SCALE)):
                         _record(k, "size", sval)
                         i = k + 1
@@ -722,7 +747,7 @@ def parse(words, use_semantic_fallback: bool = False):
         if mr:
             lo = float(mr.group(1).replace(",", "")) * (1000 if mr.group(2) else 1)
             hi = float(mr.group(3).replace(",", "")) * (1000 if mr.group(4) else 1)
-            if lo >= 100 and hi >= lo:
+            if lo >= 100 and hi >= lo and math.isfinite(hi):
                 _record(i, "min_price", int(lo))
                 _record(i, "max_price", int(hi))
             i += 1
@@ -817,6 +842,11 @@ def parse(words, use_semantic_fallback: bool = False):
                 if minus_quarter:
                     cur = max(0.25, (cur or 1) - 0.25)
                 val = total + cur
+
+            if not math.isfinite(val):
+                # Absurdly long digit strings overflow to inf; treat as junk rather than crash
+                i = max(j, i + 1)
+                continue
 
             if j >= n and (m is None or val < 100):
                 pending = True
