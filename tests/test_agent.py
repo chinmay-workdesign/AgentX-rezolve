@@ -485,3 +485,19 @@ def test_audit_b5_devanagari_danda_is_punctuation():
     slots, meta = agent_core.parse("मुझे काले जूते चाहिए साइज 9 है।".split())
     assert meta["unknown_tokens"] == []
     assert slots == {"colour": "black", "category": "sneakers", "size": "9"}
+
+
+def test_audit_s5_generic_env_names_do_not_change_policy(monkeypatch):
+    import importlib
+
+    monkeypatch.setenv("DELAY", "0")
+    monkeypatch.setenv("MIN_SLOTS", "1")
+    monkeypatch.setenv("SHELFWARD_MAX_WASTED_SEARCHES", "not-a-number")
+    mod = importlib.reload(MA)
+    try:
+        assert (mod.DELAY, mod.MIN_SLOTS, mod.MAX_WASTED_SEARCHES) == (1, 4, 4)
+    finally:
+        monkeypatch.delenv("DELAY")
+        monkeypatch.delenv("MIN_SLOTS")
+        monkeypatch.delenv("SHELFWARD_MAX_WASTED_SEARCHES")
+        importlib.reload(MA)

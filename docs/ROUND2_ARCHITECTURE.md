@@ -49,7 +49,7 @@
 | `files/lex.py` | Domain Lexicon | Builds closed attribute vocabularies (`CATEGORIES`, `BRANDS`, `COLOURS`, `SIZES`, `CATEGORY_VALID_SIZES`) once at import, then releases `_CAT`; holds static synonym/Hindi/number maps | Import time only (`del _CAT`) |
 | `files/agent_core.py` | Perception & Belief | Stateless incremental prefix parser emitting `(slots, meta)` | No |
 | `files/my_agent.py` | Policy & Execution | `Agent(tools, delay, min_slots, max_wasted_searches, use_semantic_fallback)` state machine, query cache, budget guard, `finish()` backoff | No (`tools.search` only) |
-| `files/semantic_fallback.py` | Optional Fallback | Disabled by default (`AGENT_SEMANTIC_FALLBACK=1`); cached char n-gram / optional embedding mapper | Vocabulary labels only |
+| `files/semantic_fallback.py` | Optional Fallback | Disabled by default (`SHELFWARD_SEMANTIC_FALLBACK=1`); cached char n-gram / optional embedding mapper | Vocabulary labels only |
 | `files/search.py` & `evaluate.py` | Frozen Harness | Catalogue index, exact filter + keyword-overlap tie-break, `Tools` counter, `BaselineAgent`, scoring formula | Yes |
 | `demo/explain.py` | Read-Only Explainer | Mirrors `agent_core.parse()` spans, normalization rules, fuzzy scores, and number parse trees (prefix-parity tested) | No |
 | `demo/traced_agent.py` | Read-Only Tracer | Wraps `my_agent.Agent` with `TracedTools` for microsecond stage breakdowns, gate verdicts, and SKU field indexing | Visualization only |
@@ -61,7 +61,7 @@
 - **Demo Parity & Toggle**: `/api/simulate` calls `files/my_agent.Agent` directly; `?viz=0` disables all extended **Under the hood** telemetry while preserving core stage layout and responses.
 
 ## 4. Configuration Reference
-- `delay` (`DELAY = 1`): Minimum non-hazard tokens a unique product state must survive before commitment (`0..3`).
-- `min_slots` (`MIN_SLOTS = 4`): Minimum extracted constraints required before spending a streaming search (`1..5`).
-- `max_wasted_searches` (`MAX_WASTED_SEARCHES = 4`): Cap on exploratory streaming lookups per request (`0..10`; final verification in `finish()` runs cleanly outside streaming exploration cap and reuses cache).
-- `AGENT_SEMANTIC_FALLBACK` (`"0"` default): Set `"1"` to enable optional cached out-of-lexicon semantic mapping.
+- `delay` (`DELAY = 1`, env `SHELFWARD_DELAY`): Minimum non-hazard tokens a unique product state must survive before commitment (`0..3`).
+- `min_slots` (`MIN_SLOTS = 4`, env `SHELFWARD_MIN_SLOTS`): Minimum extracted constraints required before spending a streaming search (`1..5`).
+- `max_wasted_searches` (`MAX_WASTED_SEARCHES = 4`, env `SHELFWARD_MAX_WASTED_SEARCHES`): Cap on exploratory streaming lookups per request (`0..10`; final verification in `finish()` runs cleanly outside streaming exploration cap and reuses cache).
+- `SHELFWARD_SEMANTIC_FALLBACK` (`"0"` default): Set `"1"` to enable optional cached out-of-lexicon semantic mapping.

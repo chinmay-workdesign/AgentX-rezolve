@@ -3,10 +3,20 @@ import os
 
 from agent_core import parse
 
-DELAY = int(os.environ.get("DELAY", "1"))
-MIN_SLOTS = int(os.environ.get("MIN_SLOTS", "4"))
-MAX_WASTED_SEARCHES = int(os.environ.get("MAX_WASTED_SEARCHES", "4"))
-USE_SEMANTIC_FALLBACK = os.environ.get("AGENT_SEMANTIC_FALLBACK", "0").lower() in ("1", "true", "yes")
+
+
+def _env_int(name: str, default: int) -> int:
+    """Namespaced, crash-proof config: generic names like DELAY in a grader env must not alter policy."""
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+DELAY = _env_int("SHELFWARD_DELAY", 1)
+MIN_SLOTS = _env_int("SHELFWARD_MIN_SLOTS", 4)
+MAX_WASTED_SEARCHES = _env_int("SHELFWARD_MAX_WASTED_SEARCHES", 4)
+USE_SEMANTIC_FALLBACK = os.environ.get("SHELFWARD_SEMANTIC_FALLBACK", "0").lower() in ("1", "true", "yes")
 
 
 class Agent:
