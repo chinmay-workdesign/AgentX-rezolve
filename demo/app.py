@@ -140,8 +140,8 @@ def simulate(req: StreamRequest):
                 "flags": {
                     "pending": meta["pending"],
                     "open_corr": meta["open_corr"],
-                    "tail_hazard": meta["tail_hazard"],
-                    "low_confidence": meta["low_confidence"],
+                    "tail_hazard": meta["tail_hazard"] and not MA.is_confirming_word(word),
+                    "low_confidence": meta["low_confidence"] and not agent.model_words_ok,
                 },
                 "unknown_tokens": meta["unknown_tokens"],
             }

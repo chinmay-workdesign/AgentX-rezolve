@@ -132,6 +132,12 @@ KNOWN_FILLERS = {
     "arre", "are", "acha", "accha", "theek", "thik", "bas", "toh", "to", "bhi", "jaldi", "bhejo",
     "dekhna", "tha",
 }
+# Conversational words seen in real shopper phrasing ("right away", "thanks a lot", "if possible",
+# "hona chahiye", "bhool gaya"). None of them names or modifies a product attribute.
+KNOWN_FILLERS |= {
+    "right", "away", "know", "lot", "next", "possible", "see", "searching", "hunt",
+    "let", "notes", "keep", "use", "preferably", "hona", "sunno", "bro", "bhool", "gaya",
+}
 
 _MULTI_PHRASES = {}
 for _k, _v in CAT_SYN.items():
@@ -168,6 +174,21 @@ PHRASE_STARTS |= {
     "button", "bag", "flip", "tee", "track", "running", "jogging", "hooded",
     "wrist", "saadhe", "sawa", "paune", "one", "deep", "wine", "street", "everyday",
 }
+
+# A phrase start is harmless when it already names a value and every longer phrase that begins
+# with it names the same value ("kurta" / "kurta set", "small" / "small size", "navy" / "navy
+# blue"). Waiting for such a phrase to grow cannot change the slots, so it is not 'pending'.
+# Derived from the catalogue's own vocabulary: e.g. "midnight" stays pending in a catalogue
+# where "midnight blue" is a colour of its own.
+_SLOT_OF = {}
+for _slot, _dict in (("category", CAT_SYN), ("colour", COLOUR_SYN), ("brand", BRAND_SYN), ("size", SIZE_PHRASES), ("size", SIZE_WORDS)):
+    for _k, _v in _dict.items():
+        _SLOT_OF.setdefault(_k.lower(), set()).add((_slot, _v))
+HARMLESS_STARTS = set()
+for _p in PHRASE_STARTS:
+    _own = _SLOT_OF.get(_p)
+    if _own and len(_own) == 1 and all(v == _own for k, v in _SLOT_OF.items() if k.startswith(_p + " ")):
+        HARMLESS_STARTS.add(_p)
 
 _FUZZY_VOCAB = {}
 for _k, _v in BRAND_SYN.items():
@@ -923,12 +944,20 @@ def parse(words, use_semantic_fallback: bool = False):
         elif cat_now in APPAREL_CATEGORIES and sz_now.isdigit():
             slots.pop("size", None)
 
+    unit_suffix = False
+    harmless_tail = False
     if n:
         tail1 = low[-1]
-        if tail1 in PHRASE_STARTS or (n >= 2 and " ".join(low[-2:]) in PHRASE_STARTS):
+        last2 = " ".join(low[-2:]) if n >= 2 else None
+        starts = [p for p in (tail1, last2) if p is not None and p in PHRASE_STARTS]
+        harmless_tail = bool(starts) and all(p in HARMLESS_STARTS for p in starts)
+        if starts and not harmless_tail:
             if not (n >= 2 and low[-2] in ("for", "at", "in") and tail1 in ("college", "school", "casual")):
                 pending = True
-        if tail1 in ("under", "below", "within", "max", "budget", "than", "upto", "up", "to", "size", "uk", "waist", "by", "from", "only", "in", "rs", "₹", "inr", "between", "above", "over", "least", "<", "<=", "≤", "skip", "drop", "remove", "clear", "without", "forget"):
+        # "M size", "9 UK", "32 waist": a unit word right after the size it qualifies ends the
+        # size phrase instead of opening a new one.
+        unit_suffix = bool(tail1 in ("size", "uk", "waist") and n >= 2 and events and events[-1][1] == "size" and events[-1][0] == n - 2)
+        if not unit_suffix and tail1 in ("under", "below", "within", "max", "budget", "than", "upto", "up", "to", "size", "uk", "waist", "by", "from", "only", "in", "rs", "₹", "inr", "between", "above", "over", "least", "<", "<=", "≤", "skip", "drop", "remove", "clear", "without", "forget"):
             pending = True
         if n >= 2 and tail1 == "the" and low[-2] in ("any", "no", "skip", "drop", "remove", "clear", "without", "forget"):
             pending = True
@@ -945,6 +974,7 @@ def parse(words, use_semantic_fallback: bool = False):
         pending = True
     price_contradiction = bool(slots.get("min_price") and slots.get("max_price") and slots["min_price"] > slots["max_price"])
     low_confidence = bool(unknown_tokens) or ambiguous or price_contradiction
+    only_unknown = bool(unknown_tokens) and not ambiguous and not price_contradiction
 
     conf = min(1.0, len(slots) / 4.0) * 0.70 + (0.15 if "category" in slots else 0.0) + (0.15 if len(slots) >= 4 else 0.0)
     if pending or tail_hazard:
@@ -959,6 +989,9 @@ def parse(words, use_semantic_fallback: bool = False):
 
     meta = {
         "pending": pending,
+        "unit_suffix": unit_suffix,
+        "harmless_tail": harmless_tail,
+        "only_unknown": only_unknown,
         "open_corr": open_corr,
         "tail_hazard": tail_hazard,
         "low_confidence": low_confidence,

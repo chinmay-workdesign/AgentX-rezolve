@@ -166,11 +166,11 @@ def _plain_reasoning(
     if new_calls:
         search_note = f" Checked catalogue ({candidate_count} matching items)."
     elif cache_hit:
-        search_note = f" Reused cached search result ({candidate_count} matching items)."
+        search_note = f" Answered from an earlier search result, no new search ({candidate_count} matching items)."
     elif budget_blocked:
         search_note = " Search budget reached during streaming; waiting for sentence end."
 
-    if meta["tail_hazard"] and candidate_count == 1:
+    if meta["tail_hazard"] and not MA.is_confirming_word(word) and candidate_count == 1:
         return f"{head}.{search_note} Only 1 match left, but this word often starts a late correction — waiting one more word."
     if candidate_count == 1 and uniq_at is not None and (word_idx - uniq_at) < delay:
         wait_rem = delay - (word_idx - uniq_at)
@@ -279,6 +279,8 @@ def run_traced_request(
         exp_us = round((time.perf_counter_ns() - t_exp0) / 1000, 1)
 
         slots, meta = agent.last_trace if agent.last_trace else (out.get("filters", {}), {})
+        # Unrecognised words that turn out to be the product's model name do not block a commit.
+        low_conf_block = bool(meta.get("low_confidence")) and not agent.model_words_ok
         new_calls = tools.calls[calls_before:]
         search_us = round(sum(c["us"] for c in new_calls), 1)
         parse_est_us = round(max(1.0, obs_us - search_us), 1)
@@ -294,17 +296,17 @@ def run_traced_request(
         slots_key = tuple(sorted(slots.items()))
         cache_hit = bool(
             not new_calls
-            and not (meta["pending"] or meta["open_corr"] or meta["low_confidence"])
+            and not (meta["pending"] or meta["open_corr"] or low_conf_block)
             and not was_committed_before
-            and len(slots) >= agent.min_slots
+            and len(slots) >= agent.slots_needed
             and slots_key in agent.cache
         )
         budget_blocked = bool(
             not new_calls
             and not cache_hit
-            and not (meta["pending"] or meta["open_corr"] or meta["low_confidence"])
+            and not (meta["pending"] or meta["open_corr"] or low_conf_block)
             and not was_committed_before
-            and len(slots) >= agent.min_slots
+            and len(slots) >= agent.slots_needed
             and agent.searches_used >= agent.max_wasted_searches
         )
 
@@ -313,10 +315,12 @@ def run_traced_request(
             committed_idx = idx
             committed_pid = commit_now
 
+        # Purpose/recipient words ("for my brother") are not correction markers: the gate lets them confirm.
+        tail_hold = meta["tail_hazard"] and not MA.is_confirming_word(word)
         unique_hit_ok = candidate_count == 1
         hold_elapsed = (idx - agent.uniq_at) if agent.uniq_at is not None else 0
-        delay_ok = (not meta["tail_hazard"]) and (agent.uniq_at is not None) and (hold_elapsed >= agent.delay)
-        hard_blocked = meta["pending"] or meta["open_corr"] or meta["low_confidence"]
+        delay_ok = (not tail_hold) and (agent.uniq_at is not None) and (hold_elapsed >= agent.delay)
+        hard_blocked = meta["pending"] or meta["open_corr"] or low_conf_block
 
         gates = [
             {
@@ -334,14 +338,18 @@ def run_traced_request(
             {
                 "id": "no_low_confidence",
                 "label": "Wording clear",
-                "passed": not meta["low_confidence"],
-                "detail": "Unclear or conflicting terms spotted" if meta["low_confidence"] else "Words understood clearly",
+                "passed": not low_conf_block,
+                "detail": (
+                    "Unclear or conflicting terms spotted"
+                    if low_conf_block
+                    else ("Extra words match the product's model name" if agent.model_words_ok else "Words understood clearly")
+                ),
             },
             {
                 "id": "min_slots",
-                "label": f"At least {agent.min_slots} filters",
-                "passed": len(slots) >= agent.min_slots,
-                "detail": f"{len(slots)} of {agent.min_slots} filters extracted",
+                "label": f"At least {agent.slots_needed} filters",
+                "passed": len(slots) >= agent.slots_needed,
+                "detail": f"{len(slots)} of {agent.slots_needed} filters extracted",
             },
             {
                 "id": "unique_hit",
@@ -356,10 +364,10 @@ def run_traced_request(
             {
                 "id": "hazard_delay_survived",
                 "label": "Tail-pause clear",
-                "passed": delay_ok if (not hard_blocked and len(slots) >= agent.min_slots and unique_hit_ok) else False,
+                "passed": delay_ok if (not hard_blocked and len(slots) >= agent.slots_needed and unique_hit_ok) else False,
                 "detail": (
                     "Tail word may lead into a late edit — holding"
-                    if meta["tail_hazard"]
+                    if tail_hold
                     else (
                         f"Delay hold passed ({hold_elapsed}/{agent.delay})"
                         if delay_ok
@@ -370,7 +378,7 @@ def run_traced_request(
             {
                 "id": "ready_to_lock",
                 "label": "Unlocked & safe",
-                "passed": True if commit_now else (not was_committed_before and not hard_blocked and len(slots) >= agent.min_slots and unique_hit_ok and delay_ok),
+                "passed": True if commit_now else (not was_committed_before and not hard_blocked and len(slots) >= agent.slots_needed and unique_hit_ok and delay_ok),
                 "detail": (
                     f"Already locked {agent.committed}"
                     if was_committed_before
@@ -383,7 +391,7 @@ def run_traced_request(
             decision = "commit"
         elif was_committed_before:
             decision = "committed"
-        elif hard_blocked or meta["tail_hazard"] or (unique_hit_ok and not delay_ok):
+        elif hard_blocked or tail_hold or (unique_hit_ok and not delay_ok):
             decision = "hold"
         elif budget_blocked:
             decision = "blocked"
@@ -395,7 +403,7 @@ def run_traced_request(
             word_idx=idx,
             slots=slots,
             prev_slots=prev_slots,
-            meta=meta,
+            meta=dict(meta, low_confidence=low_conf_block),
             candidate_count=candidate_count,
             commit_now=commit_now,
             committed_before=agent.committed if was_committed_before else None,
@@ -405,7 +413,7 @@ def run_traced_request(
             budget_blocked=budget_blocked,
             delay=agent.delay,
             uniq_at=agent.uniq_at,
-            min_slots=agent.min_slots,
+            min_slots=agent.slots_needed,
         )
 
         frames.append(
@@ -436,8 +444,8 @@ def run_traced_request(
                 "flags": {
                     "pending": meta["pending"],
                     "open_corr": meta["open_corr"],
-                    "tail_hazard": meta["tail_hazard"],
-                    "low_confidence": meta["low_confidence"],
+                    "tail_hazard": tail_hold,
+                    "low_confidence": low_conf_block,
                     "ambiguous": meta["ambiguous"],
                 },
                 "unknown_tokens": meta["unknown_tokens"],

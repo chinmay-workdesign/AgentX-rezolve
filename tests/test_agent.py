@@ -343,6 +343,88 @@ def test_no_runtime_catalogue_or_dataset_reads():
     assert "del _CAT" in lex_src
 
 
+def _stream(words):
+    tools = E.Tools()
+    agent = MA.Agent(tools, delay=1, min_slots=4, max_wasted_searches=4, use_semantic_fallback=False)
+    agent.start("stream")
+    commits = []
+    for i, w in enumerate(words, 1):
+        out = agent.observe(w)
+        if out.get("commit"):
+            commits.append((i, w, out["commit"]))
+    return commits, agent.finish(), tools.searches
+
+
+def test_purpose_word_confirms_unique_product():
+    # "for my brother" opens a recipient clause, not a correction: "for" is the confirming word.
+    commits, final, _ = _stream("I want Loomsy navy blue casual sneakers under 4500, size 7 for my brother".split())
+    assert commits == [(12, "for", "P0086")]
+    assert final == "P0086"
+
+
+def test_correction_marker_still_blocks_commit():
+    commits, final, _ = _stream("I want Loomsy navy blue casual sneakers under 4500, size 7 sorry I meant size 8".split())
+    assert commits == []
+    assert final == "P0087"
+
+
+def test_narrower_slot_state_answered_from_earlier_result():
+    # One search returns every candidate for 4 slots; the budget and later words narrow it locally.
+    words = "hi, I want Loomsy navy blue casual sneakers within forty five hundred, size 7 if you have it".split()
+    commits, final, searches = _stream(words)
+    assert [c[2] for c in commits] == ["P0086"]
+    assert final == "P0086"
+    assert searches == 1
+
+
+def test_model_name_breaks_ties_at_the_end():
+    # No brand said: two olive S hoodies fit, the model word "Fleece" picks the right one.
+    commits, final, searches = _stream("looking for the Fleece Hoodie hoodie in olive small".split())
+    assert final == "P0678"
+    assert searches == 1
+
+
+def test_model_name_word_does_not_block_a_unique_commit():
+    # "Comet" is not in the vocabulary, but it is part of the unique product's own name.
+    words = "do you have the Strydo Comet runners in blue size 11 UK for my brother".split()
+    commits, final, _ = _stream(words)
+    assert commits and commits[0][0] < len(words)
+    assert commits[0][2] == final
+
+
+def test_unrelated_unknown_word_still_blocks():
+    commits, _, _ = _stream("show me Pacevo purple sneakers size 9 under 4000 please".split())
+    assert commits == []
+
+
+def test_ambiguous_category_word_tries_sibling_category():
+    # "trainers" reads as sneakers; Strydo makes no grey sneakers, so the same family is tried
+    # before any spoken detail is dropped.
+    _, final, _ = _stream("office ke liye Strydo brand charcoal trainers 9 number, dekhna tha".split())
+    assert final == "P0033"
+
+
+def test_sizeless_product_commits_on_brand_category_colour():
+    commits, final, searches = _stream("get me white headphones by Wavlo nothing too flashy".split())
+    assert commits == [(7, "nothing", "P0994")]
+    assert final == "P0994" and searches == 1
+
+
+def test_harmless_phrase_start_and_unit_suffix_are_not_pending():
+    _, m = agent_core.parse("XS Tanaro kurta".split())
+    assert m["pending"] is False and m["harmless_tail"] is True
+    _, m = agent_core.parse("size 8 UK".split())
+    assert m["pending"] is False and m["unit_suffix"] is True
+    commits, _, _ = _stream("I want Tanaro maroon kurta XS for a wedding".split())
+    assert commits == [(7, "for", "P0553")]
+
+
+def test_hyphenated_catalogue_colour_maps_to_itself():
+    for c in lex.COLOURS:
+        if " " in c:
+            assert lex.COLOUR_SYN[c.replace(" ", "-")] == c
+
+
 # ---------------------------------------------------------------------------
 # 6. Full benchmark regression assertions
 # ---------------------------------------------------------------------------
