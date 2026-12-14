@@ -134,7 +134,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -189,7 +189,7 @@
       "size": "7",
       "max_price": 4500
     },
-    "searches": 3,
+    "searches": 2,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -328,7 +328,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -391,7 +391,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       }
     ],
@@ -404,7 +404,7 @@
       "size": "7",
       "max_price": 4500
     },
-    "searches": 3,
+    "searches": 1,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -543,7 +543,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -598,7 +598,7 @@
       "size": "6",
       "max_price": 1000
     },
-    "searches": 3,
+    "searches": 2,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -815,7 +815,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       }
     ],
@@ -828,7 +828,7 @@
       "max_price": 4500,
       "size": "7"
     },
-    "searches": 2,
+    "searches": 1,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -967,7 +967,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -1042,7 +1042,7 @@
       "max_price": 4500,
       "colour": "navy"
     },
-    "searches": 3,
+    "searches": 2,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -1181,7 +1181,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -1234,7 +1234,7 @@
       "size": "6",
       "max_price": 1000
     },
-    "searches": 3,
+    "searches": 2,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -1373,7 +1373,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -1470,7 +1470,7 @@
       "size": "7",
       "max_price": 4500
     },
-    "searches": 2,
+    "searches": 1,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -1521,9 +1521,9 @@
           "colour": "maroon",
           "category": "kurtas"
         },
-        "confidence": 0.439,
+        "confidence": 0.675,
         "hazards": {
-          "pending": true,
+          "pending": false,
           "open_corr": false,
           "tail_hazard": false,
           "low_confidence": false,
@@ -1608,7 +1608,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -1648,7 +1648,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -1688,7 +1688,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -1742,7 +1742,7 @@
       "size": "XS",
       "max_price": 1500
     },
-    "searches": 5,
+    "searches": 1,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -1881,7 +1881,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -1978,7 +1978,7 @@
       "size": "7",
       "max_price": 4500
     },
-    "searches": 3,
+    "searches": 2,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -2212,7 +2212,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       }
     ],
@@ -2225,7 +2225,7 @@
       "size": "7",
       "max_price": 4500
     },
-    "searches": 2,
+    "searches": 1,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -2364,7 +2364,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -2421,7 +2421,7 @@
       "max_price": 2000,
       "min_price": 3000
     },
-    "searches": 4,
+    "searches": 1,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -2499,7 +2499,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 0,
+        "search_delta": 1,
         "commit": null
       },
       {
@@ -2737,7 +2737,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       }
     ],
@@ -2923,7 +2923,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -3064,7 +3064,7 @@
       "size": "8",
       "max_price": 3500
     },
-    "searches": 3,
+    "searches": 1,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   },
@@ -3221,7 +3221,7 @@
           "low_confidence": false,
           "ambiguous": false
         },
-        "search_delta": 1,
+        "search_delta": 0,
         "commit": null
       },
       {
@@ -3274,7 +3274,7 @@
       "size": "9",
       "max_price": 4000
     },
-    "searches": 3,
+    "searches": 2,
     "would_be_contradictions": 0,
     "committed_contradicted": false
   }

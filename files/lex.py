@@ -24,6 +24,11 @@ _COLOURS_SET = set(COLOURS)
 _CATS_SET = set(CATEGORIES)
 
 COLOUR_SYN = {_c: _c for _c in COLOURS}
+# A catalogue colour wins in every spelling: "sky-blue" is the catalogue's "sky blue",
+# never a synonym of plain "blue".
+for _c in COLOURS:
+    if " " in _c:
+        COLOUR_SYN.setdefault(_c.replace(" ", "-"), _c)
 
 
 def _add_col(target, *phrases):

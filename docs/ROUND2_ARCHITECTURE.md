@@ -28,7 +28,8 @@
 │  Sequential Decision & Budget Policy (`files/my_agent.Agent`)           │
 │  1. Emit live {"filters": slots, "confidence": conf}                    │
 │  2. Block & reset uniq_at if hard_hazard (pending|open_corr|low_conf)   │
-│  3. If len(slots) >= MIN_SLOTS (4): cached/budgeted tools.search(k=2)   │
+│  3. If len(slots) >= MIN_SLOTS (4): cached/budgeted tools.search(k=50), │
+│     narrower filter sets answered locally from earlier complete lists   │
 │  4. Require unique match (len==1), !tail_hazard, and DELAY (1) word     │
 │  5. Post-commit: continue monitoring for would_be_contradictions        │
 └───────────────────────────────┬─────────────────────────────────────────┘

@@ -10,7 +10,7 @@ pip install -r deliverables/requirements.txt
 # 1. Official evaluation on development set
 cd files && python evaluate.py --agent my_agent.py --log results/dev_log.jsonl
 
-# 2. Full CI check (73 pytest checks + dev + trace + all 5 benchmarks with 95% CIs)
+# 2. Full CI check (120 pytest checks + dev + trace + all 5 benchmarks with 95% CIs)
 bash scripts/check_all.sh
 
 # 3. Launch the Shelfward live streaming, voice, and Under-the-hood web demo
@@ -25,18 +25,18 @@ To measure generalisation honestly without overfitting to `dev.jsonl`, an indepe
 
 | Dataset | Role | `n` | `baseline-v1` Acc / Wrong / Score | Final Acc | Final Wrong | Earliness | Searches | ms/w | Final Score (95% CI) |
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|
-| `files/dev.jsonl` | Development data | 300 | `1.000` / `0` / `41.66` | **1.000** | **0** | 3.8% | 1.49 | 0.099 | **41.33** `(40.88..41.78)` |
-| `tests/heldout_synth.jsonl` | Template paraphrases | 350 | `1.000` / `0` / `41.22` | **1.000** | **0** | 3.7% | 1.70 | 0.137 | **40.82** `(40.43..41.23)` |
-| `tests/heldout_llm_tune.jsonl` | Unseen tuning half | 200 | `0.770` / `0` / `30.66` | **0.985** | **0** | 2.9% | 1.30 | 0.281 | **40.51** `(39.51..41.39)` |
-| `tests/mutation.jsonl` | 6 label-preserving mutations | 600 | `0.975` / `0` / `40.83` | **0.993** | **0** | 4.6% | 1.52 | 0.274 | **41.46** `(40.96..41.92)` |
-| **`tests/heldout_llm_untouched.jsonl`** | **Unbiased hidden-set estimate** | **200** | `0.765` / `1` / `29.74` | **0.945** | **5** | **2.3%** | **1.25** | **0.305** | **36.18** `(33.10..38.80)` |
+| `files/dev.jsonl` | Development data | 300 | `1.000` / `0` / `41.66` | **1.000** | **0** | 7.4% | 1.05 | 0.227 | **44.33** `(43.74..44.94)` |
+| `tests/heldout_synth.jsonl` | Template paraphrases | 350 | `1.000` / `0` / `41.22` | **1.000** | **0** | 8.6% | 1.10 | 0.258 | **44.96** `(44.43..45.49)` |
+| `tests/heldout_llm_tune.jsonl` | Unseen tuning half | 200 | `0.770` / `0` / `30.66` | **0.995** | **0** | 6.4% | 1.06 | 0.296 | **43.52** `(42.64..44.37)` |
+| `tests/mutation.jsonl` | 6 label-preserving mutations | 600 | `0.975` / `0` / `40.83` | **1.000** | **0** | 8.1% | 1.05 | 0.269 | **44.77** `(44.32..45.23)` |
+| **`tests/heldout_llm_untouched.jsonl`** | **Unbiased hidden-set estimate** | **200** | `0.765` / `1` / `29.74` | **0.980** | **5** | **5.3%** | **1.06** | **0.317** | **39.74** `(36.89..42.06)` |
 
 - Starter `BaselineAgent` on `dev.jsonl`: accuracy `0.527`, score `20.0`.
 - Filter accuracy on `dev.jsonl` (`300` requests): `category 1.00`, `colour 1.00`, `size 1.00`, `brand 1.00`, `max_price 1.00`.
 
 ## Policy & Semantic Ablations
 
-- **Commit Policy Grid (`DELAY=1, MIN_SLOTS=4` chosen)**:
+- **Commit Policy Grid (`DELAY=1, MIN_SLOTS=4` chosen; measured on the Round 1 agent)**:
   - `DELAY=1, MIN_SLOTS=4`: `dev` `41.33` (`0` wrong), `heldout_llm_tune` `40.51` (`0` wrong), `mutation` `41.46` (`0` wrong).
   - `DELAY=2, MIN_SLOTS=4`: `dev` `39.89` (`0` wrong), `heldout_llm_tune` `39.54` (`0` wrong), `mutation` `39.97` (`0` wrong).
   - `DELAY=1, MIN_SLOTS=5`: `dev` `41.05` (`0` wrong), `heldout_llm_tune` `39.94` (`0` wrong), `mutation` `40.99` (`0` wrong).
@@ -46,7 +46,7 @@ To measure generalisation honestly without overfitting to `dev.jsonl`, an indepe
 
 - [demo/explain.py](../demo/explain.py) & [demo/traced_agent.py](../demo/traced_agent.py) — read-only parser/execution trace wrappers verified across all `300` `dev.jsonl` prefixes in [tests/test_viz_backend.py](../tests/test_viz_backend.py)
 - [AUDIT/ARCHITECTURE_MAP.md](../AUDIT/ARCHITECTURE_MAP.md) — end-to-end streaming & UI parity map
-- [AUDIT/trace_report.md](../AUDIT/trace_report.md) — prefix-level error taxonomy & oracle gap analysis (`49.78` oracle vs `43.75` no-lookahead ceiling)
+- [AUDIT/trace_report.md](../AUDIT/trace_report.md) — prefix-level error taxonomy & oracle gap analysis (`49.78` oracle vs `44.63` no-lookahead ceiling)
 - [AUDIT/REPORT.md](../AUDIT/REPORT.md) — full `a`–`n` hidden-assumption audit, root causes recovered, and residual risks
 - [AUDIT/JURY_CHEAT_SHEET.md](../AUDIT/JURY_CHEAT_SHEET.md) — 15 verified live-demo test cases
 - [DESIGN.md](DESIGN.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md) & [screenshots/](screenshots/) — Shelfward blue editorial design system, 3-minute demo guide, and responsive UI captures (`1440px`, `1024px`, `390px`)

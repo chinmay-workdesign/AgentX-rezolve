@@ -25,7 +25,7 @@
 ## 2:00 – 2:35 | Hinglish, Ambiguity & Live Benchmark Charts (35 s)
 - **Visual**: Click **Hindi-English हिंदी** preset (`satrah sau` -> `₹1700`), then click **Benchmark** -> choose **Untouched held-out split** -> **Run live evaluation** to render the live SVG comparison bar charts.
 - **Voiceover**:
-  *"Shelfward handles code-mixed Hinglish and Devanagari natively without external LLM APIs. On the 300-request development set it scores `41.3` with `1.000` accuracy and `0` wrong commits versus `BaselineAgent`'s `20.0` (`0.527` accuracy). Running a live background evaluation directly on our strictly untouched `200`-request held-out split confirms strong generalisation (`0.945` accuracy, `36.18` score) rendered live in the SVG charts."*
+  *"Shelfward handles code-mixed Hinglish and Devanagari natively without external LLM APIs. On the 300-request development set it scores `44.3` with `1.000` accuracy and `0` wrong commits versus `BaselineAgent`'s `20.0` (`0.527` accuracy). Running a live background evaluation directly on our strictly untouched `200`-request held-out split confirms strong generalisation (`0.980` accuracy, `39.74` score) rendered live in the SVG charts."*
 
 ## 2:35 – 3:00 | Architecture & Closing (25 s)
 - **Visual**: Click **Built offline (once)** vs **Runtime (per word)** in the Shelf-Rail Pipeline, then show Terminal 2 running `python -m pytest -v` (`73 passed`).
