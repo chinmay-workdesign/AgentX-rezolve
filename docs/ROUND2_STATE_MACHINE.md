@@ -17,7 +17,7 @@
         ├──► len(slots) < MIN_SLOTS (4)                       │
         │    └─► Hold search (save budget) ───────────────────┤
         │                                                     │
-        └──► _lookup(slots) via cache or tools.search(k=2)    │
+        └──► _lookup(slots) via cache or tools.search(k=50)   │
                ├──► budget_exhausted or len(hits) != 1        │
                │      └─► Reset uniq_at=None if len != 1 ─────┤
                │                                              │

@@ -35,9 +35,10 @@ dev.jsonl / hidden.jsonl
           • Hard reset (uniq_at=None, uniq_product=None) if hard_hazard:      │
             pending or open_corr or low_confidence                            │
           • Skip search if committed or len(slots) < MIN_SLOTS (4)            │
-          • _lookup(slots): check self.cache[key]; else if                    │
-            searches_used < max_wasted_searches (4), call tools.search("",    │
-            slots, k=2) -> increments tools.searches and caches result        │
+          • _lookup(slots): check self.cache[key] or narrow an earlier        │
+            complete result locally; else if searches_used <                  │
+            max_wasted_searches (4), call tools.search("", slots, k=50)       │
+            -> increments tools.searches and caches result                    │
                  │                                                            │
                  ▼                                                            │
       [4] Commit Policy (my_agent.Agent.observe)                              │

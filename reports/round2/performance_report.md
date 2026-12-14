@@ -66,12 +66,12 @@ Comparison between **Shelfward** and the starter-kit **BaselineAgent** (wait-unt
 
 | Dataset | Requests `N` | Shelfward Acc | Baseline Acc | Shelfward Score | Baseline Score | Anticipation Advantage | Useful Anticipation Rate | Search Precision | Wasted Search Rate | Correction Recovery | Constraint Sat Rate | Regret vs Oracle |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `dev` | 300 | 1.000 | 0.5267 | **41.53** | 20.00 | **+21.53** | 36.0% | 100.0% | 35.3% | 100.0% | 100.0% | 8.24 |
-| `heldout_synth` | 350 | 1.000 | 0.2857 | **40.85** | 10.82 | **+30.02** | 41.7% | 91.2% | 43.7% | 100.0% | 100.0% | 8.86 |
-| `heldout_llm_tune` | 200 | 0.985 | 0.3550 | **41.13** | 13.26 | **+27.87** | 30.0% | 93.7% | 25.7% | 97.1% | 98.5% | 7.74 |
-| `mutation` | 600 | 1.000 | 0.4317 | **42.02** | 16.16 | **+25.86** | 39.8% | 99.6% | 35.6% | 100.0% | 98.7% | -2.02* |
-| `round2_dev` | 240 | 1.000 | 0.3125 | **39.47** | 10.32 | **+29.14** | 17.5% | 90.2% | 47.7% | 100.0% | 100.0% | 5.16 |
-| `round2_val` | 240 | 1.000 | 0.2708 | **38.98** | 8.96 | **+30.02** | 18.3% | 91.6% | 51.0% | 100.0% | 100.0% | 5.37 |
+| `dev` | 300 | 1.000 | 0.5267 | **44.33** | 20.00 | **+24.33** | 49.7% | 100.0% | 4.5% | 100.0% | 100.0% | 5.45 |
+| `heldout_synth` | 350 | 1.000 | 0.2857 | **44.96** | 10.82 | **+34.14** | 67.7% | 92.5% | 8.8% | 100.0% | 100.0% | 4.74 |
+| `heldout_llm_tune` | 200 | 0.995 | 0.3550 | **43.52** | 13.26 | **+30.26** | 44.5% | 96.2% | 5.7% | 100.0% | 98.5% | 5.35 |
+| `mutation` | 600 | 1.000 | 0.4317 | **44.77** | 16.16 | **+28.61** | 50.7% | 100.0% | 4.8% | 100.0% | 98.7% | -4.77* |
+| `round2_dev` | 240 | 1.000 | 0.3125 | **41.25** | 10.32 | **+30.93** | 24.6% | 87.0% | 15.8% | 100.0% | 100.0% | 3.37 |
+| `round2_val` | 240 | 1.000 | 0.2708 | **41.50** | 8.96 | **+32.54** | 27.9% | 89.1% | 15.5% | 100.0% | 100.0% | 2.84 |
 
 \*`mutation.jsonl` inherits the unshifted oracle `earliest` field from `dev.jsonl` before word insertions/reordering, yielding negative nominal regret against unshifted baselines.
 

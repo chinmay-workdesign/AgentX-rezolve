@@ -12,7 +12,7 @@ All cost figures below are calculated from **measured** execution profiles (`rep
 | Single-worker throughput (`workers_1`) | `619.5 req/sec` (`1.61 ms` E2E CPU+search) | Measured in `reports/round2/latency_results.json` |
 | Parse/gate compute per request (ex-catalogue I/O) | `~6.2 ms` (`~0.46 ms * 13.5` tokens) on CPU; `< 1.6 ms` inside cached agent loop | Measured `observe_no_search_ms = 0.4596 ms`, `workers_1 e2e_ms = 1.612 ms` |
 | Effective sustainable process capacity (70% safety utilization, 2 vCPU worker) | `~850 req/sec` (~`2.2B` req/month per 2-vCPU box, `1` req/session) | Conservative headroom over `619.5 req/sec` single-thread rate |
-| Average catalogue lookups per session | `~1.55` searches/req (`dev`) to `~2.04` searches/req (`round2_val` adversarial) | Measured `464 / 300 = 1.547` (`dev`), `490 / 240 = 2.042` (`round2_val`) |
+| Average catalogue lookups per session | `~1.05` searches/req (`dev`) to `~1.18` searches/req (`round2_val` adversarial) | Measured `314 / 300 = 1.047` (`dev`), `284 / 240 = 1.183` (`round2_val`) |
 | Cloud compute unit price (reference AWS/GCP/DO small VM) | `$30.00 / month` (2 vCPU, 4 GB RAM, 40 GB SSD) + `$5.00` load balancer share | Standard published entry cloud VM pricing (USD/month) |
 | External Catalogue API / Index query cost | `$0.20 per 1,000,000 queries` (internal microservice / OpenSearch / Postgres read cost) | Explicit infrastructure unit assumption (no third-party paid SaaS search fee) |
 | Storage & Telemetry logs (compressed JSONL trace, optional) | `~1.5 KB` trace summary/session -> `$0.023 / GB-month` object storage (S3-class) | Standard object storage rate |
@@ -49,7 +49,7 @@ Assume `1` shopping session = `1` streaming request (`13.5` tokens, `~1.8` catal
 
 ## 4. Key Cost Drivers & Architectural Levers
 
-1. **Deduplicated Counted Search (`cached_hits`)**: Searching only when `slots` changes and caching exact filter tuples keeps query volume at **1.55–2.04 calls/request** (down from `~13.5` naive per-word calls — an **~85% reduction in downstream catalogue load**).
+1. **Deduplicated Counted Search (`cached_hits`)**: Searching only when `slots` changes and caching exact filter tuples and answering narrower requests by filtering an earlier complete candidate list locally keeps query volume at **1.05–1.19 calls/request** (down from `~13.5` naive per-word calls — an **~91% reduction in downstream catalogue load**).
 2. **`finish()` Prefix Zero-Result Inheritance**: Round 2's optimization reuses `cached len == 0` subsets across backoff relaxation without issuing duplicate failing network queries.
 3. **Sub-millisecond Parser**: Length-indexed `Counter`-bound fuzzy matching limits CPU burn even under 100-word conversational spam (`36.6 ms` total -> `0.356 ms/token`), eliminating GPU requirements completely.
 4. **Optional `semantic_fallback` Cost Guard**: If enabled in the future via an embedding endpoint (`~0.05` fallback rate on out-of-vocab tokens, cached indefinitely per unique word), marginal variable cost adds `< $0.001 / 1k` sessions while preserving zero-cost on the 95%+ in-vocab / fuzzy path.

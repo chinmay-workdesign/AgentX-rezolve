@@ -31,7 +31,8 @@
 │    • Always emits {"filters": dict(slots_t), "confidence": conf_t}      │
 │    • Hard reset (uniq_at = None) on pending / open_corr / low_conf      │
 │    • Reset uniq_at if slots_t changed; skip search if len(slots) < 4    │
-│    • Counted tools.search("", slots, k=2) capped by max_wasted_searches │
+│    • Counted tools.search("", slots, k=50), capped by the search budget │
+│      (max_wasted_searches); narrower filter sets answered locally       │
 └─────────────────────────────────────────────────────────────────────────┘
          │  if len(hits) == 1 (pid)
          ▼

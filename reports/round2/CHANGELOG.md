@@ -4,6 +4,14 @@ All changes made on branch `round-2-engineering` relative to tag `pre-round2-bas
 
 ---
 
+## Commit-Timing & Search-Efficiency Update (December 2026)
+- **`files/my_agent.py`**: purpose words (`for`, `my`, `as`, `with`) count as the confirming word; candidate lists use `k = 50` and narrower requests are answered locally (`_derive`); one "line" search once brand + category + colour are known; local ranking in `finish()` that mirrors `search` (`_rank_like_search`) with model-name tie-breaks (`_rank_by_model`); size-family retry for ambiguous category words; 3-slot commits for non-sized categories; unknown words allowed when they belong to the unique product's model name; uniqueness dated back to the last clean word.
+- **`files/agent_core.py`**: `HARMLESS_STARTS` (phrase starts with a single possible meaning) and `unit_suffix` (`size 8 UK`) are no longer `pending`; new meta keys `harmless_tail`, `unit_suffix`, `only_unknown`; more conversational fillers.
+- **`files/lex.py`**: hyphenated forms of multi-word catalogue colours.
+- **`demo/`**: gate display mirrors the new rules (`model_words_ok`, `slots_needed`, confirming words).
+- **`tests/test_agent.py`**: 10 new tests for the behaviours above (120 total).
+- **Results**: `dev` `41.53 -> 44.33`, every suite up, wrong commits unchanged; see `regression_report.md` section 0.
+
 ## Core Parser, Policy & Runtime Modules
 - **`files/lex.py`**:
   - Added canonical size domain tables (`APPAREL_CATEGORIES`, `FOOTWEAR_CATEGORIES`, `WAIST_CATEGORIES`, `CATEGORY_VALID_SIZES`) and expanded valid footwear/waist/apparel domain bounds cleanly.

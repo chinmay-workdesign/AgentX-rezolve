@@ -6,10 +6,10 @@
 
 | | Shelfward | Baseline (waits for the full request) |
 | --- | ---: | ---: |
-| Score on `dev.jsonl` (300 requests) | **41.53** | 20.00 |
+| Score on `dev.jsonl` (300 requests) | **44.33** | 20.00 |
 | Final-answer accuracy | **1.000** | 0.527 |
 | Wrong commits | **0** | 0 |
-| Searches per request | 1.55 | 1.53 |
+| Searches per request | 1.05 | 1.53 |
 | Latency per word | ~0.2 ms | — |
 
 The agent core is deterministic Python with no third-party packages, no GPU and no paid model calls.
@@ -49,17 +49,17 @@ flowchart LR
 2. **Lexicon & numbers** (`files/lex.py`, `agent_core.parse`): longest-phrase matching for category, colour, brand and size; English and Hindi number grammar (`forty five hundred`, `saadhe teen hazaar`, `paune do`); price bounds and ranges; conservative fuzzy matching for typos.
 3. **Correction check**: correction cues (`oops`, `sorry`, `wait`, `actually`, `matlab`, `I mean`) open an edit window, and the last mention of a slot wins. Restarts (`start over`), retractions (`skip size`) and negations are handled too, while idioms like *"can't wait"* are not treated as corrections.
 4. **Filter slots**: a slot-based belief state (`category`, `colour`, `brand`, `size`, `max_price`, `min_price`) with hazard flags and a confidence value.
-5. **Counted search** (`files/my_agent.py`): searches the catalogue only when the filters change and at least 4 slots are filled. Results are cached, and exploratory lookups are capped by `max_wasted_searches`.
+5. **Counted search** (`files/my_agent.py`): searches the catalogue only when the filters change and at least 4 slots are filled. Results are cached, and a narrower request is answered by filtering an earlier complete result locally instead of searching again. Once brand, category and colour are known, one search fetches that whole product line and later size or budget words are applied locally. Exploratory lookups are capped by `max_wasted_searches`.
 6. **Commit gate**: commits only when all seven checks pass:
-   - **Thought complete**: no number or phrase is still being spoken.
+   - **Thought complete**: no number or phrase is still being spoken. A phrase start that can only finish one way (*"XS…"*) or a unit after a size (*"size 8 UK"*) does not count as unfinished.
    - **No open correction**: no edit window is open.
-   - **Wording clear**: no unknown modifier and no "X or Y" alternative.
-   - **At least 4 filters**: enough of the request has been heard.
+   - **Wording clear**: no unknown modifier and no "X or Y" alternative. An unknown word that is part of the matching product's own model name (*"Strydo **Comet** runners"*) is allowed.
+   - **At least 4 filters**: enough of the request has been heard. Products without a size (headphones, bags) need only brand, category and colour.
    - **Narrowed to 1 item**: the search returns exactly one product.
-   - **Tail-pause clear**: that single match has survived one more word (`DELAY=1`) without a trailing hazard such as *"I mean…"*.
+   - **Tail-pause clear**: that single match has survived one more word (`DELAY=1`) without a trailing hazard such as *"I mean…"*. A purpose word (*for, my, as, with*) counts as that confirming word.
    - **Unlocked & safe**: nothing contradicts an earlier commit.
 
-When the request ends, `finish()` re-reads the full request and verifies the answer. It reuses cached lookups where it can. If the full filter set finds nothing, it first drops one slot at a time (`min_price`, `max_price`, `colour`, `brand`, `size`), then relaxes cumulatively in the order `min_price → max_price → colour → size → brand → category`.
+When the request ends, `finish()` re-reads the full request and verifies the answer. It reuses cached lookups where it can, ranking them locally exactly as `search` would, and breaks ties with words from the product's model name (*"Fleece Hoodie"*). If the full filter set finds nothing and the category word was ambiguous (*"trainers"*), it tries one search across the sibling categories of the same size family. Otherwise it first drops one slot at a time (`min_price`, `max_price`, `colour`, `brand`, `size`), then relaxes cumulatively in the order `min_price → max_price → colour → size → brand → category`.
 
 **Runtime rules:**
 
@@ -75,18 +75,18 @@ All numbers below come from the official `files/evaluate.py` scorer with the def
 
 | Suite | Requests | What it covers | Accuracy | Wrong commits | Earliness (best possible) | Searches / req | Score (95% CI) | Baseline score |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `files/dev.jsonl` | 300 | Official development set | **1.000** | **0** | 4.4% (16.3%) | 1.55 | **41.53** (41.08–42.03) | 20.00 |
-| `tests/heldout_synth.jsonl` | 350 | Generated from the catalogue with unseen synonyms, budgets, Hinglish and typos | **1.000** | **0** | 4.0% (16.2%) | 1.78 | **40.85** (40.43–41.29) | 10.82 |
-| `tests/heldout_llm_tune.jsonl` | 200 | Independently written set, tuning half | 0.985 | **0** | 4.0% (14.8%) | 1.35 | **41.11** (40.04–42.10) | 13.26 |
-| `tests/mutation.jsonl` | 600 | Label-preserving rewrites of dev (fillers, synonyms, typos, reordering, number formats) | **1.000** | **0** | 5.2% (—) | 1.55 | **42.02** (41.63–42.41) | 16.16 |
-| `round2_dev.jsonl` | 240 | Round 2 scenarios, tuning split | **1.000** | **0** | 2.2% (7.7%) | 1.91 | **39.47** (39.03–39.93) | 10.32 |
-| `round2_val.jsonl` | 240 | Round 2 scenarios, validation split | **1.000** | **0** | 1.8% (7.2%) | 2.04 | **38.98** (38.62–39.40) | 8.96 |
-| **`heldout_llm_untouched.jsonl`** | 200 | Independently written set, **never used for tuning** | 0.965 | 5 | 3.4% (13.9%) | 1.32 | **37.49** (34.43–39.87) | 15.70 |
-| **`round2_hidden.jsonl`** | 240 | Round 2 scenarios, **never used for tuning** | **1.000** | 1 | 2.9% (7.5%) | 1.95 | **39.41** (38.23–40.23) | 7.42 |
+| `files/dev.jsonl` | 300 | Official development set | **1.000** | **0** | 7.4% (16.3%) | 1.05 | **44.33** (43.68–44.95) | 20.00 |
+| `tests/heldout_synth.jsonl` | 350 | Generated from the catalogue with unseen synonyms, budgets, Hinglish and typos | **1.000** | **0** | 8.6% (16.2%) | 1.10 | **44.96** (44.45–45.47) | 10.82 |
+| `tests/heldout_llm_tune.jsonl` | 200 | Independently written set, tuning half | 0.995 | **0** | 6.4% (14.8%) | 1.06 | **43.52** (42.63–44.43) | 13.26 |
+| `tests/mutation.jsonl` | 600 | Label-preserving rewrites of dev (fillers, synonyms, typos, reordering, number formats) | **1.000** | **0** | 8.1% (—) | 1.05 | **44.77** (44.30–45.26) | 16.16 |
+| `round2_dev.jsonl` | 240 | Round 2 scenarios, tuning split | **1.000** | **0** | 2.7% (7.7%) | 1.19 | **41.25** (40.82–41.71) | 10.32 |
+| `round2_val.jsonl` | 240 | Round 2 scenarios, validation split | **1.000** | **0** | 3.1% (7.2%) | 1.18 | **41.50** (40.99–42.05) | 8.96 |
+| **`heldout_llm_untouched.jsonl`** | 200 | Independently written set, **never used for tuning** | 0.980 | 5 | 5.3% (13.9%) | 1.06 | **39.74** (36.87–42.22) | 15.70 |
+| **`round2_hidden.jsonl`** | 240 | Round 2 scenarios, **never used for tuning** | **1.000** | 1 | 2.9% (7.5%) | 1.18 | **40.96** (39.87–41.77) | 7.42 |
 
-- **Margin and safety:** Shelfward beats the baseline on every suite, by 21.5 to 32.0 points. Across all 2,370 requests it made 6 wrong commits, all of them on the two sets that were never used for tuning.
-- **Latency:** mean time per word is 0.21–0.29 ms on a laptop CPU, with p95 under 0.9 ms, measured with `evaluate.py`'s own per-word timer.
-- **The trade-off:** waiting one extra word after the product becomes unique (`DELAY=1`) gives up earliness: 4.4% achieved against 16.3% possible on dev. Committing at first uniqueness (`DELAY=0`) reaches about the same dev score (41.56) but shows the shopper a wrong product 15 times. Shelfward treats a wrong product on screen as a failure, so it waits.
+- **Margin and safety:** Shelfward beats the baseline on every suite, by 24.0 to 34.1 points. Across all 2,370 requests it made 6 wrong commits, all of them on the two sets that were never used for tuning.
+- **Latency:** mean time per word is 0.13–0.32 ms on a laptop CPU depending on load, with p95 under 1 ms, measured with `evaluate.py`'s own per-word timer.
+- **The trade-off:** waiting one extra word after the product becomes unique (`DELAY=1`) gives up earliness: 7.4% achieved against 16.3% possible on dev. Committing at first uniqueness (`DELAY=0`) scores lower on dev (42.8) and shows the shopper a wrong product 16 times. Shelfward treats a wrong product on screen as a failure, so it waits.
 - **Robustness checks:** all 55 scripted jury conversations pass in the pytest suite (multi-corrections, ambiguity, contradictions, abandoned requests, Hinglish, Devanagari, typos), and all 8 abstention probes pass in the round 2 evaluation.
 
 **How the dev score adds up** (the demo's Benchmark view shows the same receipt):
@@ -94,19 +94,19 @@ All numbers below come from the official `files/evaluate.py` scorer with the def
 | Line | Shelfward | Baseline |
 | --- | ---: | ---: |
 | Correct final answer · 40 × accuracy | +40.00 | +21.08 |
-| Earliness · 60 × early share | +2.62 | +0.00 |
+| Earliness · 60 × early share | +4.42 | +0.00 |
 | Wrong commits · 100 × wrong ÷ n | −0.00 | −0.00 |
-| Wasted searches · 2 × wasted per request | −1.09 | −1.06 |
-| **Score** | **41.53** | **20.00** |
+| Wasted searches · 2 × wasted per request | −0.09 | −1.06 |
+| **Score** | **44.33** | **20.00** |
 
 **Dev set by tag** (a request can carry more than one tag):
 
 | Tag | Requests | Accuracy | Wrong commits | Earliness | Score |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `plain` | 177 | 1.000 | 0 | 5.1% | 42.2 |
-| `correction` | 55 | 1.000 | 0 | 4.1% | 40.8 |
-| `late_constraint` | 50 | 1.000 | 0 | 2.4% | 40.2 |
-| `code_mixed` | 25 | 1.000 | 0 | 5.2% | 42.2 |
+| `plain` | 177 | 1.000 | 0 | 8.5% | 45.1 |
+| `correction` | 55 | 1.000 | 0 | 6.2% | 43.2 |
+| `late_constraint` | 50 | 1.000 | 0 | 5.4% | 43.3 |
+| `code_mixed` | 25 | 1.000 | 0 | 5.9% | 43.5 |
 
 Full reports: [reports/round2/final_metrics.json](reports/round2/final_metrics.json), [reports/round2/regression_report.md](reports/round2/regression_report.md), [reports/round2/jury_eval_report.md](reports/round2/jury_eval_report.md), [reports/round2/performance_report.md](reports/round2/performance_report.md).
 
@@ -159,7 +159,7 @@ cd files
 python evaluate.py --agent my_agent.py --log results/dev_log.jsonl
 cd ..
 
-# Run the test suite (110 tests)
+# Run the test suite (120 tests)
 python -m pytest -q
 
 # Tests, dev log, prefix trace and the cross-suite summary table

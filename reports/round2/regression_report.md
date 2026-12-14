@@ -1,7 +1,36 @@
 # Shelfward — Round 2 Regression & Generalisation Report
 
 **Branch**: `round-2-engineering` (vs tagged `pre-round2-baseline` / `main`)  
-**Verifier Runs**: `pytest -v` (`77 / 77 PASSED`), `tools/round2_final_eval.py` (`8` suites), `files/evaluate.py --agent files/my_agent.py`.
+**Verifier Runs**: `pytest -v` (`120 / 120 PASSED` after the December 2026 update), `tools/round2_final_eval.py` (`8` suites), `files/evaluate.py --agent files/my_agent.py`.
+
+---
+
+## 0. Commit-Timing & Search-Efficiency Update (December 2026)
+
+Paired comparison of the previous release (`614d42c`) against the current agent on the same 2,370 requests, scored with the official `files/evaluate.py` scorer. Wrong commits did not increase on any suite and no suite score went down; the two never-tuned sets were only scored, never inspected.
+
+| Dataset | `N` | Acc (Before -> After) | Wrong Commits | Earliness | Searches / req | Score (Before -> After) | 95% CI (After) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `dev.jsonl` | 300 | `1.000 -> 1.000` | `0 -> 0` | `4.4% -> 7.4%` | `1.55 -> 1.05` | `41.53 -> 44.33` (**+2.80**) | `[43.68, 44.95]` |
+| `heldout_synth.jsonl` | 350 | `1.000 -> 1.000` | `0 -> 0` | `4.0% -> 8.6%` | `1.78 -> 1.10` | `40.85 -> 44.96` (**+4.11**) | `[44.45, 45.47]` |
+| `heldout_llm_tune.jsonl` | 200 | `0.985 -> 0.995` | `0 -> 0` | `4.0% -> 6.4%` | `1.35 -> 1.06` | `41.13 -> 43.52` (**+2.39**) | `[42.63, 44.43]` |
+| `mutation.jsonl` | 600 | `1.000 -> 1.000` | `0 -> 0` | `5.2% -> 8.1%` | `1.55 -> 1.05` | `42.02 -> 44.77` (**+2.75**) | `[44.30, 45.26]` |
+| `round2_dev.jsonl` | 240 | `1.000 -> 1.000` | `0 -> 0` | `2.2% -> 2.7%` | `1.91 -> 1.19` | `39.47 -> 41.25` (**+1.78**) | `[40.82, 41.71]` |
+| `round2_val.jsonl` | 240 | `1.000 -> 1.000` | `0 -> 0` | `1.8% -> 3.1%` | `2.04 -> 1.18` | `38.98 -> 41.50` (**+2.52**) | `[40.99, 42.05]` |
+| **`heldout_llm_untouched.jsonl`** | 200 | `0.965 -> 0.980` | `5 -> 5` | `3.4% -> 5.3%` | `1.32 -> 1.06` | `37.50 -> 39.74` (**+2.24**) | `[36.87, 42.22]` |
+| **`round2_hidden.jsonl`** | 240 | `1.000 -> 1.000` | `1 -> 1` | `2.9% -> 2.9%` | `1.95 -> 1.18` | `39.41 -> 40.96` (**+1.55**) | `[39.87, 41.77]` |
+
+What changed (each kept only if it lowered no suite score and added no wrong commit):
+
+- **Purpose words confirm.** When the product is already unique, `for`, `my`, `as` or `with` counts as the one confirming word (`DELAY = 1` is unchanged).
+- **No repeat searches for narrower requests.** An earlier complete candidate list (`k = 50`) is filtered locally; `finish()` ranks cached lists the way `search` would. Once brand + category + colour are known, one search fetches the whole line and size / budget are applied locally.
+- **Harmless tails.** A phrase start that can only finish one way (`XS ...`) and a unit after a size (`size 8 UK`) no longer count as unfinished thoughts.
+- **Sizeless products.** Headphones, bags and other non-sized categories commit on brand + category + colour (3 slots).
+- **Model names.** An unknown word that is part of the single matching product's model name (`Strydo Comet runners`) does not block, and model-name words break ties in `finish()`.
+- **Ambiguous category words.** If the full filters find nothing and the category word maps to a size family (`trainers`), one search tries the sibling categories before any spoken detail is dropped.
+- **Vocabulary.** More conversational fillers; hyphenated forms of multi-word catalogue colours (`sky-blue`).
+
+Rejected after measurement: committing with no confirming word (`DELAY = 0`: dev 42.8 with 16 wrong commits), 3 slots for every category (mixed results), and letting an unfinished phrase keep the uniqueness clock running (one new wrong commit).
 
 ---
 

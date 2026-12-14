@@ -5,7 +5,7 @@
 - **Evidence**: Enabling the embedding fallback during our audit dropped tuning accuracy from `0.985` to `0.970` (`40.51 -> 39.85`) and increased per-word latency `4.5x` (`0.29 -> 1.33 ms/word`) because descriptive adjectives (`casual`, `festive`, `anti-theft`) occasionally mapped to spurious catalogue labels, triggering false slot filters and extra searches. Pure stdlib runs in `< 0.25 ms/word` at `$0` inference cost with reproducible deterministic behavior.
 
 ## 2. Why `DELAY=1, MIN_SLOTS=4` Hazard Policy
-- **Decision**: Require all hard hazard gates (`pending`, `open_corr`, `low_confidence`) to clear, `len(slots) >= 4`, unique search confirmation (`k=2` -> `len(hits) == 1`), `not tail_hazard`, AND stability for `DELAY = 1` additional clean word.
+- **Decision**: Require all hard hazard gates (`pending`, `open_corr`, `low_confidence`) to clear, `len(slots) >= 4`, unique search confirmation (`k=50` -> `len(hits) == 1`, with narrower filter sets answered locally from an earlier complete list), `not tail_hazard` (a purpose word such as `for` cannot change the product and still confirms it), AND stability for `DELAY = 1` additional clean word.
 - **Why**: Across `240` early-unique prefixes on `dev.jsonl` at `DELAY=0`, `14` still had a trailing correction pending (`P(trailing_corr | unique) = 5.8%`, 95% Wilson CI `3.5%..9.6%`). Because a wrong commit loses `-1.0` against `+0.4` accuracy + `<= +0.15` earliness gain, any failure probability above ~13% loses expected score, and a 1-word lookahead stability window drops wrong commits from `14` -> `0` on `dev`, `heldout_synth`, `heldout_llm_tune`, `mutation`, `round2_dev`, and `round2_val`.
 
 ## 3. Why Epistemic Abstention on Unknown Tokens and `"or"` Alternatives
